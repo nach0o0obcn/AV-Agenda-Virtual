@@ -66,6 +66,10 @@ const runTool = (name, input) => new Promise((res, rej) => { // las acciones las
   const id = ++toolId; waiting.set(id, r => r.error ? rej(new Error(r.error)) : res(r.ok)); win.webContents.send('tool:run', id, name, input);
 });
 safe('ai:semana', (p, info) => ai.semana(p, info));
+safe('ai:entrevista', (p, info) => ai.entrevista(p, info));
+safe('ai:tablero', (p, info) => ai.tablero(p, info));
+safe('ai:elegir', (p, metas) => ai.elegir(p, metas));
+safe('ai:anual', (p, info) => ai.anual(p, info));
 safe('ai:nueva', () => ai.nueva());
 safe('version', require('./lib/version'));
 safe('ai:stop', () => ai.stop());
@@ -82,7 +86,7 @@ safe('ai:use', p => ai.use(p));
 safe('ai:plan', (p, metas) => ai.plan(p, metas));
 // Fotos: la ventana solo maneja identificadores; las direcciones se quedan aquí.
 const found = new Map();
-safe('fotos:buscar', async (q, ver) => { const l = await fotos.buscar(q); if (found.size > 600) found.clear(); l.forEach(f => found.set(f.id, f)); return (ver ? await fotos.minis(l.slice(0, 12)) : l).map(({ url, mini, ...f }) => f); });
+safe('fotos:buscar', async (q, ver) => { const l = await fotos.buscar(q); if (found.size > 4000) found.clear(); l.forEach(f => found.set(f.id, f)); return (ver ? await fotos.minis(l.slice(0, 12)) : l).map(({ url, mini, ...f }) => f); });
 safe('fotos:bajar', id => { const f = found.get(id); if (!f) throw new Error('Vuelve a buscar esa foto.'); return fotos.bajar(f.url, f.mini); });
 safe('fotos:web', u => { if (fotos.webOk(u)) shell.openExternal(u); });
 safe('fotos:google', q => googleImages(String(q)));

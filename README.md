@@ -1,6 +1,6 @@
 # Agenda 2027
 
-Panel personal para Mac y Windows, en español: vision board, objetivos del día, la semana y el mes, agenda, Google Calendar y Gmail, carta natal, y Volta, un robot que hace de secretario con iniciativa propia.
+Panel personal para Mac y Windows, en español: vision board, metas del año repartidas en objetivos de mes, semana y día, agenda, Google Calendar y Gmail, carta natal, y Volta, un robot que hace de secretario con iniciativa propia.
 
 ## Instalar en un Mac
 
@@ -26,7 +26,21 @@ Este repositorio es la base: guarda el programa y sus instaladores. Tu vision bo
 - **Copias:** la app guarda una al día (las últimas 14) y otra antes de rehacer las preguntas. Están en **Ajustes → Mis datos**.
 - **Llevarlo a otro ordenador:** en **Ajustes → Mis datos**, pulsa **Guardar todo en un archivo** y ábrelo en el otro con **Abrir un archivo guardado**. Las cuentas y claves no van en ese archivo; se conectan de nuevo.
 
+Tus respuestas de la entrevista se guardan en tu ordenador y se envían a la IA que hayas conectado, para que Volta te guíe. Se ven y se borran en **Ajustes**, en el apartado del secretario.
+
 Las claves de IA y los permisos de Google se guardan cifrados por el sistema.
+
+## Los primeros minutos
+
+Al abrirla por primera vez, la app te guía en este orden:
+
+1. **Tu estilo:** tema, colores y foto de fondo.
+2. **Sobre ti:** nombre, carta natal opcional, cómo eres y qué IA usar.
+3. **Tu vision board:** una entrevista de preguntas abiertas, como la que harían varios especialistas. La IA sigue con otras a tu medida, propone las metas y elige fotos reales de internet. Puedes corregirlo todo. Sin IA conectada, eliges las áreas de una lista.
+4. **Agenda y correo:** Google Calendar, Gmail y tu horario.
+5. **Tu año:** cada meta recibe un objetivo cada mes, que puedes editar.
+
+Todo se puede saltar y cambiar después. El plan está en **Mis objetivos → Año**. Al empezar cada mes, Volta te dice cómo fue el anterior y qué toca.
 
 ## La IA de Volta: Claude o ChatGPT
 
