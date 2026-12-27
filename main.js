@@ -66,6 +66,7 @@ const runTool = (name, input) => new Promise((res, rej) => { // las acciones las
   const id = ++toolId; waiting.set(id, r => r.error ? rej(new Error(r.error)) : res(r.ok)); win.webContents.send('tool:run', id, name, input);
 });
 safe('ai:semana', (p, info) => ai.semana(p, info));
+safe('ai:anual', (p, info) => ai.anual(p, info));
 safe('ai:nueva', () => ai.nueva());
 safe('version', require('./lib/version'));
 safe('ai:stop', () => ai.stop());
