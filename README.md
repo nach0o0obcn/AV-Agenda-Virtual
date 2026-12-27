@@ -42,6 +42,10 @@ Al abrirla por primera vez, la app te guía en este orden:
 
 Todo se puede saltar y cambiar después. El plan está en **Mis objetivos → Año**. Al empezar cada mes, Volta te dice cómo fue el anterior y qué toca.
 
+## Aspecto
+
+En **Ajustes → Aspecto** hay ocho temas. **Órbita** (oscuro) y **Cristal** (claro) son los futuristas: esfera del día con tus citas, carga de la semana, anillos de progreso y un Volta nuevo. El iPhone usa el mismo tema que el ordenador.
+
 ## Hablar con Volta desde el iPhone
 
 El iPhone es una ventana a la app del ordenador: Volta piensa allí, con tu cuenta, y tus datos no salen a ninguna web. El ordenador tiene que estar encendido, sin suspender y con la app abierta.

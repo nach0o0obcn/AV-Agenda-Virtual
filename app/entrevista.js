@@ -20,7 +20,7 @@ async function pensar(msg, fn) { // enseña la espera y, si falla, deja reintent
   try { await fn(); ok = true; } catch (e) { mine.fail = e.message; }
   mine.wait = ''; if (A !== mine || $('onb').hidden) return false; if (!ok) drawOnb(); return ok;
 }
-const esperaHtml = () => `<div class="who">${ROBOT}<div role="status"><h2>Dame un momento</h2><p>${esc(A.wait)}</p></div></div><div class="row" style="margin:0"><button type="button" class="soft" id="o-stop">Parar</button></div>`;
+const esperaHtml = () => `<div class="who">${robot()}<div role="status"><h2>Dame un momento</h2><p>${esc(A.wait)}</p></div></div><div class="row" style="margin:0"><button type="button" class="soft" id="o-stop">Parar</button></div>`;
 const falloHtml = () => A.fail ? `<p class="err" role="alert">${esc(A.fail)}</p><div class="row" style="margin:0"><button type="button" class="soft" id="o-manual">Elegir las áreas yo, sin IA</button></div>` : '';
 async function seguirEntrevista() { // tras las preguntas de base: las que haría un especialista al oír estas respuestas
   const k = firma(guia()); if (A.kSig === k) return true;

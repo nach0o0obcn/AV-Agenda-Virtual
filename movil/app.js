@@ -18,6 +18,7 @@ async function mira() {
 }
 function pinta() {
   for (const [k, x] of Object.entries(s.tema)) if (x) document.documentElement.style.setProperty(k, x); document.documentElement.style.colorScheme = s.oscuro ? 'dark' : 'light';
+  document.documentElement.toggleAttribute('data-fut', !!s.fut);
   $('titulo').textContent = s.nombre ? 'Hola, ' + s.nombre : 'Agenda 2027'; if (!$('nd').value || $('nd').value < s.hoy) $('nd').value = s.hoy;
   const c = $('chat'), abajo = c.scrollHeight - c.scrollTop - c.clientHeight < 80;
   c.replaceChildren(...s.chat.map(m => { const d = el('div', 'm' + (m.yo ? ' yo' : '')); if (m.de) d.append(el('small', '', m.de)); d.append(m.t); if (m.b.length) { const r = el('div'); for (const b of m.b) { const x = el('button', '', b); x.onclick = () => { r.querySelectorAll('button').forEach(y => { y.disabled = true; }); manda('boton', { m: m.id, b }); }; r.append(x); } d.append(r); } return d; }));

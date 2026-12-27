@@ -20,7 +20,6 @@ function place() {
 let asks = [];
 function openBot(o = true) { if (!o) { asks.forEach(f => f(false)); asks = []; } $('bubble').hidden = !o; $('bot').classList.toggle('open', o); $('robot').setAttribute('aria-label', o ? 'Cerrar a Volta' : 'Abrir a Volta, tu asistente'); if (o) drawWho(); place(); if (o) { $('robot').classList.add('hello'); setTimeout(() => $('robot').classList.remove('hello'), 2600); $('log').scrollTop = 1e6; } }
 let down = null;
-$('robot').innerHTML = ROBOT;
 $('robot').addEventListener('pointerdown', e => { const r = $('bot').getBoundingClientRect(); down = { x: e.clientX, y: e.clientY, l: r.left, t: r.top, moved: false }; $('robot').setPointerCapture(e.pointerId); });
 $('robot').addEventListener('pointermove', e => { if (!down || $('bot').classList.contains('open')) return; const x = e.clientX - down.x, y = e.clientY - down.y; if (!down.moved && Math.hypot(x, y) < 6) return; down.moved = true; $('bot').classList.add('drag'); free = [down.l + x, down.t + y]; place(); });
 $('robot').addEventListener('pointerup', () => { $('bot').classList.remove('drag'); if (down?.moved) $('robot').dataset.skip = '1'; down = null; });
