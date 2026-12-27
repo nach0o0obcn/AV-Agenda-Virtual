@@ -1,7 +1,7 @@
 const { open, dir, out, run } = require('./comun'), assert = require('assert'), path = require('path');
 run('Preguntas y tamaños', async () => {
   const d = dir(); let [a, p] = await open(d); const next = () => p.click('#of .go:not([type])');
-  assert.match(await p.innerText('.fase .on'), /estilo/); await p.click('[data-s=oceano]'); assert.equal(await p.evaluate(() => document.documentElement.dataset.skin), 'oceano'); await p.screenshot({ path: out + '/o1.png' }); await next(); await p.fill('#o-name', 'Ana'); await next(); await next(); await next(); await p.waitForSelector('#o-ia'); await next();
+  assert.match(await p.innerText('.fase .on'), /estilo/); await p.click('[data-s=oceano]'); assert.equal(await p.evaluate(() => document.documentElement.dataset.skin), 'oceano'); await p.screenshot({ path: out + '/o1.png' }); await next(); await p.fill('#o-name', 'Ana'); await next(); await next(); await next(); await p.waitForSelector('#o-ia'); await next(); assert.equal(await p.locator('#o-r').count(), 0);
   await next(); assert.match(await p.innerText('#o-err'), /Elige/);
   for (const x of ['viajes', 'salud', 'negocio', 'ahorro', 'casa', 'aprender']) await p.click(`[data-pick=${x}]`); await p.screenshot({ path: out + '/o2.png' }); await next();
   await next(); assert.match(await p.innerText('#o-err'), /Escribe/); await p.fill('#o-q', 'Ver las auroras boreales en Islandia con mi hermana'); const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('#o-photo')]); await fc.setFiles(path.join(__dirname, '../build/icon.png')); await p.waitForSelector('text=Foto elegida'); assert.match(await p.inputValue('#o-q'), /auroras/); await next();

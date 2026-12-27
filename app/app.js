@@ -16,14 +16,14 @@ const steps = a => a.map(t => [t, 0, uid()]); // texto, hecho, identificador
 const PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>';
 
 const PER = [['day', 'Día'], ['week', 'Semana'], ['month', 'Mes']];
-const fresh = () => ({ v: 4, reg: [], onb: false, name: 'Agenda 2027', skin: 'calido', ac: '#a5563b', bg: '', sel: 0, tasks: [], day: {}, week: {}, month: {}, goals: [], lay: null, ai: 'no', fotos: true, me: { name: '', from: '09:00', to: '20:00', auto: 'todo', mom: { m: true, c: true, s: true, a: true }, yo: {}, sabe: [], nac: null, carta: null, cartaIA: true }, sec: { hour: '08:00', topics: '', read: false, sug: [], seen: [], brief: null } });
+const fresh = () => ({ v: 4, reg: [], onb: false, name: 'Agenda 2027', skin: 'calido', ac: '#a5563b', bg: '', sel: 0, tasks: [], day: {}, week: {}, month: {}, goals: [], lay: null, ai: 'no', fotos: true, me: { name: '', from: '09:00', to: '20:00', auto: 'todo', mom: { m: true, c: true, s: true, a: true }, yo: {}, sabe: [], historia: [], nac: null, carta: null, cartaIA: true }, sec: { hour: '08:00', topics: '', read: false, sug: [], seen: [], brief: null } });
 function upgrade(s) { // abre los datos de la versión anterior sin perder nada
   if (!s) return fresh();
   const f = fresh(); if (s.v < 2) { s = { ...f, ...s, v: 2, onb: true }; }
   if (!s.me.sabe) { s.me = { ...f.me, auto: 'medio', ...s.me }; s.fotos = true; s.nuevo = true; } // novedades de la versión 3
   if (s.v < 4) { s.v = 4; s.reg = []; s.me.mom = { m: s.me.ini !== 0, c: true, s: true }; delete s.me.ini; } // versión 4: pasos con identificador y registro
   for (const g of s.goals) { g.s ||= []; for (const p of g.s) p[2] ||= uid(); g.mv ||= key(new Date()); }
-  s.me.mom.a ??= true; if (s.goals.some(g => !g.w)) sizeTiles(s.goals); return s;
+  s.me.mom.a ??= true; s.me.historia ||= []; if (s.goals.some(g => !g.w)) sizeTiles(s.goals); return s;
 }
 // La primera meta, grande; las demás se reparten hasta completar filas de cuatro.
 function sizeTiles(l) { const r = l.length - 1, wide = r % 4 ? 4 - r % 4 : 0; l.forEach((g, i) => { g.w = i === 0 ? 4 : r === 1 ? 4 : i <= wide ? 2 : 1; g.h = i === 0 ? 2 : 1; }); }
@@ -240,7 +240,7 @@ document.addEventListener('submit', e => {
   } else if (id === 'df') {
     const n = { n: $('d1').value.trim(), x: $('d2').value.trim(), a: $('d3').value, k: $('d4').value, f: $('d7').value, si: $('d8').value.trim(), haz: $('d9').value.trim() }; if (!n.n) return;
     if (n.k !== 'pasos') { n.t = +$('d5').value; n.u = $('d6').value.trim(); }
-    const g = goalEdit || { id: uid() }; Object.assign(g, n); g.mv ||= now; g.s ||= []; g.m ||= Array(12).fill(''); g.c ||= 0;
+    const g = goalEdit || { id: uid() }; if (g.n !== n.n || g.x !== n.x) { delete g.q; delete g.e; } Object.assign(g, n); g.mv ||= now; g.s ||= []; g.m ||= Array(12).fill(''); g.c ||= 0;
     g.w ||= 2; g.h ||= 1;
     const nueva = !goalEdit; if (nueva) { S.goals.push(g); S.sel = S.goals.length - 1; } if (S.plan && (nueva || g.k !== 'pasos' || !hasPlan(g))) { rulePlan(g); drawGoals(); } save(); $('dlg').close(); drawBoard(); if (nueva && S.fotos) fillPhotos([g]);
   }

@@ -4,8 +4,7 @@ run('Plan del año', async () => {
   const d = dir(), env = { HOME: d, PRUEBA_CUENTA: path.join(__dirname, 'claude-falso.js'), PRUEBA_CODEX: path.join(__dirname, 'codex-falso.js') }; let [a, p] = await open(d, env); const next = () => p.click('#of .go:not([type])');
   await p.waitForFunction(() => conf.cuentas?.cuenta.on); await next(); await p.fill('#o-name', 'Ana'); await next(); await next(); await next();
   await p.click('[data-oia=cuenta]'); await p.waitForSelector('text=Conectado con'); await next();
-  for (const x of ['viajes', 'ahorro', 'salud']) await p.click(`[data-pick=${x}]`); await next(); await p.fill('#o-q', 'Ver Islandia'); await next(); await p.fill('#o-q', 'Colchón'); await p.fill('#o-n', '1200'); await next(); await p.fill('#o-q', 'Correr'); await p.fill('#o-n', '2'); await next();
-  await p.click('[data-top=viajes]'); await next(); await p.uncheck('#o-fotos'); await next(); await p.waitForSelector('[data-ob]'); await a.close();
+  await p.fill('#o-r', 'He visto Islandia, tengo un colchón y corro.'); for (let i = 0; i < 6; i++) await next(); await p.waitForSelector('text=Qué verías al llegar'); await next(); await next(); await p.waitForSelector('#o-prop'); await p.uncheck('#o-fotos'); await next(); await p.waitForSelector('[data-ob]'); await a.close();
   // Se cerró a medias: no se pierde nada y sigue donde estaba
   [a, p] = await open(d, env); assert.equal(await p.locator('[data-ob]').count(), 3); await next(); await next(); await next(); await p.waitForSelector('text=Un año a tu medida.');
   assert.equal(await p.inputValue('.yr >> nth=0 >> input >> nth=0'), 'Etapa 1 de Ver Islandia'); await p.screenshot({ path: out + '/y1.png' });
@@ -27,5 +26,5 @@ run('Plan del año', async () => {
   await p.evaluate(() => { const g = S.goals[0]; dropPlan(g); }); assert.equal(await p.evaluate(() => Object.values(S.month).flat().filter(o => o[3]?.pl && o[3].m === S.goals[0].id && !o[1]).length), 0);
   await p.evaluate(() => { S.month = {}; delete S.plan; offerYear(); }); assert.equal(await p.evaluate(() => S.goals.every(hasPlan) && S.plan), true)
   // Repetir las preguntas se puede deshacer
-  await p.evaluate(() => { startOnb(); }); for (let i = 0; i < 4; i++) await next(); await p.click('[data-pick=casa]'); await next(); await p.fill('#o-q', 'Otra casa'); await next(); await p.uncheck('#o-fotos'); await next(); await p.waitForSelector('[data-ob]'); assert.equal(await p.evaluate(() => S.goals.length), 1); await p.click('#o-skip'); await p.click('#undo'); await p.waitForFunction(() => S.goals.length === 3); await a.close();
+  await p.evaluate(() => { startOnb(); }); for (let i = 0; i < 4; i++) await next(); assert.match(await p.inputValue('#o-r'), /Islandia/); for (let i = 0; i < 6; i++) await next(); await p.waitForSelector('text=Qué verías al llegar'); await next(); await next(); await p.waitForSelector('#o-prop'); await p.click('[data-px="2"]'); await p.click('[data-px="1"]'); await p.uncheck('#o-fotos'); await next(); await p.waitForSelector('[data-ob]'); assert.equal(await p.evaluate(() => S.goals.length), 1); await p.click('#o-skip'); await p.click('#undo'); await p.waitForFunction(() => S.goals.length === 3); await a.close();
 });
