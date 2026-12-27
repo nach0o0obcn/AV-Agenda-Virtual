@@ -1,12 +1,12 @@
 'use strict';
 // Lo que el iPhone ve y puede hacer. La conversación es la misma: el teléfono enseña los mensajes de Volta y pulsa sus botones.
-const VARS = ['--ac', '--card', '--ink', '--sub', '--line', '--soft', '--top', '--wall'], EN_MOVIL = /^(Sí|No$|Ahora no|Deshacer|Está bien|Parar|Esperar|Pasar |Dejarlo|Traer )/;
+const VARS = ['--ac', '--ac2', '--card', '--ink', '--sub', '--line', '--soft', '--top', '--wall'], EN_MOVIL = /^(Sí|No$|Ahora no|Deshacer|Está bien|Parar|Esperar|Pasar |Dejarlo|Traer )/;
 let qrMovil = null, midN = 0;
 const mensajes = () => [...$('log').children].slice(-40).map(d => { d.dataset.mid ||= ++midN; const c = d.cloneNode(true), f = c.querySelector(':scope > small'); c.querySelector('.row')?.remove(); f?.remove(); return { id: +d.dataset.mid, yo: d.classList.contains('me'), de: f?.textContent || '', t: c.textContent, b: [...d.querySelectorAll('.row button')].map(b => b.textContent).filter(t => EN_MOVIL.test(t)) }; });
 const MOVIL = {
   estado: () => {
     const cs = getComputedStyle(document.documentElement), dia = k => [...on(k).map(t => ({ id: t.id, k, x: t.x, h: t.h, ok: t.done.includes(k), m: goal(t.m)?.n || '' })), ...evOn(k).map(e => ({ x: e.x, h: e.h, cita: true }))].sort((a, b) => a.h < b.h ? -1 : a.h > b.h ? 1 : 0);
-    return { tema: Object.fromEntries(VARS.map(v => [v, cs.getPropertyValue(v).trim()])), oscuro: S.skin === 'noche', nombre: S.me.name, listo: S.onb && $('onb').hidden, hoy: now, fecha: fmt(date(now), LONG), ocupado: busy,
+    return { tema: Object.fromEntries(VARS.map(v => [v, cs.getPropertyValue(v).trim()])), oscuro: ['noche', 'orbita'].includes(S.skin), fut: fut(), nombre: S.me.name, listo: S.onb && $('onb').hidden, hoy: now, fecha: fmt(date(now), LONG), ocupado: busy,
       dias: [0, 1, 2, 3, 4, 5, 6].map(NEXT).map(k => ({ k, t: k === now ? 'Hoy' : fmt(date(k), LONG), l: dia(k) })), tarde: overdue().map(t => ({ id: t.id, k: t.d, x: t.x, h: '', ok: false, m: nice(t.d) })),
       obj: PER.map(([p, t]) => ({ p, t, l: goalsOf(p).map((o, i) => ({ i, x: o[0], ok: !!o[1], m: goal(o[3]?.m)?.n || '' })) })),
       metas: S.goals.map(g => ({ id: g.id, n: g.n, x: g.x || '', foto: g.p || '', p: progress(g)[0], t: progress(g)[1], paso: nextOf(g)?.x || '', mes: ofGoal(g, thisMonth())?.[0] || '' })), chat: mensajes() };

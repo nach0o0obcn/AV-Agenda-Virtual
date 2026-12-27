@@ -9,19 +9,20 @@ const num = n => Number(n).toLocaleString('es-ES', { useGrouping: 'always' });
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const LONG = { weekday: 'long', day: 'numeric', month: 'long' };
 const MON = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const SKINS = [['calido', 'Cálido', '#f6dcc8', '#dfa888'], ['amanecer', 'Amanecer', '#ff9f7d', '#a83f45'], ['rosa', 'Rosa', '#ffb7c5', '#b94a6d'], ['oceano', 'Océano', '#4fb3cf', '#0d4f70'], ['bosque', 'Bosque', '#9cc27f', '#25543a'], ['noche', 'Noche', '#4a322b', '#211512']];
+const SKINS = [['orbita', 'Órbita', '#33211a', '#c8683f'], ['cristal', 'Cristal', '#f3ebe3', '#d9b9a2'], ['calido', 'Cálido', '#f6dcc8', '#dfa888'], ['amanecer', 'Amanecer', '#ff9f7d', '#a83f45'], ['rosa', 'Rosa', '#ffb7c5', '#b94a6d'], ['oceano', 'Océano', '#4fb3cf', '#0d4f70'], ['bosque', 'Bosque', '#9cc27f', '#25543a'], ['noche', 'Noche', '#4a322b', '#211512']];
 const COLORS = [['#a5563b', 'Terracota'], ['#8a6212', 'Miel'], ['#4c7257', 'Salvia'], ['#3a6d86', 'Azul suave'], ['#a44c66', 'Rosa'], ['#6f5a4e', 'Tierra']];
 const CATS = [['Personal', '#c9694c'], ['Empresa', '#d39a2c'], ['Gym', '#5c8a68'], ['Viajes', '#4a8ba6']];
 const steps = a => a.map(t => [t, 0, uid()]); // texto, hecho, identificador
 const PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>';
 
 const PER = [['day', 'Día'], ['week', 'Semana'], ['month', 'Mes']];
-const fresh = () => ({ v: 4, reg: [], onb: false, name: 'Agenda 2027', skin: 'calido', ac: '#a5563b', bg: '', sel: 0, tasks: [], day: {}, week: {}, month: {}, goals: [], lay: null, ai: 'no', fotos: true, me: { name: '', from: '09:00', to: '20:00', auto: 'todo', mom: { m: true, c: true, s: true, a: true }, yo: {}, sabe: [], historia: [], nac: null, carta: null, cartaIA: true }, sec: { hour: '08:00', topics: '', read: false, sug: [], seen: [], brief: null } });
+const fresh = () => ({ v: 5, reg: [], onb: false, name: 'Agenda 2027', skin: 'orbita', ac: '#a5563b', bg: '', sel: 0, tasks: [], day: {}, week: {}, month: {}, goals: [], lay: null, ai: 'no', fotos: true, me: { name: '', from: '09:00', to: '20:00', auto: 'todo', mom: { m: true, c: true, s: true, a: true }, yo: {}, sabe: [], historia: [], nac: null, carta: null, cartaIA: true }, sec: { hour: '08:00', topics: '', read: false, sug: [], seen: [], brief: null } });
 function upgrade(s) { // abre los datos de la versión anterior sin perder nada
   if (!s) return fresh();
   const f = fresh(); if (s.v < 2) { s = { ...f, ...s, v: 2, onb: true }; }
   if (!s.me.sabe) { s.me = { ...f.me, auto: 'medio', ...s.me }; s.fotos = true; s.nuevo = true; } // novedades de la versión 3
   if (s.v < 4) { s.v = 4; s.reg = []; s.me.mom = { m: s.me.ini !== 0, c: true, s: true }; delete s.me.ini; } // versión 4: pasos con identificador y registro
+  if (s.v < 5) { s.v = 5; if (s.skin === 'calido' && !s.bg) s.skin = 'orbita'; } // versión 5: aspecto futurista; quien eligió otro tema lo conserva
   for (const g of s.goals) { g.s ||= []; for (const p of g.s) p[2] ||= uid(); g.mv ||= key(new Date()); }
   s.me.mom.a ??= true; s.me.historia ||= []; if (s.goals.some(g => !g.w)) sizeTiles(s.goals); return s;
 }
@@ -58,14 +59,14 @@ const progress = g => {
   if (g.k === 'euros') return [Math.min(1, g.c / g.t), `${num(g.c)} de ${num(g.t)} ${g.u}`];
   const d = g.m.filter(x => x !== '' && x >= g.t).length; return [d / 12, `${d} de 12 meses con ${num(g.t)} ${g.u} o más`];
 };
-const pic = g => g.p && pics[g.p] ? `<img src="${pics[g.p]}" alt="">` : (ART[g.a] || ART.playa)[1];
+const pic = g => g.p && pics[g.p] ? `<img src="${pics[g.p]}" alt="">` : lamina(g.a);
 const box = (a, i, text, on, sub) => `<label><input type="checkbox" data-${a}="${esc(i)}" ${on ? 'checked' : ''}><span>${esc(text)}${sub ? `<small class="gtag">${esc(sub)}</small>` : ''}</span></label>`;
 
 function drawProgress() { const g = S.goals[S.sel]; if (!g) return; const [p, t] = progress(g); $('sum').textContent = t; $('bar').style.width = p * 100 + '%'; const b = document.querySelector('.tile.on .pg'); if (b) b.style.width = p * 100 + '%'; }
 function drawBoard() {
   if (S.sel >= S.goals.length) S.sel = 0;
   const g = S.goals[S.sel]; $('detail').hidden = !g;
-  $('board').innerHTML = S.goals.map((x, i) => `<div class="tile ${pics[x.p] ? 'ft c' + i % 4 : ''} ${i === S.sel ? 'on' : ''} ${x.w > 2 && x.h > 1 ? 'big' : ''}" data-tile="${i}" style="--w:${x.w};--h:${x.h}"><button class="pick" data-v="${i}" title="${esc(x.n)}" aria-label="${esc(x.n)}" aria-pressed="${i === S.sel}">${pic(x)}<b${x.w > 1 ? '' : ' class="mini"'}>${esc(x.n)}</b></button><i class="pg" style="width:${progress(x)[0] * 100}%"></i><span class="mv"><button data-mv="${i},-1" aria-label="Mover antes">‹</button><button data-mv="${i},1" aria-label="Mover después">›</button></span><button class="grip" data-grip="${i}" aria-label="Cambiar tamaño de ${esc(x.n)}: usa las flechas del teclado"></button></div>`).join('') || '<div class="tile big" style="--w:4;--h:2">' + ART.playa[1] + '</div>';
+  $('board').innerHTML = S.goals.map((x, i) => `<div class="tile ${pics[x.p] ? 'ft c' + i % 4 : ''} ${i === S.sel ? 'on' : ''} ${x.w > 2 && x.h > 1 ? 'big' : ''}" data-tile="${i}" style="--w:${x.w};--h:${x.h}"><button class="pick" data-v="${i}" title="${esc(x.n)}" aria-label="${esc(x.n)}" aria-pressed="${i === S.sel}">${pic(x)}<b${x.w > 1 ? '' : ' class="mini"'}>${esc(x.n)}</b></button><i class="pg" style="width:${progress(x)[0] * 100}%"></i><span class="mv"><button data-mv="${i},-1" aria-label="Mover antes">‹</button><button data-mv="${i},1" aria-label="Mover después">›</button></span><button class="grip" data-grip="${i}" aria-label="Cambiar tamaño de ${esc(x.n)}: usa las flechas del teclado"></button></div>`).join('') || '<div class="tile big" style="--w:4;--h:2">' + lamina('playa') + '</div>';
   boardStep(); drawSign(); drawMetas(); $('realph').hidden = !S.goals.some(g => !g.p) || filling;
   if (!g) return;
   $('gname').textContent = g.n; $('gtext').textContent = g.x; $('rmphoto').hidden = !g.p; $('addphoto').textContent = g.p ? 'Cambiar foto' : 'Elegir foto'; $('credit').hidden = !(g.p && g.pc); $('credit').textContent = g.pc ? `Foto: ${g.pc.a}, ${g.pc.l}` : '';
@@ -98,7 +99,7 @@ function drawCal() {
   let h = 'LMXJVSD'.split('').map(d => `<i>${d}</i>`).join('') + '<span></span>'.repeat((view.getDay() + 6) % 7);
   for (let d = 1, n = new Date(y, m + 1, 0).getDate(); d <= n; d++) {
     const k = key(new Date(y, m, d)), l = [...on(k).map(t => CATS[t.c][1]), ...evOn(k).map(evColor)];
-    h += `<button data-d="${k}" class="${k === now ? 'now' : ''}" aria-label="${fmt(date(k), LONG)}, ${l.length} tareas" aria-pressed="${k === day}">${d}<s>${l.slice(0, 4).map(c => `<u style="--c:${c}"></u>`).join('')}</s></button>`;
+    h += `<button data-d="${k}" class="${k === now ? 'now' : ''}" aria-label="${fmt(date(k), LONG)}, ${l.length} tareas" aria-pressed="${k === day}" style="--n:${Math.min(4, l.length)}">${d}<s>${l.slice(0, 4).map(c => `<u style="--c:${c}"></u>`).join('')}</s></button>`;
   }
   $('cal').innerHTML = h;
 }
@@ -111,10 +112,11 @@ function drawDay() {
   const n = [];
   for (let i = 0; i < 7; i++) { const d = date(now); d.setDate(d.getDate() + i); const k = key(d); for (const t of on(k)) if (!t.done.includes(k)) n.push([k, t.h, t.x, CATS[t.c][1], i]); for (const e of evOn(k)) n.push([k, e.h, e.x, evColor(e), i]); }
   n.sort((a, b) => a[4] - b[4] || (a[1] < b[1] ? -1 : 1));
+  drawDial(); drawCarga(n);
   $('next').innerHTML = n.slice(0, 10).map(([k, h, x, c, i]) => `<li><button data-d="${k}"><span class="dot" style="--c:${c}"></span><span>${esc(x)}<small>${i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : fmt(date(k), { weekday: 'long', day: 'numeric' })}</small></span><time>${h}</time></button></li>`).join('') || '<li class="no">Nada pendiente esta semana.</li>';
 }
 function drawLook() {
-  document.documentElement.dataset.skin = S.skin; document.documentElement.style.setProperty('--ac', S.ac);
+  document.documentElement.dataset.skin = S.skin; document.documentElement.style.setProperty('--ac', S.ac); vestir();
   const bg = S.bg && pics[S.bg]; document.body.classList.toggle('photo', !!bg); document.body.style.backgroundImage = bg ? `url("${bg}")` : '';
   $('hi').textContent = S.name || 'Agenda 2027';
 }
@@ -149,7 +151,7 @@ function resetTask() { editing = null; $('tc').hidden = $('tr').hidden = false; 
 
 function tick() {
   const n = new Date(), k = key(n); $('tm').textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}`;
-  if (k === now && $('dt').textContent) return;
+  if (k === now && $('dt').textContent) { if (!n.getSeconds() || !(n.getMinutes() % 5)) drawDial(); return; }
   const was = now; now = k; $('dt').textContent = fmt(n, { ...LONG, year: 'numeric' });
   const y = n.getFullYear() + 1, q = Math.round((new Date(y, 0, 1) - date(k)) / 864e5); $('cd').textContent = q === 1 ? `Falta 1 día para ${y}` : `Faltan ${q} días para ${y}`;
   if (was !== k) { drawGoals(); if (day === was && !editing) goTo(k); else { drawCal(); drawDay(); } }
