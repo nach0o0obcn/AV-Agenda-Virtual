@@ -12,7 +12,7 @@ app.commandLine.appendSwitch('lang', 'es');
 if (process.env.AGENDA_DATOS) app.setPath('userData', process.env.AGENDA_DATOS); // solo para pruebas
 
 const WEBS = {
-  chatgpt: 'https://chatgpt.com/', claude: 'https://claude.ai/', ollama: 'https://ollama.com/download',
+  version: 'https://github.com/nach0o0obcn/AV-Agenda-Virtual/releases/latest', chatgpt: 'https://chatgpt.com/', claude: 'https://claude.ai/', ollama: 'https://ollama.com/download',
   claveClaude: 'https://platform.claude.com/settings/keys', claveOpenai: 'https://platform.openai.com/api-keys',
   gProyecto: 'https://console.cloud.google.com/projectcreate', gGmail: 'https://console.cloud.google.com/apis/library/gmail.googleapis.com', gCalendar: 'https://console.cloud.google.com/apis/library/calendar-json.googleapis.com',
   gPermiso: 'https://console.cloud.google.com/auth/overview', gPublicar: 'https://console.cloud.google.com/auth/audience', gCliente: 'https://console.cloud.google.com/auth/clients', codex: 'https://developers.openai.com/codex/cli'
@@ -66,6 +66,8 @@ const runTool = (name, input) => new Promise((res, rej) => { // las acciones las
   const id = ++toolId; waiting.set(id, r => r.error ? rej(new Error(r.error)) : res(r.ok)); win.webContents.send('tool:run', id, name, input);
 });
 safe('ai:semana', (p, info) => ai.semana(p, info));
+safe('ai:nueva', () => ai.nueva());
+safe('version', require('./lib/version'));
 safe('ai:stop', () => ai.stop());
 // Copias de los datos personales. Viven en este ordenador, nunca en el repositorio.
 safe('copias', () => copias.lista(dir()));
