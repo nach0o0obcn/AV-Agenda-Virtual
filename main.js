@@ -6,6 +6,7 @@ const google = require('./lib/google');
 const cuenta = require('./lib/cuenta');
 const fotos = require('./lib/fotos');
 const carta = require('./lib/carta');
+const copias = require('./lib/copias');
 
 app.commandLine.appendSwitch('lang', 'es');
 if (process.env.AGENDA_DATOS) app.setPath('userData', process.env.AGENDA_DATOS); // solo para pruebas
@@ -40,7 +41,7 @@ function load() {
   return null;
 }
 
-ipcMain.handle('load', () => load());
+ipcMain.handle('load', () => { const d = load(); try { copias.hacer(dir(), file()); } catch { } return d; });
 ipcMain.on('save', (e, text) => {
   try { JSON.parse(text); write(file(), text); e.returnValue = true; } catch { e.returnValue = false; }
 });
@@ -64,6 +65,15 @@ ipcMain.on('tool:done', (_e, id, r) => { waiting.get(id)?.(r); waiting.delete(id
 const runTool = (name, input) => new Promise((res, rej) => { // las acciones las valida y ejecuta la ventana
   const id = ++toolId; waiting.set(id, r => r.error ? rej(new Error(r.error)) : res(r.ok)); win.webContents.send('tool:run', id, name, input);
 });
+safe('ai:semana', (p, info) => ai.semana(p, info));
+safe('ai:stop', () => ai.stop());
+// Copias de los datos personales. Viven en este ordenador, nunca en el repositorio.
+safe('copias', () => copias.lista(dir()));
+safe('copias:hacer', m => copias.hacer(dir(), file(), /^[a-z-]{1,30}$/.test(m) ? m : 'a-mano'));
+safe('copias:volver', n => copias.restaurar(dir(), file(), String(n)));
+safe('recargar', () => { setTimeout(() => win.reload(), 50); return true; });
+safe('copias:guardar', async () => { const r = await dialog.showSaveDialog(win, { title: 'Guardar mis datos', defaultPath: `Mi Agenda 2027 ${new Date().toLocaleDateString('sv')}.agenda`, filters: [{ name: 'Copia de Agenda 2027', extensions: ['agenda'] }] }); if (r.canceled) return false; fs.writeFileSync(r.filePath, copias.empaquetar(file(), photos())); return true; });
+safe('copias:abrir', async () => { const r = await dialog.showOpenDialog(win, { title: 'Abrir una copia', filters: [{ name: 'Copia de Agenda 2027', extensions: ['agenda'] }], properties: ['openFile'] }); if (r.canceled) return false; copias.abrir(dir(), file(), photos(), fs.readFileSync(r.filePaths[0], 'utf8')); return true; });
 safe('ai:check', () => cuenta.check());
 safe('ai:login', async p => { const f = cuenta.login(p === 'codex' ? 'codex' : 'claude'); if (process.env.AGENDA_DATOS) return true; const e = await shell.openPath(f); if (e) throw new Error('No he podido abrir la ventana para entrar en tu cuenta.'); return true; });
 safe('ai:use', p => ai.use(p));

@@ -16,5 +16,5 @@ run('Datos antiguos, agenda y órdenes', async () => {
   await p.click('[data-v="3"]'); await p.click('#track summary'); await p.fill('[data-mes="0"]', '12'); assert.match(await p.innerText('#sum'), /1 de 12/); await p.click('#newgoal'); await p.fill('#d1', 'Leer'); await p.click('#df .go'); assert.equal(await p.locator('.tile').count(), 7);
   const r0 = await p.locator('#robot').boundingBox(); await p.mouse.move(r0.x + 50, r0.y + 50); await p.mouse.down(); await p.mouse.move(400, 300, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(200); const r1 = await p.locator('#robot').boundingBox(); assert(Math.abs(r1.x - 350) < 12 && !await p.isVisible('#bubble')); await p.click('#robot'); assert(await p.isVisible('#bubble')); await p.click('#botclose');
   for (const t of ['aspecto', 'ia', 'google', 'sec']) { await p.evaluate(t => { tab = t; openSettings(); }, t); await p.screenshot({ path: `${out}/s-${t}.png` }); } await p.fill('#s-topics', 'Amazon'); await p.click('#setclose'); await a.close();
-  [a, p] = await open(d); assert.deepEqual(await p.evaluate(() => [S.v, S.goals.length, S.sec.topics]), [2, 7, 'Amazon']); await a.close();
+  [a, p] = await open(d); assert.deepEqual(await p.evaluate(() => [S.v, S.goals.length, S.sec.topics]), [4, 7, 'Amazon']); await a.close();
 });

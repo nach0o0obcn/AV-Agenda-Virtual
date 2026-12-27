@@ -21,7 +21,7 @@ async function fillPhotos(list = S.goals.filter(g => !g.p)) {
     let plan = {}; if (main() !== 'no') try { plan = await api.plan(main(), list.map(g => ({ id: g.id, meta: g.n, detalle: g.x || '' }))); } catch { } // si la IA falla, sirve la búsqueda sencilla
     const used = new Set(S.goals.map(g => g.pc?.id).filter(Boolean));
     for (const g of list) { if (g.p || !S.goals.includes(g)) continue; try { if (await putPhoto(g, [...(plan[g.id] || []), ...queries(g)], used)) ok++; } catch (e) { err = e.message; break; } }
-  } finally { filling = false; note.remove(); drawBoard(); }
+  } finally { filling = false; save(true); note.remove(); drawBoard(); }
   say(ok ? `He puesto ${ok === 1 ? 'una foto real' : ok + ' fotos reales'} en tu vision board.${ok < list.length ? ' En las demás no he encontrado ninguna buena.' : ''} Para cambiar una, selecciónala y pulsa «Elegir foto» o «Cambiar foto».` : err || 'No he encontrado fotos que encajen. Selecciona una meta y pulsa «Elegir foto».');
 }
 function openPhotos(g) { photoGoal = g; $('fq').value = queries(g)[0]; $('fgrid').innerHTML = ''; $('fotosd').showModal(); searchPhotos(); }

@@ -18,15 +18,28 @@ Necesita macOS 13 o posterior.
 
 Descarga `Agenda-2027-Instalador.exe` desde **Releases** y ábrelo. Si aparece el aviso de editor desconocido, pulsa **Más información → Ejecutar de todas formas**.
 
-## Tus datos
+## El programa está aquí; lo personal, en tu ordenador
 
-Las metas, tareas y fotos se guardan solo en tu ordenador y no están en este repositorio. No se copian de un ordenador a otro. Las claves de IA y los permisos de Google se guardan cifrados por el sistema: hay que conectarlos en cada ordenador.
+Este repositorio es la base: guarda el programa y sus instaladores. Tu vision board, metas, tareas, fotos, tema y colores se cambian dentro de la app instalada y se guardan solo en tu ordenador. Nada de eso se sube aquí.
 
-Para llevar tus metas, tareas y fotos a otro Mac, cierra la app en los dos y copia `agenda.json` y la carpeta `fotos`. Están en la carpeta que se abre desde Finder con **Ir → Ir a la carpeta** y `~/Library/Application Support/Agenda 2027`. En Windows es `%APPDATA%\Agenda 2027`.
+- **Actualizar:** descarga la versión nueva desde **Releases** e instálala encima. Tus datos se conservan.
+- **Copias:** la app guarda una al día (las últimas 14) y otra antes de rehacer las preguntas. Están en **Ajustes → Mis datos**.
+- **Llevarlo a otro ordenador:** en **Ajustes → Mis datos**, pulsa **Guardar todo en un archivo** y ábrelo en el otro con **Abrir un archivo guardado**. Las cuentas y claves no van en ese archivo; se conectan de nuevo.
 
-## La IA de Volta
+Las claves de IA y los permisos de Google se guardan cifrados por el sistema.
 
-Volta piensa con tu cuenta de Claude, sin clave API: usa el programa oficial Claude Code instalado en tu ordenador. En **Ajustes → IA** hay un botón que lo instala, si falta, y abre el inicio de sesión. Gasta del límite de tu plan. ChatGPT se conecta igual, con Codex. También sirven una clave API o una IA local gratis con Ollama.
+## La IA de Volta: Claude o ChatGPT
+
+En **Ajustes → IA** eliges con quién piensa Volta. Las dos opciones usan tu propia cuenta, sin clave API, y gastan del límite de tu plan:
+
+- **Claude**, con el programa oficial Claude Code.
+- **ChatGPT**, con el programa oficial Codex.
+
+Las dos pueden mirar y cambiar tu agenda. Con **Los dos**, actúa Claude y ChatGPT da una segunda opinión. También sirven una clave API o una IA local gratis con Ollama.
+
+Volta toma la iniciativa por la mañana (hasta tres cambios), al cerrar el día y en la revisión semanal. Todo lo que cambia queda en **Lo que ha hecho Volta**, con un botón para deshacerlo.
+
+La app está pensada para uso propio. Antes de repartirla a otras personas, revisa las [normas de Anthropic](https://code.claude.com/docs/en/legal-and-compliance) sobre el uso de cuentas de Claude en productos de terceros.
 
 ## Fotos y carta natal
 
