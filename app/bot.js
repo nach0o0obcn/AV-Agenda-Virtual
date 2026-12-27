@@ -1,10 +1,11 @@
 'use strict';
 // Volta: el robot, el secretario (correo, citas, resumen) y los ajustes.
 let conf = { ai: {}, google: { client: false, accounts: [] } }, busy = false, tab = 'aspecto', paneMsg = '', syncing = null, secErr = '', told = new Set(), botAt = 'dock', free = null;
-const AIS = { claude: 'Claude', openai: 'ChatGPT', local: 'IA local' };
-const WHO = () => [['no', 'Sin IA'], ...Object.keys(AIS).filter(p => conf.ai[p]).map(p => [p, AIS[p]]), ...(conf.ai.claude && conf.ai.openai ? [['ambas', 'Los dos']] : [])];
+const AIS = { cuenta: 'Claude', codex: 'ChatGPT', claude: 'Claude (clave)', openai: 'ChatGPT (clave)', local: 'IA local' };
+const isC = () => conf.ai.cuenta ? 'cuenta' : 'claude', isG = () => conf.ai.codex ? 'codex' : 'openai'; let own = false, poll = null;
+const WHO = () => [['no', 'Sin IA'], ...Object.keys(AIS).filter(p => conf.ai[p]).map(p => [p, AIS[p]]), ...(conf.ai[isC()] && conf.ai[isG()] ? [['ambas', 'Los dos']] : [])];
 const who = () => WHO().some(w => w[0] === S.ai) ? S.ai : 'no';
-const main = () => who() === 'ambas' ? 'claude' : who();
+const main = () => who() === 'ambas' ? isC() : who();
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const isDate = d => /^\d{4}-\d\d-\d\d$/.test(d) && key(date(d)) === d, isHour = h => /^([01]\d|2[0-3]):[0-5]\d$/.test(h);
 const mins = h => +h.slice(0, 2) * 60 + +h.slice(3), hm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
@@ -73,7 +74,7 @@ function planDay() { // reparte lo que no tiene hora en los huecos, con 15 minut
   if (!items.length) return say('No hay nada sin hora para colocar. Añade tareas u objetivos de hoy y los reparto.');
   if (!plan.length) return say(`Ya no queda hueco hoy antes de las ${S.me.to}. ¿Lo miramos mañana?`);
   const left = items.length - plan.length;
-  say('Te propongo este orden:\n' + plan.map(([h, i]) => `${h}: ${i.x}`).join('\n') + (left ? `\n\nSe quedan fuera ${left} por falta de hueco.` : ''), [['Ponerlo en la agenda', () => { for (const [h, i] of plan) if (i.t) { if (i.t.r) { i.t.skip.push(now); addTask(i.x, now, h, i.t.c); } else i.t.h = h; } else addTask(i.x, now, h); paint(); goTo(now); say('Listo, tu día ya está organizado.' + (accounts.length ? ' Con «Enviar a Google y Tiimo» lo tendrás también en el móvil.' : '')); }], ['Dejarlo así', () => { }]]);
+  say('Te propongo este orden:\n' + plan.map(([h, i]) => `${h}: ${i.x}`).join('\n') + (left ? `\n\nSe quedan fuera ${left} por falta de hueco.` : ''), [['Ponerlo en la agenda', () => { for (const [h, i] of plan) if (i.t) { if (i.t.r) { i.t.skip.push(now); addTask(i.x, now, h, i.t.c); } else i.t.h = h; } else addTask(i.x, now, h); paint(); goTo(now); say('Listo, tu día ya está organizado.' + (accounts.length ? ' Con «Enviar a Google Calendar» lo tendrás también en el móvil.' : '')); }], ['Dejarlo así', () => { }]]);
 }
 function local(text) {
   const t = norm(text);
@@ -88,16 +89,29 @@ function local(text) {
 }
 
 /* Conversación con IA */
-async function talk(text) {
-  text = text.trim(); if (!text || busy) return; me(text); if (who() === 'no') return local(text);
-  busy = true; $('robot').classList.add('think'); const wait = say('Pensando…'), before = JSON.stringify(S);
-  const ctx = `<contexto>Ahora es ${fmt(new Date(), { ...LONG, year: 'numeric' })}, ${hm(new Date().getHours() * 60 + new Date().getMinutes())} (${now}). Persona: ${S.me.name || 'sin nombre'}. Horario: ${S.me.from} a ${S.me.to}. Cuentas de Google: ${accounts.join(', ') || 'ninguna'}. Leer correo: ${S.sec.read ? 'permitido' : 'no permitido'}.</contexto>\n${text}`;
-  const run = async (p, tools, from) => { try { const r = await api.chat(p, ctx, tools, tools); wait.remove(); say(r, [], from); } catch (e) { wait.remove(); say(e.message, [['Abrir Ajustes', () => { tab = 'ia'; openSettings(); }]], from); } };
-  if (who() === 'ambas') await Promise.all([run('claude', true, 'Claude'), run('openai', false, 'ChatGPT, segunda opinión')]); else await run(who(), true);
-  busy = false; $('robot').classList.remove('think'); const after = JSON.stringify(S);
+function person() { // lo que Volta sabe de la persona, para hablarle a su medida
+  const y = S.me.yo, l = [y.rinde && `Rinde mejor por la ${y.rinde}`, y.fuerza && `Le da fuerzas: ${y.fuerza}`, y.freno && `Le suele frenar: ${y.freno}`, S.me.carta && S.me.cartaIA && `Carta natal: ${chartText(S.me.carta)}`, S.me.sabe.length && `Lo que sabes de ella: ${S.me.sabe.join('; ')}`].filter(Boolean);
+  return l.length ? ' ' + l.join('. ') + '.' : '';
+}
+const AUTON = { poco: 'pide permiso para cada cambio', medio: 'cambia la agenda sin preguntar, pero pide permiso para tocar Google', todo: 'decide y actúa por tu cuenta, y cuenta después lo que has hecho' };
+async function talk(text, alone) {
+  text = text.trim(); if (!text || busy) return; if (!alone) me(text); if (who() === 'no') return local(text);
+  busy = true; $('robot').classList.add('think'); const wait = alone ? document.createElement('i') : say('Pensando…'), before = JSON.stringify(S);
+  const ctx = `<contexto>Ahora es ${fmt(new Date(), { ...LONG, year: 'numeric' })}, ${hm(new Date().getHours() * 60 + new Date().getMinutes())} (${now}). Persona: ${S.me.name || 'sin nombre'}. Horario: ${S.me.from} a ${S.me.to}. Cuentas de Google: ${accounts.join(', ') || 'ninguna'}. Leer correo: ${S.sec.read ? 'permitido' : 'no permitido'}. Autonomía: ${AUTON[S.me.auto]}.${person()}</contexto>\n${text}`;
+  const run = async (p, tools, from) => { try { const r = await api.chat(p, ctx, tools); wait.remove(); if (alone && /^\W*nada\W*$/i.test(r)) return; if (alone) openBot(); say(r, [], from); } catch (e) { wait.remove(); if (alone) return; say(e.message, [['Abrir Ajustes', () => { tab = 'ia'; openSettings(); }]], from); } };
+  own = !!alone;
+  if (who() === 'ambas' && !alone) await Promise.all([run(isC(), true, 'Claude'), run(isG(), false, 'ChatGPT, segunda opinión')]); else await run(main(), main() !== 'codex');
+  busy = own = false; $('robot').classList.remove('think'); const after = JSON.stringify(S);
   if (after !== before) { draw(); say('He cambiado cosas en tu agenda.', [['Deshacer', () => { if (JSON.stringify(S) !== after) return say('Has hecho otros cambios después, así que no puedo volver atrás sin perderlos.'); S = JSON.parse(before); save(); draw(); say('Deshecho.'); }], ['Está bien', () => { }]]); }
 }
 
+// Iniciativa propia: Volta revisa la agenda sin que se lo pidan, unas pocas veces al día. No lee correos ni borra nada en estas revisiones.
+function initiative() {
+  if (who() === 'no' || main() === 'codex' || !+S.me.ini || busy || reading || !S.onb || !$('onb').hidden || !$('bubble').hidden || document.querySelector('dialog[open]') || editing) return;
+  const n = new Date(), t = hm(n.getHours() * 60 + n.getMinutes()), i = S.sec.ini?.d === now ? S.sec.ini : { d: now, n: 0, t: 0 }; if (t < S.me.from || t > S.me.to || i.n >= +S.me.ini || Date.now() - i.t < 108e5) return;
+  S.sec.ini = { d: now, n: i.n + 1, t: Date.now() }; save(true);
+  return talk('Revisión por iniciativa tuya; la persona no te ha escrito. Mira su agenda de hoy y de los próximos tres días, lo atrasado, sus objetivos y sus metas. Haz lo que de verdad la ayude, con un máximo de tres cambios y sin borrar nada. Después cuéntale en pocas frases qué has hecho y por qué, y propón un solo paso siguiente. Si no hay nada útil que hacer o decir, responde solo: NADA', true);
+}
 const need = (c, m) => { if (!c) throw new Error(m); };
 const str = (v, n, max = 300) => { need(typeof v === 'string' && v.trim(), `Falta ${n}.`); return v.trim().slice(0, max); };
 const okDate = d => { need(typeof d === 'string' && isDate(d), 'La fecha debe ser AAAA-MM-DD y existir.'); return d; };
@@ -120,9 +134,12 @@ const RUN = {
   ver_correos: async i => { need(accounts.length, 'No hay cuentas de Google conectadas.'); need(S.sec.read, 'La persona no ha permitido que la IA lea su correo. Se activa en Ajustes, Secretario.'); const r = await api.mails(str(i.buscar, 'la búsqueda'), 15); return { correos: r.mails.map(({ texto, ...m }) => m), avisos: r.errors }; },
   leer_correo: async i => { need(S.sec.read, 'La persona no ha permitido que la IA lea su correo. Se activa en Ajustes, Secretario.'); return api.readMail(str(i.cuenta, 'la cuenta'), str(i.id, 'el id')); },
   crear_cita: async i => { const a = i.cuenta || accounts[0]; need(accounts.includes(a), 'Esa cuenta no está conectada.'); const x = str(i.titulo, 'el título', 160), d = okDate(i.fecha), h = okHour(i.hora), m = Number.isInteger(i.minutos) && i.minutos > 0 && i.minutos <= 1440 ? i.minutos : 60; await permit(`¿Creo la cita «${x}» ${nice(d)} a las ${h} en ${a}?`, true); const r = await api.writeEvent(a, '', times(x, d, h, m)); await sync(true); return { creada: r.id }; },
+  buscar_foto: async i => { const g = S.goals.find(g => g.id === i.id); need(g, 'No hay una meta con ese id.'); const q = str(i.busqueda, 'la búsqueda', 100); need(!own || !g.p, 'En una revisión propia no cambies fotos que ya están puestas.'); await permit(`¿Busco una foto nueva para «${g.n}»?`); need(await putPhoto(g, q, new Set(S.goals.map(g => g.pc?.id).filter(Boolean))), 'No he encontrado ninguna foto con esa búsqueda.'); return { puesta: true }; },
+  recordar: i => { const x = str(i.dato, 'el dato', 160); if (!S.me.sabe.includes(x)) S.me.sabe = [...S.me.sabe, x].slice(-40); return { guardado: true }; },
   cambiar_cita: async i => { const e = events.find(e => e.id === i.id); need(e, 'No hay una cita con ese id.'); const x = i.titulo ? str(i.titulo, 'el título', 160) : e.x, d = i.fecha ? okDate(i.fecha) : e.d, h = i.hora ? okHour(i.hora) : e.h; await permit(`¿Cambio la cita «${e.x}» a «${x}», ${nice(d)}${h ? ' a las ' + h : ''}?`, true); await saveEvent(e, x, d, h); return { cambiada: true }; }
 };
-api.onTool(async (name, input) => { need(Object.hasOwn(RUN, name), 'Esa herramienta no existe.'); need(input && typeof input === 'object', 'Faltan datos.'); const r = await RUN[name](input); if (!name.startsWith('ver_') && name !== 'leer_correo') paint(); return r; });
+const GOALS_OWN = /^(borrar_|ver_correos$|leer_correo$)/;
+api.onTool(async (name, input) => { need(!own || !GOALS_OWN.test(name), 'En una revisión por iniciativa propia no se lee el correo ni se borra nada.'); need(Object.hasOwn(RUN, name), 'Esa herramienta no existe.'); need(input && typeof input === 'object', 'Faltan datos.'); const r = await RUN[name](input); if (!name.startsWith('ver_') && name !== 'leer_correo') paint(); return r; });
 
 /* Google Calendar */
 const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -181,18 +198,24 @@ function remind() { // recordatorios dentro de la aplicación, no de Windows ni 
 
 /* Ajustes */
 function openSettings() { drawPane(); if (!$('set').open) $('set').showModal(); }
+let more = false; $('pane').addEventListener('toggle', e => { if (e.target.classList.contains('more')) more = e.target.open; }, true);
 const link = (k, t) => `<button type="button" class="txt" data-open="${k}">${t}</button>`;
 function drawPane() {
   $('tabs').innerHTML = [['aspecto', 'Aspecto'], ['ia', 'IA'], ['google', 'Google'], ['sec', 'Secretario']].map(([k, t]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${t}</button>`).join('');
   const err = paneMsg ? `<p class="err" role="alert">${esc(paneMsg)}</p>` : '';
   const ai = (p, t, how) => { const c = conf.ai[p]; return `<h3>${t}</h3>` + (c ? `<div class="two"><label>Modelo<select data-model="${p}">${c.models.map(m => `<option ${m === c.model ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></label><button class="soft" data-aidel="${p}" style="align-self:end">Desconectar</button></div>` : how); };
   const keyf = (p, k) => `<form data-key="${p}"><input type="password" id="k-${p}" aria-label="Clave API" placeholder="Pega aquí tu clave API" autocomplete="off" style="flex:1 1 200px;width:auto"><button class="go">Conectar</button></form><p class="note">${link(k, 'Crear mi clave')}</p>`;
+  const acc = (p, t, how, note) => { const c = conf.ai[p], f = conf.cuentas?.[p] || {}; return `<h3>${t}</h3>` + (c ? `<p class="okk">Conectado con tu cuenta.</p><div class="two">${p === 'cuenta' ? `<label>Modelo<select data-model="cuenta">${[['', 'El de mi plan'], ['opus', 'Opus, el que más piensa'], ['sonnet', 'Sonnet, equilibrado'], ['haiku', 'Haiku, el más rápido']].map(([k, n]) => `<option value="${k}" ${k === c.model ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}<button class="soft" data-aidel="${p}" style="align-self:end">Dejar de usarla</button></div>` : f.on ? `<p>He encontrado tu cuenta en este ordenador.</p><button class="go" data-ause="${p}">Usar mi cuenta</button>` : how) + `<p class="note">${note}</p>`; };
   $('pane').innerHTML = err + ({
     aspecto: () => `<label>Nombre del panel<input type="text" id="nm" maxlength="30" value="${esc(S.name)}"></label>${skinsHtml()}${colorsHtml()}<div class="row" style="margin:0"><button class="soft" id="addbg">Poner mi foto de fondo</button>${S.bg ? '<button class="soft" id="rmbg">Quitar foto</button>' : ''}<button class="soft" id="again">Rehacer las preguntas de inicio</button></div>`,
-    ia: () => `<p>Tu cuenta gratis, Plus o Pro sirve en la web de cada una. Para que Volta use tu agenda hace falta una clave API, que se paga aparte según el uso. La IA local es gratis.</p>${ai('claude', 'Claude', keyf('claude', 'claveClaude'))}${ai('openai', 'ChatGPT', keyf('openai', 'claveOpenai'))}${ai('local', 'IA local gratis (Ollama)', `<p class="note">Instala Ollama, descarga un modelo que admita herramientas y pulsa Conectar. Necesita un ordenador potente. ${link('ollama', 'Descargar Ollama')}</p><button class="soft" data-ailocal>Conectar</button>`)}<h3>Usar tu cuenta en la web</h3><div class="two"><button class="soft" data-open="chatgpt">Abrir ChatGPT</button><button class="soft" data-open="claude">Abrir Claude</button></div>`,
-    google: () => conf.google.client ? `<ul>${accounts.map(a => `<li><span class="dot" style="--c:${evColor({ a })}"></span><label>${esc(a)}</label><button class="soft" data-gdel="${esc(a)}">Desconectar</button></li>`).join('') || '<li class="no">Todavía no hay cuentas.</li>'}</ul><button class="go" id="gadd">Conectar una cuenta de Google</button><p class="note">Se abre tu navegador. Google avisará de que la app no está verificada: es la tuya. Pulsa «Configuración avanzada» y continúa. Marca las dos casillas.</p><h3>Tiimo</h3><p>En Tiimo, importa este mismo Google Calendar. Lo que envíes desde aquí aparecerá allí. ${link('tiimo', 'Cómo se hace')}</p><button class="soft" id="gfile">Cambiar el archivo de permiso</button>` : `<p>Google pide que cada app tenga su permiso. Se hace una sola vez, es gratis y luego conectas todas las cuentas que quieras.</p><ol><li>${link('gProyecto', 'Crea un proyecto')} y llámalo Agenda 2027.</li><li>Activa ${link('gGmail', 'Gmail API')} y ${link('gCalendar', 'Google Calendar API')}.</li><li>Rellena la ${link('gPermiso', 'pantalla de permiso')} con tipo «Externo».</li><li>En ${link('gPublicar', 'Público')}, pulsa «Publicar aplicación». Si no, el permiso caduca cada 7 días.</li><li>${link('gCliente', 'Crea un cliente')} de tipo «App de escritorio» y descarga el JSON.</li></ol><button class="go" id="gfile">Elegir el archivo JSON</button>`,
-    sec: () => `<label>Cómo te llamas<input type="text" id="s-name" maxlength="30" value="${esc(S.me.name)}"></label><div class="two"><label>Mi día empieza<input type="time" id="s-from" value="${S.me.from}"></label><label>Mi día termina<input type="time" id="s-to" value="${S.me.to}"></label></div><label>Resumen de la mañana a partir de las<input type="time" id="s-hour" value="${S.sec.hour}"></label><label>Temas que quiero en el resumen, uno por línea<textarea id="s-topics" rows="3" placeholder="Pagos de Amazon&#10;Facturas">${esc(S.sec.topics)}</textarea></label><label>Autonomía de Volta<select id="s-auto">${[['poco', 'Me pregunta antes de cada cambio'], ['medio', 'Cambia mi agenda y pregunta antes de tocar Google'], ['todo', 'Lo hace todo y me avisa']].map(([k, t]) => `<option value="${k}" ${k === S.me.auto ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label class="chk"><input type="checkbox" id="s-read" ${S.sec.read ? 'checked' : ''}><span>Permitir que la IA lea mis correos. El texto de los correos se envía a la IA que hayas elegido. Volta no puede enviar ni borrar correos.</span></label><p class="note">El secretario trabaja mientras la aplicación está abierta.</p>`
+    ia: () => `<p>Volta piensa con tu propia cuenta, sin clave API y sin pagar aparte. Gasta del límite de tu plan.</p>${acc('cuenta', 'Claude', `<button class="go" data-alogin="cuenta">${conf.cuentas?.cuenta.found ? 'Entrar con mi cuenta de Claude' : 'Instalar Claude Code y entrar'}</button>`, 'Con Claude, Volta hace cambios y toma la iniciativa. Hace falta un plan de Claude que incluya Claude Code.')}${acc('codex', 'ChatGPT', conf.cuentas?.codex.found ? '<button class="go" data-alogin="codex">Entrar con mi cuenta de ChatGPT</button>' : `<p>Primero instala Codex, el programa oficial de ChatGPT. ${link('codex', 'Ver cómo')}</p><button class="soft" data-acheck>Ya lo tengo</button>`, 'ChatGPT conversa y da una segunda opinión; los cambios los hace Claude.')}<details class="more" ${more ? 'open' : ''}><summary>Otras formas de conectar</summary><p>Con clave API, que se paga aparte según el uso:</p>${ai('claude', 'Claude con clave', keyf('claude', 'claveClaude'))}${ai('openai', 'ChatGPT con clave', keyf('openai', 'claveOpenai'))}${ai('local', 'IA local gratis (Ollama)', `<p class="note">Instala Ollama, descarga un modelo que admita herramientas y pulsa Conectar. Necesita un ordenador potente. ${link('ollama', 'Descargar Ollama')}</p><button class="soft" data-ailocal>Conectar</button>`)}</details>`,
+    google: () => conf.google.client ? `<ul>${accounts.map(a => `<li><span class="dot" style="--c:${evColor({ a })}"></span><label>${esc(a)}</label><button class="soft" data-gdel="${esc(a)}">Desconectar</button></li>`).join('') || '<li class="no">Todavía no hay cuentas.</li>'}</ul><button class="go" id="gadd">Conectar una cuenta de Google</button><p class="note">Se abre tu navegador. Google avisará de que la app no está verificada: es la tuya. Pulsa «Configuración avanzada» y continúa. Marca las dos casillas.</p><button class="soft" id="gfile">Cambiar el archivo de permiso</button>` : `<p>Google pide que cada app tenga su permiso. Se hace una sola vez, es gratis y luego conectas todas las cuentas que quieras.</p><ol><li>${link('gProyecto', 'Crea un proyecto')} y llámalo Agenda 2027.</li><li>Activa ${link('gGmail', 'Gmail API')} y ${link('gCalendar', 'Google Calendar API')}.</li><li>Rellena la ${link('gPermiso', 'pantalla de permiso')} con tipo «Externo».</li><li>En ${link('gPublicar', 'Público')}, pulsa «Publicar aplicación». Si no, el permiso caduca cada 7 días.</li><li>${link('gCliente', 'Crea un cliente')} de tipo «App de escritorio» y descarga el JSON.</li></ol><button class="go" id="gfile">Elegir el archivo JSON</button>`,
+    sec: () => `<label>Cómo te llamas<input type="text" id="s-name" maxlength="30" value="${esc(S.me.name)}"></label><div class="two"><label>Mi día empieza<input type="time" id="s-from" value="${S.me.from}"></label><label>Mi día termina<input type="time" id="s-to" value="${S.me.to}"></label></div><label>Resumen de la mañana a partir de las<input type="time" id="s-hour" value="${S.sec.hour}"></label><label>Temas que quiero en el resumen, uno por línea<textarea id="s-topics" rows="3" placeholder="Pagos de Amazon&#10;Facturas">${esc(S.sec.topics)}</textarea></label><label>Autonomía de Volta<select id="s-auto">${[['poco', 'Me pregunta antes de cada cambio'], ['medio', 'Cambia mi agenda y pregunta antes de tocar Google'], ['todo', 'Lo hace todo y me avisa']].map(([k, t]) => `<option value="${k}" ${k === S.me.auto ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label>Iniciativa propia: revisa mi agenda sin que se lo pida<select id="s-ini">${[[0, 'Nunca'], [1, 'Una vez al día'], [3, 'Hasta tres veces al día']].map(([k, t]) => `<option value="${k}" ${k === +S.me.ini ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label class="chk"><input type="checkbox" id="s-read" ${S.sec.read ? 'checked' : ''}><span>Permitir que la IA lea mis correos. El texto de los correos se envía a la IA que hayas elegido. Volta no puede enviar ni borrar correos.</span></label><h3>Lo que Volta sabe de mí</h3><ul>${S.me.sabe.map((x, i) => `<li><label>${esc(x)}</label><button class="x" data-sabe="${i}" aria-label="Olvidar">×</button></li>`).join('') || '<li class="no">Todavía nada. Irá aprendiendo de lo que le cuentes.</li>'}</ul><p class="note">El secretario trabaja mientras la aplicación está abierta.</p>`
   })[tab]();
+}
+async function useAccount(p) { await api.aiUse(p); if (who() === 'no') S.ai = p; save(); await refreshConf(); }
+function waitLogin(p) { // espera a que la persona termine en el navegador
+  clearInterval(poll); let n = 0; poll = setInterval(async () => { if (++n > 100) return clearInterval(poll); const c = await api.aiCheck().catch(() => null); if (!c?.[p].on || !poll) return; clearInterval(poll); poll = null; await useAccount(p); paneMsg = ''; if ($('set').open) drawPane(); say(`Tu cuenta de ${AIS[p]} ya está conectada.`); }, 4000);
 }
 async function refreshConf() { conf = await api.cfg(); accounts = conf.google.accounts; drawWho(); if ($('set').open) drawPane(); drawDay(); drawSec(); }
 async function doing(b, fn) { const t = b.textContent; b.disabled = true; b.textContent = 'Un momento…'; paneMsg = ''; try { await fn(); } catch (e) { paneMsg = e.message; } b.disabled = false; b.textContent = t; await refreshConf(); drawPane(); }
@@ -203,6 +226,9 @@ document.addEventListener('click', e => {
   else if (d.tab) { tab = d.tab; paneMsg = ''; drawPane(); document.querySelector(`[data-tab=${tab}]`).focus(); }
   else if (d.who) { S.ai = d.who; save(); drawWho(); } else if (d.say) talk(d.say);
   else if (d.sy || d.sn) { const s = S.sec.sug.find(x => x.id === (d.sy || d.sn)); S.sec.sug = S.sec.sug.filter(x => x !== s); if (d.sy) { const k = s.d && s.d >= now ? s.d : now; addTask(s.x, k, s.h, 0, '', 'correo'); goTo(k); } paint(); }
+  else if (d.alogin) doing(b, async () => { await api.aiLogin(d.alogin); waitLogin(d.alogin); throw new Error('Se ha abierto una ventana. Entra en tu cuenta y vuelve aquí: se conecta sola.'); });
+  else if (d.ause) doing(b, () => useAccount(d.ause)); else if (d.acheck !== undefined) doing(b, () => api.aiCheck());
+  else if (d.sabe) { S.me.sabe.splice(+d.sabe, 1); save(); drawPane(); }
   else if (d.ailocal !== undefined) doing(b, async () => { await api.aiConnect('local', ''); useAI('local'); });
   else if (d.aidel) doing(b, () => api.aiRemove(d.aidel)); else if (b.id === 'gfile') doing(b, () => api.gClient());
   else if (b.id === 'gadd') doing(b, async () => { await api.gAdd(); conf = await api.cfg(); accounts = conf.google.accounts; secretary(true); });
@@ -216,14 +242,25 @@ document.addEventListener('submit', e => {
 document.addEventListener('change', e => {
   const el = e.target, v = el.value;
   if (el.dataset.model) api.aiModel(el.dataset.model, v).then(refreshConf);
-  else if (el.id === 's-from' && v) S.me.from = v; else if (el.id === 's-to' && v) S.me.to = v; else if (el.id === 's-hour' && v) S.sec.hour = v; else if (el.id === 's-auto') S.me.auto = v; else if (el.id === 's-read') S.sec.read = el.checked;
+  else if (el.id === 's-from' && v) S.me.from = v; else if (el.id === 's-to' && v) S.me.to = v; else if (el.id === 's-hour' && v) S.sec.hour = v; else if (el.id === 's-auto') S.me.auto = v; else if (el.id === 's-ini') S.me.ini = +v; else if (el.id === 's-read') S.sec.read = el.checked;
   if (el.id.startsWith('s-')) { save(); drawSec(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 's-name') S.me.name = e.target.value.trim(); else if (e.target.id === 's-topics') S.sec.topics = e.target.value; else return; save(); });
 
 function greet(first) {
   const h = new Date().getHours(), hi = `${h < 6 || h > 20 ? 'Buenas noches' : h < 14 ? 'Buenos días' : 'Buenas tardes'}${S.me.name ? ', ' + S.me.name : ''}.`;
-  openBot(); if (first) say(`${hi} Soy Volta. Tu vision board ya está arriba a la izquierda y no se moverá de ahí. También te he dejado un primer objetivo para esta semana.\n\nPuedes escribirme cosas como «recuérdame llamar mañana a las 10». Si me cierras, me quedo volando en la esquina.`, [['Conectar una IA', () => { tab = 'ia'; openSettings(); }], ['Conectar Gmail', () => { tab = 'google'; openSettings(); }]]);
+  openBot(); if (first) say(`${hi} Soy Volta. Tu vision board ya está arriba a la izquierda y no se moverá de ahí. También te he dejado un primer objetivo para esta semana.\n\nPuedes escribirme cosas como «recuérdame llamar mañana a las 10». Si me cierras, me quedo volando en la esquina.`, [['Conectar Google', () => { tab = 'google'; openSettings(); }]]);
   else say(hi + '\n\n' + summary(), lateButtons());
 }
-async function live() { await refreshConf(); secretary(); setInterval(() => secretary(), 6e5); setInterval(remind, 3e4); remind(); }
+async function live() {
+  await refreshConf(); secretary().then(() => setTimeout(initiative, 6e4)); setInterval(() => secretary().then(initiative), 6e5); newsOnce();
+  await api.aiCheck().catch(() => { }); await refreshConf(); if (S.onb) offerAccount();
+   setInterval(remind, 3e4); remind();
+}
+let offered = false;
+function offerAccount() { // si ya usa Claude en este ordenador, basta con decir que sí
+  if (offered || who() !== 'no' || S.noai) return; offered = true;
+  if (conf.cuentas.cuenta.on) say('He encontrado tu cuenta de Claude en este ordenador. ¿La uso para pensar por mi cuenta? Lo que hablemos, tu agenda y tus metas se envían a Claude.', [['Sí, úsala', async () => { try { await useAccount('cuenta'); say('Perfecto. Ya puedes hablarme con normalidad.'); } catch (e) { say(e.message); } }], ['No', () => { S.noai = true; save(); }]]);
+  else say('Para pensar por mi cuenta necesito una IA. Puedes usar tu cuenta de Claude, sin clave ni pago aparte.', [['Conectar Claude', () => { tab = 'ia'; openSettings(); }], ['Más tarde', () => { S.noai = true; save(); }]]);
+}
+function newsOnce() { if (!S.nuevo) return; delete S.nuevo; save(true); openBot(); say('Tengo novedades: puedo cambiar los dibujos de tu vision board por fotos reales y calcular tu carta natal.', [...(S.goals.some(g => !g.p) ? [['Buscar fotos reales', () => fillPhotos()]] : []), ['Mi carta natal', () => openChart()]]); }

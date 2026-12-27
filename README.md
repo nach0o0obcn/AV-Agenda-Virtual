@@ -1,6 +1,6 @@
 # Agenda 2027
 
-Panel personal para Mac y Windows, en español: vision board, objetivos del día, la semana y el mes, agenda, Google Calendar y Gmail, y Volta, un robot que hace de secretario.
+Panel personal para Mac y Windows, en español: vision board, objetivos del día, la semana y el mes, agenda, Google Calendar y Gmail, carta natal, y Volta, un robot que hace de secretario con iniciativa propia.
 
 ## Instalar en un Mac
 
@@ -23,6 +23,14 @@ Descarga `Agenda-2027-Instalador.exe` desde **Releases** y ábrelo. Si aparece e
 Las metas, tareas y fotos se guardan solo en tu ordenador y no están en este repositorio. No se copian de un ordenador a otro. Las claves de IA y los permisos de Google se guardan cifrados por el sistema: hay que conectarlos en cada ordenador.
 
 Para llevar tus metas, tareas y fotos a otro Mac, cierra la app en los dos y copia `agenda.json` y la carpeta `fotos`. Están en la carpeta que se abre desde Finder con **Ir → Ir a la carpeta** y `~/Library/Application Support/Agenda 2027`. En Windows es `%APPDATA%\Agenda 2027`.
+
+## La IA de Volta
+
+Volta piensa con tu cuenta de Claude, sin clave API: usa el programa oficial Claude Code instalado en tu ordenador. En **Ajustes → IA** hay un botón que lo instala, si falta, y abre el inicio de sesión. Gasta del límite de tu plan. ChatGPT se conecta igual, con Codex. También sirven una clave API o una IA local gratis con Ollama.
+
+## Fotos y carta natal
+
+Las fotos son reales y libres, de [Openverse](https://openverse.org) y [Wikimedia Commons](https://commons.wikimedia.org); la app enseña el autor y la licencia. También puedes elegir en Google Imágenes con el botón derecho; esas fotos pueden tener derechos de autor y son para tu uso personal. La carta natal se calcula en tu ordenador con [Astronomy Engine](https://github.com/cosinekitty/astronomy). Las ciudades se buscan en [Open-Meteo](https://open-meteo.com). La astrología no tiene base científica.
 
 ## Para desarrollar
 

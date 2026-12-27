@@ -1,0 +1,16 @@
+#!/usr/bin/env node
+// Imita a Claude Code en las pruebas: usa de verdad el servidor de herramientas de la aplicación.
+const fs = require('fs'), a = process.argv.slice(2), log = process.env.HOME + '/claude-falso.log', val = n => { const i = a.indexOf(n); return i < 0 ? undefined : a[i + 1]; };
+if (a[0] === 'auth') { console.log(JSON.stringify({ loggedIn: !fs.existsSync(process.env.HOME + '/fuera') })); process.exit(); }
+let q = ''; process.stdin.on('data', d => { q += d; }).on('end', async () => {
+  const say = (result, extra = {}) => { console.log(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result, session_id: 'sesion-1', ...extra })); };
+  const rec = { a, q, sucio: Object.keys(process.env).filter(k => /^(CLAUDE|ANTHROPIC|OPENAI_)/.test(k)), res: [] };
+  if (val('--json-schema')) { fs.appendFileSync(log, JSON.stringify(rec) + '\n'); const j = JSON.parse(q); return say('', { structured_output: j.metas ? { metas: j.metas.map(m => ({ id: m.id, busquedas: ['plan ' + m.meta] })) } : { resumen: 'Buen día.', tareas: [] } }); }
+  const c = JSON.parse(fs.readFileSync(val('--mcp-config'), 'utf8')).mcpServers.agenda, rpc = async (method, params, id = 1) => { const r = await fetch(c.url, { method: 'POST', headers: { ...c.headers, 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id, method, params }) }); return (await r.json()).result; };
+  await rpc('initialize', { protocolVersion: '2025-06-18' }); rec.tools = (await rpc('tools/list')).tools.map(t => t.name);
+  const call = async (name, args) => { const r = await rpc('tools/call', { name, arguments: args }); rec.res.push([name, !!r.isError, r.content[0].text]); return r; };
+  let out = 'Hola, Ana.';
+  if (/iniciativa tuya/.test(q)) { await call('ver_correos', { buscar: 'x' }); await call('borrar_tarea', { id: 'x', fecha: '2027-01-01' }); await call('crear_objetivo', { periodo: 'dia', texto: 'Salir a andar' }); out = 'He añadido un paseo a tu día.'; }
+  else if (/foto/.test(q)) { const m = JSON.parse((await call('ver_metas', {})).content[0].text); await call('buscar_foto', { id: m[0].id, busqueda: 'otra playa' }); await call('recordar', { dato: 'Le gusta el mar' }); out = 'Foto cambiada.'; }
+  fs.appendFileSync(log, JSON.stringify(rec) + '\n'); say(out);
+});

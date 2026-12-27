@@ -16,10 +16,11 @@ const steps = a => a.map(t => [t, 0]);
 const PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>';
 
 const PER = [['day', 'Día'], ['week', 'Semana'], ['month', 'Mes']];
-const fresh = () => ({ v: 2, onb: false, name: 'Agenda 2027', skin: 'calido', ac: '#a5563b', bg: '', sel: 0, tasks: [], day: {}, week: {}, month: {}, goals: [], lay: null, ai: 'no', me: { name: '', from: '09:00', to: '20:00', auto: 'medio' }, sec: { hour: '08:00', topics: '', read: false, sug: [], seen: [], brief: null } });
+const fresh = () => ({ v: 2, onb: false, name: 'Agenda 2027', skin: 'calido', ac: '#a5563b', bg: '', sel: 0, tasks: [], day: {}, week: {}, month: {}, goals: [], lay: null, ai: 'no', fotos: true, me: { name: '', from: '09:00', to: '20:00', auto: 'todo', ini: 3, yo: {}, sabe: [], nac: null, carta: null, cartaIA: true }, sec: { hour: '08:00', topics: '', read: false, sug: [], seen: [], brief: null } });
 function upgrade(s) { // abre los datos de la versión anterior sin perder nada
   if (!s) return fresh();
   const f = fresh(); if (s.v < 2) { s = { ...f, ...s, v: 2, onb: true }; }
+  if (!s.me.sabe) { s.me = { ...f.me, auto: 'medio', ...s.me }; s.fotos = true; s.nuevo = true; } // novedades de la versión 3
   if (s.goals.some(g => !g.w)) sizeTiles(s.goals); return s;
 }
 // La primera meta, grande; las demás se reparten hasta completar filas de cuatro.
@@ -61,9 +62,10 @@ function drawProgress() { const g = S.goals[S.sel]; if (!g) return; const [p, t]
 function drawBoard() {
   if (S.sel >= S.goals.length) S.sel = 0;
   const g = S.goals[S.sel]; $('detail').hidden = !g;
-  $('board').innerHTML = S.goals.map((x, i) => `<div class="tile ${i === S.sel ? 'on' : ''} ${x.w > 2 && x.h > 1 ? 'big' : ''}" data-tile="${i}" style="--w:${x.w};--h:${x.h}"><button class="pick" data-v="${i}" title="${esc(x.n)}" aria-label="${esc(x.n)}" aria-pressed="${i === S.sel}">${pic(x)}${x.w > 1 ? `<b>${esc(x.n)}</b>` : ''}</button><i class="pg" style="width:${progress(x)[0] * 100}%"></i><span class="mv"><button data-mv="${i},-1" aria-label="Mover antes">‹</button><button data-mv="${i},1" aria-label="Mover después">›</button></span><button class="grip" data-grip="${i}" aria-label="Cambiar tamaño de ${esc(x.n)}: usa las flechas del teclado"></button></div>`).join('') || '<div class="tile big" style="--w:4;--h:2">' + ART.playa[1] + '</div>';
+  $('board').innerHTML = S.goals.map((x, i) => `<div class="tile ${pics[x.p] ? 'ft c' + i % 4 : ''} ${i === S.sel ? 'on' : ''} ${x.w > 2 && x.h > 1 ? 'big' : ''}" data-tile="${i}" style="--w:${x.w};--h:${x.h}"><button class="pick" data-v="${i}" title="${esc(x.n)}" aria-label="${esc(x.n)}" aria-pressed="${i === S.sel}">${pic(x)}${x.w > 1 ? `<b>${esc(x.n)}</b>` : ''}</button><i class="pg" style="width:${progress(x)[0] * 100}%"></i><span class="mv"><button data-mv="${i},-1" aria-label="Mover antes">‹</button><button data-mv="${i},1" aria-label="Mover después">›</button></span><button class="grip" data-grip="${i}" aria-label="Cambiar tamaño de ${esc(x.n)}: usa las flechas del teclado"></button></div>`).join('') || '<div class="tile big" style="--w:4;--h:2">' + ART.playa[1] + '</div>';
+  drawSign(); $('realph').hidden = !S.goals.some(g => !g.p) || filling;
   if (!g) return;
-  $('gname').textContent = g.n; $('gtext').textContent = g.x; $('rmphoto').hidden = !g.p; $('addphoto').textContent = g.p ? 'Cambiar foto' : 'Poner mi foto';
+  $('gname').textContent = g.n; $('gtext').textContent = g.x; $('rmphoto').hidden = !g.p; $('addphoto').textContent = g.p ? 'Cambiar foto' : 'Elegir foto'; $('credit').hidden = !(g.p && g.pc); $('credit').textContent = g.pc ? `Foto: ${g.pc.a}, ${g.pc.l}` : '';
   $('body').innerHTML = g.k === 'pasos'
     ? `<ul>${g.s.map((s, i) => `<li>${box('step', i, s[0], s[1])}<button class="x" data-stepx="${i}" aria-label="Borrar paso">×</button></li>`).join('')}</ul><form id="sf"><input type="text" id="st" placeholder="Nuevo paso" aria-label="Nuevo paso" maxlength="120" style="flex:1 1 150px;width:auto"><button class="go">Añadir</button></form>`
     : g.k === 'euros' ? `<label>Llevo (${esc(g.u)})<input type="number" id="cur" min="0" step="any" value="${esc(g.c)}"></label>`
@@ -116,7 +118,7 @@ const skinsHtml = () => `<div class="skins">${SKINS.map(s => `<button type="butt
 const colorsHtml = () => `<div class="cols">${COLORS.map(c => `<button type="button" data-c="${c[0]}" style="--c:${c[0]}" aria-label="${c[1]}" title="${c[1]}" aria-pressed="${c[0] === S.ac}"></button>`).join('')}</div>`;
 
 // Widgets: el vision board siempre está arriba a la izquierda; todos cambian de tamaño.
-const LAY = { vision: [0, 0, 4, 12], clock: [0, 12, 4, 2], goals: [0, 14, 4, 9], cal: [4, 0, 5, 9], day: [4, 9, 5, 9], sec: [9, 0, 3, 10], next: [9, 10, 3, 8] };
+const LAY = { vision: [0, 0, 4, 14], clock: [0, 14, 4, 2], goals: [0, 16, 4, 9], cal: [4, 0, 5, 9], day: [4, 9, 5, 9], sec: [9, 0, 3, 10], next: [9, 10, 3, 8] };
 function initGrid() {
   for (const el of document.querySelectorAll('.grid-stack-item')) { const id = el.getAttribute('gs-id'), l = S.lay?.[id] || LAY[id]; ['x', 'y', 'w', 'h'].forEach((k, i) => el.setAttribute('gs-' + k, l[i])); el.setAttribute('gs-min-w', 2); el.setAttribute('gs-min-h', id === 'clock' ? 2 : 4); if (id === 'vision') { el.setAttribute('gs-no-move', 'true'); el.setAttribute('gs-locked', 'true'); } }
   grid = GridStack.init({ column: 12, cellHeight: 44, margin: 8, animate: false, staticGrid: true, handle: '.grid-stack-item-content', draggable: { cancel: 'input,textarea,button,select,label,summary' }, resizable: { handles: 'se', autoHide: false }, alwaysShowResizeHandle: true, columnOpts: { breakpointForWindow: true, breakpoints: [{ w: 760, c: 1 }, { w: 1120, c: 6 }], layout: 'moveScale' } }, '#grid');
@@ -149,14 +151,15 @@ function tick() {
   if (was !== k) { drawGoals(); if (day === was && !editing) goTo(k); else { drawCal(); drawDay(); } }
 }
 
-async function readPhoto(f, max) {
-  const url = await new Promise((r, j) => { const x = new FileReader(); x.onload = () => r(x.result); x.onerror = j; x.readAsDataURL(f); });
+const readFile = f => new Promise((r, j) => { const x = new FileReader(); x.onload = () => r(x.result); x.onerror = j; x.readAsDataURL(f); });
+async function shrink(url, max) {
   const im = new Image(); im.src = url; await im.decode();
   const q = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(im.width * q)); c.height = Math.max(1, Math.round(im.height * q));
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', .86);
 }
+async function storePhoto(url, max) { const s = await shrink(url, max), id = uid(); if (!await api.setPhoto(id, s)) throw new Error('No se ha podido guardar la foto.'); pics[id] = s; return id; }
 function pick(target) { photoFor = target; $('file').value = ''; $('file').click(); }
 function message(t) { hideToast(); $('tmsg').textContent = t; $('undo').hidden = true; $('tall').hidden = true; $('toast').hidden = false; toastTimer = setTimeout(hideToast, 6000); }
 
@@ -169,7 +172,7 @@ function kind() { const p = $('d4').value === 'pasos'; $('dn2').hidden = p; $('d
 const acts = {
   newgoal: () => openGoal(null), editgoal: () => openGoal(S.goals[S.sel]), dc: () => $('dlg').close(),
   dd: () => { const b = JSON.stringify(S); S.goals.splice(S.goals.indexOf(goalEdit), 1); S.sel = Math.max(0, S.sel - 1); $('dlg').close(); drawBoard(); removed('Meta borrada', b); },
-  addphoto: () => pick(S.goals[S.sel]), rmphoto: () => { S.goals[S.sel].p = ''; save(); drawBoard(); },
+  addphoto: () => openPhotos(S.goals[S.sel]), realph: () => fillPhotos(), credit: () => api.photoWeb(S.goals[S.sel].pc.u), rmphoto: () => { S.goals[S.sel].p = ''; delete S.goals[S.sel].pc; save(); drawBoard(); },
   addbg: () => pick('bg'), rmbg: () => { S.bg = ''; save(); drawLook(); drawPane(); },
   sizes: () => sizing(!document.body.classList.contains('sizing')), resetlay: () => { setLay(LAY); S.lay = null; sizeTiles(S.goals); save(); drawBoard(); }, push: () => pushDay(),
   carry: () => { const p = pending(), k = perKey(per); S[per][k] = [...(S[per][k] || []), ...p[1].map(g => [g[0], 0])]; p[1].forEach(g => { g[2] = 1; }); save(); drawGoals(); },
@@ -208,9 +211,8 @@ document.addEventListener('change', async e => {
   else if (el.id === 'file' && el.files[0]) {
     const target = photoFor;
     try {
-      const url = await readPhoto(el.files[0], target === 'bg' ? 2200 : 1400), id = uid();
-      if (!await api.setPhoto(id, url)) throw 0;
-      pics[id] = url; if (target === 'bg') S.bg = id; else target.p = id; if (!$('onb').hidden) return drawOnb(); save(); drawBoard(); drawLook(); if (target === 'bg') drawPane();
+      const id = await storePhoto(await readFile(el.files[0]), target === 'bg' ? 2200 : 1400);
+      if (target === 'bg') S.bg = id; else { target.p = id; delete target.pc; } if (!$('onb').hidden) return drawOnb(); save(); drawBoard(); drawLook(); if (target === 'bg') drawPane();
     } catch { message('No he podido abrir esa imagen. Prueba con un JPG o PNG.'); }
   }
 });
@@ -235,7 +237,7 @@ document.addEventListener('submit', e => {
     if (n.k !== 'pasos') { n.t = +$('d5').value; n.u = $('d6').value.trim(); }
     const g = goalEdit || { id: uid() }; Object.assign(g, n); g.s ||= []; g.m ||= Array(12).fill(''); g.c ||= 0;
     g.w ||= 2; g.h ||= 1;
-    if (!goalEdit) { S.goals.push(g); S.sel = S.goals.length - 1; } save(); $('dlg').close(); drawBoard();
+    const nueva = !goalEdit; if (nueva) { S.goals.push(g); S.sel = S.goals.length - 1; } save(); $('dlg').close(); drawBoard(); if (nueva && S.fotos) fillPhotos([g]);
   }
 });
 

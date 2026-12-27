@@ -1,8 +1,11 @@
-const { app, BrowserWindow, ipcMain, shell, Menu, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Menu, dialog, session } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const ai = require('./lib/ai');
 const google = require('./lib/google');
+const cuenta = require('./lib/cuenta');
+const fotos = require('./lib/fotos');
+const carta = require('./lib/carta');
 
 app.commandLine.appendSwitch('lang', 'es');
 if (process.env.AGENDA_DATOS) app.setPath('userData', process.env.AGENDA_DATOS); // solo para pruebas
@@ -11,7 +14,7 @@ const WEBS = {
   chatgpt: 'https://chatgpt.com/', claude: 'https://claude.ai/', ollama: 'https://ollama.com/download',
   claveClaude: 'https://platform.claude.com/settings/keys', claveOpenai: 'https://platform.openai.com/api-keys',
   gProyecto: 'https://console.cloud.google.com/projectcreate', gGmail: 'https://console.cloud.google.com/apis/library/gmail.googleapis.com', gCalendar: 'https://console.cloud.google.com/apis/library/calendar-json.googleapis.com',
-  gPermiso: 'https://console.cloud.google.com/auth/overview', gPublicar: 'https://console.cloud.google.com/auth/audience', gCliente: 'https://console.cloud.google.com/auth/clients', tiimo: 'https://www.tiimoapp.com/faq/calendar-import'
+  gPermiso: 'https://console.cloud.google.com/auth/overview', gPublicar: 'https://console.cloud.google.com/auth/audience', gCliente: 'https://console.cloud.google.com/auth/clients', codex: 'https://developers.openai.com/codex/cli'
 };
 const dir = () => app.getPath('userData');
 const file = () => path.join(dir(), 'agenda.json');
@@ -61,7 +64,19 @@ ipcMain.on('tool:done', (_e, id, r) => { waiting.get(id)?.(r); waiting.delete(id
 const runTool = (name, input) => new Promise((res, rej) => { // las acciones las valida y ejecuta la ventana
   const id = ++toolId; waiting.set(id, r => r.error ? rej(new Error(r.error)) : res(r.ok)); win.webContents.send('tool:run', id, name, input);
 });
-safe('cfg', () => ({ ai: ai.status(), google: google.status() }));
+safe('ai:check', () => cuenta.check());
+safe('ai:login', async p => { const f = cuenta.login(p === 'codex' ? 'codex' : 'claude'); if (process.env.AGENDA_DATOS) return true; const e = await shell.openPath(f); if (e) throw new Error('No he podido abrir la ventana para entrar en tu cuenta.'); return true; });
+safe('ai:use', p => ai.use(p));
+safe('ai:plan', (p, metas) => ai.plan(p, metas));
+// Fotos: la ventana solo maneja identificadores; las direcciones se quedan aquí.
+const found = new Map();
+safe('fotos:buscar', async (q, ver) => { const l = await fotos.buscar(q); if (found.size > 600) found.clear(); l.forEach(f => found.set(f.id, f)); return (ver ? await fotos.minis(l.slice(0, 12)) : l).map(({ url, mini, ...f }) => f); });
+safe('fotos:bajar', id => { const f = found.get(id); if (!f) throw new Error('Vuelve a buscar esa foto.'); return fotos.bajar(f.url, f.mini); });
+safe('fotos:web', u => { if (fotos.webOk(u)) shell.openExternal(u); });
+safe('fotos:google', q => googleImages(String(q)));
+safe('carta', d => carta.calcular(d));
+safe('carta:lugares', q => carta.lugares(q));
+safe('cfg', () => ({ ai: ai.status(), google: google.status(), cuentas: cuenta.status() }));
 safe('ai:connect', (p, key) => ai.connect(p, key));
 safe('ai:model', (p, m) => ai.model(p, m));
 safe('ai:remove', p => ai.remove(p));
@@ -79,7 +94,25 @@ safe('g:events', (a, b) => google.events(a, b));
 safe('g:write', (a, id, ev) => google.write(a, id, ev));
 safe('g:del', (a, id) => google.del(a, String(id)));
 
+// Google Imágenes en una ventana aparte: la persona elige la foto con el botón derecho.
+let gwin = null;
+function googleImages(q) {
+  gwin?.close();
+  return new Promise(done => {
+    const ses = session.fromPartition('persist:google-imagenes'); ses.setPermissionRequestHandler((_w, _p, cb) => cb(false));
+    const title = 'Botón derecho sobre una foto → Poner en mi vision board', w = gwin = new BrowserWindow({ parent: win, width: 1100, height: 780, title, icon: path.join(__dirname, 'app', 'icon.png'), webPreferences: { session: ses, sandbox: true, contextIsolation: true, nodeIntegration: false } });
+    let out = null; w.on('page-title-updated', e => e.preventDefault());
+    w.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); w.webContents.on('will-navigate', (e, u) => { if (!/^https:\/\/([a-z]+\.)*google\.[a-z.]+\//.test(u)) e.preventDefault(); });
+    w.webContents.on('context-menu', (_e, m) => { if (m.mediaType !== 'image') return; Menu.buildFromTemplate([{ label: 'Poner en mi vision board', click: async () => {
+      try { out = /^data:image\/(jpeg|png|webp|gif);base64,/.test(m.srcURL) ? m.srcURL : await fotos.read(await ses.fetch(fotos.safe(m.srcURL))); w.close(); } catch { dialog.showMessageBox(w, { message: 'Esa foto no se deja copiar. Prueba con otra.' }); }
+    } }]).popup({ window: w }); });
+    w.on('closed', () => { if (gwin === w) gwin = null; done(out); });
+    w.loadURL('https://www.google.com/search?' + new URLSearchParams({ udm: '2', hl: 'es', q })).catch(() => { });
+  });
+}
+
 function create() {
+  cuenta.setup(dir(), require('./lib/tools'), runTool);
   win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 420, minHeight: 560, title: 'Agenda 2027',
     backgroundColor: '#f8e6d6', show: false,
@@ -96,5 +129,5 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.whenReady().then(() => { Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate(require('./menu-mac')) : null); create(); });
-  app.on('window-all-closed', () => app.quit());
+  app.on('window-all-closed', () => app.quit()); app.on('will-quit', () => cuenta.stop());
 }

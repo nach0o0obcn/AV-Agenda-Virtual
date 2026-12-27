@@ -1,7 +1,7 @@
 {
   "name": "agenda-2027",
   "productName": "Agenda 2027",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Panel personal con vision board, objetivos del dia y agenda 2027",
   "author": "Agenda 2027",
   "private": true,
@@ -9,7 +9,7 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win nsis --x64 --publish never",
-    "test": "node test/inicio.js && node test/agenda.js && node test/conexiones.js",
+    "test": "node test/inicio.js && node test/agenda.js && node test/conexiones.js && node test/cuenta.js",
     "dist:mac": "electron-builder --mac --publish never"
   },
   "build": {
@@ -81,6 +81,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
+    "astronomy-engine": "^2.1.19",
     "openai": "^7.82.1"
   }
 }
