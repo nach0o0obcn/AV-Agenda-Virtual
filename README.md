@@ -22,7 +22,7 @@ Descarga `Agenda-2027-Instalador.exe` desde **Releases** y ábrelo. Si aparece e
 
 Este repositorio es la base: guarda el programa y sus instaladores. Tu vision board, metas, tareas, fotos, tema y colores se cambian dentro de la app instalada y se guardan solo en tu ordenador. Nada de eso se sube aquí.
 
-- **Actualizar:** descarga la versión nueva desde **Releases** e instálala encima. Tus datos se conservan.
+- **Actualizar:** la app mira una vez al día si hay versión nueva en este repositorio y te lo dice. Descárgala e instálala encima; tus datos se conservan. Solo consulta el número de versión.
 - **Copias:** la app guarda una al día (las últimas 14) y otra antes de rehacer las preguntas. Están en **Ajustes → Mis datos**.
 - **Llevarlo a otro ordenador:** en **Ajustes → Mis datos**, pulsa **Guardar todo en un archivo** y ábrelo en el otro con **Abrir un archivo guardado**. Las cuentas y claves no van en ese archivo; se conectan de nuevo.
 

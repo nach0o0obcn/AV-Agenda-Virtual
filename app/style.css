@@ -89,3 +89,5 @@ dialog.wide{width:min(680px,95vw);max-height:90vh}#pane{display:grid;gap:14px}#p
 #review{width:100%;margin-top:12px}.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nums div{background:var(--soft);border-radius:20px;padding:12px 16px;font-size:15px}.nums b{display:block;font-size:30px;line-height:1.1;color:var(--ac)}#revmsg{white-space:pre-line}#revmsg:empty{display:none}
 .obj{display:flex;gap:12px;align-items:start;background:var(--soft);border-radius:20px;padding:12px;margin:8px 0}.obj>input{width:24px;height:24px;margin-top:22px;flex:none;accent-color:var(--ac)}.obj>div{flex:1;display:grid;gap:6px}.obj small{color:var(--sub);font-size:13px}
 #reg summary{cursor:pointer;font-weight:600;font-size:15px;padding:8px 0}#regl li{align-items:start;padding:8px 0;flex-wrap:wrap}#regl p{flex:1 1 130px;margin:0;font-size:15px;overflow-wrap:anywhere}#regl small{display:block;color:var(--sub);font-size:13px}
+
+.tile .pick b.mini{opacity:0;left:4px;bottom:6px;max-width:calc(100% - 8px);font-size:12px;padding:2px 7px}.tile .pick:hover b.mini,.tile .pick:focus-visible b.mini,.tile.on .pick b.mini{opacity:1}

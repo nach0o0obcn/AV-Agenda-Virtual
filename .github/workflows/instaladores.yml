@@ -1,21 +1,38 @@
-# Construye los instaladores en un Mac y un Windows reales, comprueba que se abren y los publica en Releases.
+# Pasa las pruebas y, en la rama main, construye los instaladores en un Mac y un Windows reales, comprueba que se abren y los publica en Releases.
 name: Instaladores
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: instaladores
+  group: instaladores-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        prueba: [inicio, agenda, conexiones, cuenta, semana, enlaces, seguridad]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: xvfb-run -a -s "-screen 0 1500x1000x24" node test/${{ matrix.prueba }}.js
+        env: { TZ: Europe/Madrid }
   mac:
+    needs: pruebas
+    if: github.event_name != 'pull_request'
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx electron-builder --mac dmg zip --arm64 --x64 --publish never
@@ -24,7 +41,7 @@ jobs:
           codesign --verify --deep --strict "dist/mac-arm64/Agenda 2027.app"
           codesign --verify --deep --strict "dist/mac/Agenda 2027.app"
           node test/empaquetada.js "dist/mac-arm64/Agenda 2027.app/Contents/MacOS/Agenda 2027"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: mac
           path: |
@@ -32,16 +49,18 @@ jobs:
             dist/*Mac*.zip
           if-no-files-found: error
   windows:
+    needs: pruebas
+    if: github.event_name != 'pull_request'
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run dist
       - run: node test/empaquetada.js "dist/win-unpacked/Agenda 2027.exe"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows
           path: dist/*.exe
@@ -52,8 +71,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
         with: { path: salida, merge-multiple: true }
       - name: Publicar o actualizar la versión
         env:

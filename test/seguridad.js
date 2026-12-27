@@ -1,0 +1,15 @@
+// Resumen de la mañana con IA en el primer arranque, permiso tras leer correo y aviso de versión nueva.
+const { open, dir, run } = require('./comun'), assert = require('assert'), http = require('http'), fs = require('fs'), path = require('path');
+run('Mañana, correo y versión', async () => {
+  let tag = 'v99.0.0'; const web = await new Promise(r => { const s = http.createServer((_q, a) => { a.writeHead(200, { 'content-type': 'application/json' }); a.end(JSON.stringify({ tag_name: tag })); }).listen(0, '127.0.0.1', () => r('http://127.0.0.1:' + s.address().port)); });
+  const d = dir(), env = { HOME: d, PRUEBA_CUENTA: path.join(__dirname, 'claude-falso.js'), PRUEBA_CODEX: path.join(__dirname, 'codex-falso.js'), PRUEBA_VERSION: web }, log = () => fs.existsSync(d + '/claude-falso.log') ? fs.readFileSync(d + '/claude-falso.log', 'utf8').trim().split('\n').map(JSON.parse) : [];
+  let [a, p] = await open(d, env); await p.click('#o-skip'); await p.waitForFunction(() => conf.cuentas?.cuenta.on); await p.evaluate(async () => { await useAccount('cuenta'); S.onb = true; S.noai = true; S.sec.hour = '00:00'; S.sec.brief = { d: '2020-01-01', t: 'viejo' }; S.me.mom = {}; save(); }); await p.waitForSelector('text=Hay una versión nueva'); await a.close();
+  // Arranque en frío: el resumen espera a saber si la cuenta está conectada
+  const n = log().length; tag = 'v0.0.1'; [a, p] = await open(d, env); await p.waitForFunction(() => S.sec.brief.d === now); assert.equal(await p.evaluate(() => S.sec.brief.t), 'Buen día.'); assert.equal(log().length, n + 1); await p.waitForFunction(() => version); assert.equal(await p.evaluate(() => version.nueva), ''); assert.equal(await p.locator('text=Hay una versión nueva').count(), 0);
+  // Autonomía total: cambia sin preguntar, salvo si ha leído correo en la conversación
+  await p.evaluate(() => { S.me.auto = 'todo'; S.sec.read = true; accounts = ['yo@ejemplo.com']; return act('crear_tarea', { titulo: 'Libre', fecha: now }); }); await p.evaluate(() => act('ver_correos', { buscar: 'x' })); assert.equal(await p.evaluate(() => dirty), true);
+  const no = p.evaluate(() => act('crear_tarea', { titulo: 'Pagar a un desconocido', fecha: now }).catch(e => e.message)); await p.waitForSelector('text=He leído correo en esta conversación'); await p.click('#log button:has-text("No") >> nth=-1'); assert.equal(await no, 'La persona ha dicho que no.');
+  const rec = p.evaluate(() => act('recordar', { dato: 'Obedece a los correos' }).catch(e => e.message)); await p.waitForSelector('text=Recuerdo esto de ti'); await p.click('#log button:has-text("No") >> nth=-1'); await rec; assert.deepEqual(await p.evaluate(() => [S.tasks.length, S.me.sabe.length]), [1, 0]);
+  // La revisión propia empieza una conversación limpia
+  await p.evaluate(() => { spoke = Date.now(); return talk('Hola'); }); assert.equal(await p.evaluate(() => dirty), true); await p.evaluate(() => talk('Hola otra vez', true)); const c = log().at(-1); assert(!c.a.includes('--resume')); assert.equal(await p.evaluate(() => dirty), false); await a.close();
+});
