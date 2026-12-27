@@ -1,0 +1,87 @@
+{
+  "name": "agenda-2027",
+  "productName": "Agenda 2027",
+  "version": "4.0.0",
+  "description": "Panel personal con vision board, objetivos del dia y agenda 2027",
+  "author": "Agenda 2027",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never",
+    "test": "node test/inicio.js && node test/agenda.js && node test/conexiones.js && node test/cuenta.js && node test/semana.js && node test/enlaces.js",
+    "dist:mac": "electron-builder --mac --publish never"
+  },
+  "build": {
+    "appId": "local.agenda2027",
+    "files": [
+      "main.js",
+      "menu-mac.js",
+      "preload.js",
+      "lib/**/*",
+      "app/**/*",
+      "!node_modules/**/*.{map,ts,mts,cts,md}",
+      "!node_modules/**/src/**"
+    ],
+    "electronLanguages": [
+      "es",
+      "en-US"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Agenda 2027",
+      "installerLanguages": [
+        "es_ES"
+      ],
+      "language": "3082",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Agenda-2027-Instalador.exe",
+      "differentialPackage": false
+    },
+    "publish": null,
+    "afterPack": "tools/firmar-mac.js",
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.productivity",
+      "identity": null,
+      "electronLanguages": [
+        "es",
+        "en"
+      ],
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Agenda-2027-Mac-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "Agenda 2027",
+      "writeUpdateInfo": false
+    }
+  },
+  "devDependencies": {
+    "@fontsource-variable/figtree": "^6.0.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "gridstack": "^14.1.1",
+    "playwright": "^1.63.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "astronomy-engine": "^2.1.19",
+    "openai": "^7.82.1"
+  }
+}

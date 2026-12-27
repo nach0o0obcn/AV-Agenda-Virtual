@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+# Datos personales: nunca se suben
+*.agenda
+agenda.json*
+conexiones.bin*
+/fotos/
+/copias/
+client_secret*.json
