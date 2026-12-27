@@ -1,0 +1,9 @@
+const { contextBridge, ipcRenderer: ipc } = require('electron');
+const on = name => async (...a) => { const r = await ipc.invoke(name, ...a); if (r.error) throw new Error(r.error); return r.ok; };
+contextBridge.exposeInMainWorld('api', {
+  load: () => ipc.invoke('load'), save: text => ipc.sendSync('save', text),
+  photo: id => ipc.invoke('photo:get', id), setPhoto: (id, url) => ipc.invoke('photo:set', id, url), open: name => ipc.invoke('open', name),
+  cfg: on('cfg'), aiConnect: on('ai:connect'), aiModel: on('ai:model'), aiRemove: on('ai:remove'), chat: on('ai:chat'), brief: on('ai:brief'),
+  gClient: on('g:client'), gAdd: on('g:add'), gRemove: on('g:remove'), mails: on('g:mails'), readMail: on('g:read'), events: on('g:events'), writeEvent: on('g:write'), delEvent: on('g:del'),
+  onTool: fn => ipc.on('tool:run', async (_e, id, name, input) => { let r; try { r = { ok: await fn(name, input) }; } catch (e) { r = { error: e.message }; } ipc.send('tool:done', id, r); })
+});

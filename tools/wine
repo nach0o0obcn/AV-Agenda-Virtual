@@ -1,0 +1,8 @@
+#!/usr/bin/env node
+// Sustituye a Wine en Linux solo para extraer el desinstalador NSIS con el lector de electron-builder.
+const path = require('path');
+const { UninstallerReader } = require(path.join(__dirname, '../node_modules/app-builder-lib/out/targets/nsis/nsisUtil.js'));
+const exe = process.argv[2];
+if (exe === '--version') { console.log('wine-9.0'); process.exit(0); }
+UninstallerReader.exec(exe, path.join(path.dirname(exe), path.basename(exe, 'exe') + '__uninstaller.exe'))
+  .catch(e => { console.error(e); process.exit(1); });
