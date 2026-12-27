@@ -17,6 +17,12 @@ const WEBS = {
   gProyecto: 'https://console.cloud.google.com/projectcreate', gGmail: 'https://console.cloud.google.com/apis/library/gmail.googleapis.com', gCalendar: 'https://console.cloud.google.com/apis/library/calendar-json.googleapis.com',
   gPermiso: 'https://console.cloud.google.com/auth/overview', gPublicar: 'https://console.cloud.google.com/auth/audience', gCliente: 'https://console.cloud.google.com/auth/clients', codex: 'https://developers.openai.com/codex/cli'
 };
+// El piloto mantiene su propio perfil, separado de Agenda 2027 y del repositorio.
+if (!process.env.AGENDA_DATOS) {
+  const profile = path.join(app.getPath('appData'), 'AV - Agenda Virtual');
+  fs.mkdirSync(profile, { recursive: true });
+  app.setPath('userData', profile);
+}
 const dir = () => app.getPath('userData');
 const file = () => path.join(dir(), 'agenda.json');
 const photos = () => path.join(dir(), 'fotos');
@@ -32,7 +38,7 @@ function load() {
     if (!fs.existsSync(f)) continue;
     try {
       const data = JSON.parse(fs.readFileSync(f, 'utf8'));
-      if (f === file()) fs.copyFileSync(f, file() + '.copia');
+      if (f === file()) { try { fs.copyFileSync(f, file() + '.copia'); } catch { win?.webContents.send('backup:error'); } }
       return data;
     } catch {
       fs.copyFileSync(f, `${f}.danado-${Date.now()}`); // se conserva por si se puede recuperar
@@ -41,7 +47,7 @@ function load() {
   return null;
 }
 
-ipcMain.handle('load', () => { const d = load(); try { copias.hacer(dir(), file()); } catch { } return d; });
+ipcMain.handle('load', () => { const d = load(); try { copias.hacer(dir(), file()); } catch { win?.webContents.send('backup:error'); } return d; });
 ipcMain.on('save', (e, text) => {
   try { JSON.parse(text); write(file(), text); e.returnValue = true; } catch { e.returnValue = false; }
 });
@@ -72,8 +78,8 @@ safe('copias', () => copias.lista(dir()));
 safe('copias:hacer', m => copias.hacer(dir(), file(), /^[a-z-]{1,30}$/.test(m) ? m : 'a-mano'));
 safe('copias:volver', n => copias.restaurar(dir(), file(), String(n)));
 safe('recargar', () => { setTimeout(() => win.reload(), 50); return true; });
-safe('copias:guardar', async () => { const r = await dialog.showSaveDialog(win, { title: 'Guardar mis datos', defaultPath: `Mi Agenda 2027 ${new Date().toLocaleDateString('sv')}.agenda`, filters: [{ name: 'Copia de Agenda 2027', extensions: ['agenda'] }] }); if (r.canceled) return false; fs.writeFileSync(r.filePath, copias.empaquetar(file(), photos())); return true; });
-safe('copias:abrir', async () => { const r = await dialog.showOpenDialog(win, { title: 'Abrir una copia', filters: [{ name: 'Copia de Agenda 2027', extensions: ['agenda'] }], properties: ['openFile'] }); if (r.canceled) return false; copias.abrir(dir(), file(), photos(), fs.readFileSync(r.filePaths[0], 'utf8')); return true; });
+safe('copias:guardar', async () => { const r = await dialog.showSaveDialog(win, { title: 'Guardar mis datos', defaultPath: `Mi AV - Agenda Virtual ${new Date().toLocaleDateString('sv')}.agenda`, filters: [{ name: 'Copia de AV - Agenda Virtual', extensions: ['agenda'] }] }); if (r.canceled) return false; fs.writeFileSync(r.filePath, copias.empaquetar(file(), photos())); return true; });
+safe('copias:abrir', async () => { const r = await dialog.showOpenDialog(win, { title: 'Abrir una copia', filters: [{ name: 'Copia de AV - Agenda Virtual', extensions: ['agenda'] }], properties: ['openFile'] }); if (r.canceled) return false; copias.abrir(dir(), file(), photos(), fs.readFileSync(r.filePaths[0], 'utf8')); return true; });
 safe('ai:check', () => cuenta.check());
 safe('ai:login', async p => { const f = cuenta.login(p === 'codex' ? 'codex' : 'claude'); if (process.env.AGENDA_DATOS) return true; const e = await shell.openPath(f); if (e) throw new Error('No he podido abrir la ventana para entrar en tu cuenta.'); return true; });
 safe('ai:use', p => ai.use(p));
@@ -101,8 +107,8 @@ safe('g:remove', a => google.remove(a));
 safe('g:mails', (q, n) => google.mails(String(q), n));
 safe('g:read', (a, id) => google.read(a, String(id)));
 safe('g:events', (a, b) => google.events(a, b));
-safe('g:write', (a, id, ev) => google.write(a, id, ev));
-safe('g:del', (a, id) => google.del(a, String(id)));
+safe('g:write', (a, id, ev, tag) => google.write(a, id, ev, tag));
+safe('g:del', (a, id, tag) => google.del(a, String(id), tag));
 
 // Google Imágenes en una ventana aparte: la persona elige la foto con el botón derecho.
 let gwin = null;
@@ -124,7 +130,7 @@ function googleImages(q) {
 function create() {
   cuenta.setup(dir(), require('./lib/tools'), runTool);
   win = new BrowserWindow({
-    width: 1440, height: 900, minWidth: 420, minHeight: 560, title: 'Agenda 2027',
+    width: 1440, height: 900, minWidth: 420, minHeight: 560, title: 'AV - Agenda Virtual',
     backgroundColor: '#f8e6d6', show: false,
     icon: path.join(__dirname, 'app', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false }
@@ -138,6 +144,12 @@ function create() {
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-  app.whenReady().then(() => { Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate(require('./menu-mac')) : null); create(); });
+  app.whenReady().then(() => {
+    const daily = setInterval(() => {
+      try { copias.hacer(dir(), file()); }
+      catch { win?.webContents.send('backup:error'); }
+    }, 30 * 60 * 1000);
+    daily.unref();
+     Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate(require('./menu-mac')) : null); create(); });
   app.on('window-all-closed', () => app.quit()); app.on('will-quit', () => cuenta.stop());
 }

@@ -10,7 +10,17 @@ concurrency:
   group: instaladores
   cancel-in-progress: true
 jobs:
+  pruebas:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
   mac:
+    needs: pruebas
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -21,9 +31,9 @@ jobs:
       - run: npx electron-builder --mac dmg zip --arm64 --x64 --publish never
       - name: Comprobar la firma y abrir la aplicación
         run: |
-          codesign --verify --deep --strict "dist/mac-arm64/Agenda 2027.app"
-          codesign --verify --deep --strict "dist/mac/Agenda 2027.app"
-          node test/empaquetada.js "dist/mac-arm64/Agenda 2027.app/Contents/MacOS/Agenda 2027"
+          codesign --verify --deep --strict "dist/mac-arm64/AV - Agenda Virtual.app"
+          codesign --verify --deep --strict "dist/mac/AV - Agenda Virtual.app"
+          node test/empaquetada.js "dist/mac-arm64/AV - Agenda Virtual.app/Contents/MacOS/AV - Agenda Virtual"
       - uses: actions/upload-artifact@v4
         with:
           name: mac
@@ -32,6 +42,7 @@ jobs:
             dist/*Mac*.zip
           if-no-files-found: error
   windows:
+    needs: pruebas
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -40,13 +51,14 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run dist
-      - run: node test/empaquetada.js "dist/win-unpacked/Agenda 2027.exe"
+      - run: node test/empaquetada.js "dist/win-unpacked/AV - Agenda Virtual.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: windows
           path: dist/*.exe
           if-no-files-found: error
   publicar:
+    if: github.ref == 'refs/heads/main'
     needs: [mac, windows]
     runs-on: ubuntu-latest
     permissions:
@@ -63,5 +75,5 @@ jobs:
           if gh release view "$v" >/dev/null 2>&1; then
             gh release upload "$v" salida/* --clobber
           else
-            gh release create "$v" salida/* --target "$GITHUB_SHA" --title "Agenda 2027 $v" --notes "Mac con chip Apple (M1 o posterior): archivo Mac-arm64.dmg. Mac con Intel: Mac-x64.dmg. Windows: Instalador.exe."
+            gh release create "$v" salida/* --target "$GITHUB_SHA" --title "AV - Agenda Virtual $v" --notes "Mac con chip Apple (M1 o posterior): archivo Mac-arm64.dmg. Mac con Intel: Mac-x64.dmg. Windows: Instalador.exe."
           fi

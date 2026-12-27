@@ -1,49 +1,31 @@
-# Agenda 2027
+# AV · Agenda Virtual
 
-Panel personal para Mac y Windows, en español: vision board, objetivos del día, la semana y el mes, agenda, Google Calendar y Gmail, carta natal, y Volta, un robot que hace de secretario con iniciativa propia.
+**5.0.0-alpha.1 · Piloto de escritorio en español para Windows y macOS.** El tablero de fotos conecta cada meta con un próximo paso. Volta ayuda a elegir qué hacer, ordenar el día y revisar la semana.
 
-## Instalar en un Mac
+## Empezar
 
-1. En este repositorio, abre **Releases** (columna derecha) y entra en la última versión.
-2. Descarga tu archivo. Míralo en el menú Apple → Acerca de este Mac:
-   - Chip Apple (M1 o posterior): `Agenda-2027-Mac-arm64.dmg`
-   - Procesador Intel: `Agenda-2027-Mac-x64.dmg`
-3. Abre el `.dmg` y arrastra **Agenda 2027** a **Aplicaciones**.
-4. Ábrela. El Mac avisará de que no puede verificarla, porque no está registrada en Apple. Cierra el aviso sin moverla a la papelera.
-5. Ve a **Ajustes del Sistema → Privacidad y seguridad**, baja hasta el final y pulsa **Abrir igualmente**. Solo hace falta una vez.
+En Windows abre el acceso directo «AV» si ya tienes el piloto local. Si trabajas con el código, sigue los comandos de desarrollo de abajo. La [versión publicada 4.0.0](https://github.com/nach0o0obcn/AV-Agenda-Virtual/releases/tag/v4.0.0) es la anterior.
 
-Necesita macOS 13 o posterior.
+1. Elige una meta o pulsa «Saltar preguntas».
+2. Añade una tarea para hoy. Selecciona la duración y la energía necesaria.
+3. Pulsa «¿Qué hago ahora?». Prueba con 15 minutos. El cálculo local compara los huecos conocidos con tus tareas y da preferencia a las vinculadas a una meta. Puedes pedir otra opción o marcarla hecha.
+4. Si necesitas recuperar una agenda anterior, exporta primero el archivo .agenda desde la versión 4. Al abrirlo en Ajustes → Mis datos, el archivo **reemplaza** la agenda del piloto. Guarda una copia del piloto antes de importar. Vuelve a conectar las cuentas por separado.
 
-## Instalar en Windows
+## Datos y conexiones
 
-Descarga `Agenda-2027-Instalador.exe` desde **Releases** y ábrelo. Si aparece el aviso de editor desconocido, pulsa **Más información → Ejecutar de todas formas**.
+- El piloto utiliza su propia carpeta de datos «AV - Agenda Virtual» en el perfil del sistema. El repositorio solo contiene código, pruebas ficticias y documentación.
+- La agenda, las fotos, los resúmenes y copias no están cifrados. Guarda las exportaciones en privado. Las credenciales se protegen con el almacén del sistema.
+- Las copias diarias nuevas incluyen las fotos de las metas y el fondo. Se conservan 14 copias diarias y hasta 10 especiales. Para protegerte de un fallo del disco, exporta también a otra unidad privada.
+- La agenda básica funciona sin IA. Las consultas a proveedores externos comparten contexto con ellos. El acceso de la IA al correo es opcional. Gmail se consulta en modo de lectura y Google Calendar permite modificar citas. El permiso de correo de la IA es distinto de la consulta local de Gmail.
+- Volta solo trabaja mientras la aplicación permanece abierta. No se sincronizan automáticamente las agendas completas de dos ordenadores.
+- Revisa las condiciones y límites de [Claude](https://code.claude.com/docs/en/legal-and-compliance) y [ChatGPT](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) antes de conectar cuentas. Las API de pago son opcionales.
+- La búsqueda de fotos utiliza servicios externos. La carta natal se calcula localmente y la búsqueda de ciudades consulta Open-Meteo.
 
-## El programa está aquí; lo personal, en tu ordenador
+## Documentación
 
-Este repositorio es la base: guarda el programa y sus instaladores. Tu vision board, metas, tareas, fotos, tema y colores se cambian dentro de la app instalada y se guardan solo en tu ordenador. Nada de eso se sube aquí.
-
-- **Actualizar:** descarga la versión nueva desde **Releases** e instálala encima. Tus datos se conservan.
-- **Copias:** la app guarda una al día (las últimas 14) y otra antes de rehacer las preguntas. Están en **Ajustes → Mis datos**.
-- **Llevarlo a otro ordenador:** en **Ajustes → Mis datos**, pulsa **Guardar todo en un archivo** y ábrelo en el otro con **Abrir un archivo guardado**. Las cuentas y claves no van en ese archivo; se conectan de nuevo.
-
-Las claves de IA y los permisos de Google se guardan cifrados por el sistema.
-
-## La IA de Volta: Claude o ChatGPT
-
-En **Ajustes → IA** eliges con quién piensa Volta. Las dos opciones usan tu propia cuenta, sin clave API, y gastan del límite de tu plan:
-
-- **Claude**, con el programa oficial Claude Code.
-- **ChatGPT**, con el programa oficial Codex.
-
-Las dos pueden mirar y cambiar tu agenda. Con **Los dos**, actúa Claude y ChatGPT da una segunda opinión. También sirven una clave API o una IA local gratis con Ollama.
-
-Volta toma la iniciativa por la mañana (hasta tres cambios), al cerrar el día y en la revisión semanal. Todo lo que cambia queda en **Lo que ha hecho Volta**, con un botón para deshacerlo.
-
-La app está pensada para uso propio. Antes de repartirla a otras personas, revisa las [normas de Anthropic](https://code.claude.com/docs/en/legal-and-compliance) sobre el uso de cuentas de Claude en productos de terceros.
-
-## Fotos y carta natal
-
-Las fotos son reales y libres, de [Openverse](https://openverse.org) y [Wikimedia Commons](https://commons.wikimedia.org); la app enseña el autor y la licencia. También puedes elegir en Google Imágenes con el botón derecho; esas fotos pueden tener derechos de autor y son para tu uso personal. La carta natal se calcula en tu ordenador con [Astronomy Engine](https://github.com/cosinekitty/astronomy). Las ciudades se buscan en [Open-Meteo](https://open-meteo.com). La astrología no tiene base científica.
+- [Diseño, datos, límites y próximos pasos](docs/PILOTO.md)
+- [Pruebas reproducibles a partir de la versión 4](docs/PRUEBAS.md)
+- [Plantilla de uso durante 14 días](docs/DIARIO.md). Rellena una copia privada fuera del repositorio.
 
 ## Para desarrollar
 
@@ -55,6 +37,6 @@ npm run dist:mac   # en un Mac
 npm run dist       # en Windows
 ```
 
-Cada cambio en `main` vuelve a construir los instaladores. Para publicar una versión nueva, sube el número de `version` en `package.json`.
+El flujo de instaladores en main comprueba las pruebas antes de construir. El piloto se desarrolla en una rama separada. No subir datos de uso ni capturas personales.
 
 Nunca subas aquí claves API ni el archivo JSON de Google.

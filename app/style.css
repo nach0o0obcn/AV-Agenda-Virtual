@@ -89,3 +89,16 @@ dialog.wide{width:min(680px,95vw);max-height:90vh}#pane{display:grid;gap:14px}#p
 #review{width:100%;margin-top:12px}.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nums div{background:var(--soft);border-radius:20px;padding:12px 16px;font-size:15px}.nums b{display:block;font-size:30px;line-height:1.1;color:var(--ac)}#revmsg{white-space:pre-line}#revmsg:empty{display:none}
 .obj{display:flex;gap:12px;align-items:start;background:var(--soft);border-radius:20px;padding:12px;margin:8px 0}.obj>input{width:24px;height:24px;margin-top:22px;flex:none;accent-color:var(--ac)}.obj>div{flex:1;display:grid;gap:6px}.obj small{color:var(--sub);font-size:13px}
 #reg summary{cursor:pointer;font-weight:600;font-size:15px;padding:8px 0}#regl li{align-items:start;padding:8px 0;flex-wrap:wrap}#regl p{flex:1 1 130px;margin:0;font-size:15px;overflow-wrap:anywhere}#regl small{display:block;color:var(--sub);font-size:13px}
+.monogram{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:15px;background:var(--ac);color:white;letter-spacing:-2px;font-size:21px;font-weight:850;padding-right:2px;box-shadow:0 4px 10px #7433171c}
+.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:750;letter-spacing:-.6px}
+#focusDlg{width:min(490px,94vw);padding:28px}
+#focusTitle{font-size:28px;margin:12px 0 18px;letter-spacing:-1px}
+#focusChoice{background:var(--soft);border-radius:20px;padding:20px;margin-top:20px;overflow-wrap:anywhere}
+#focusChoice h3{font-size:21px;line-height:1.2;margin:0 0 8px}
+#focusChoice p,#focusNote{margin:0;color:var(--sub);line-height:1.45}
+#focusNote{margin-top:16px}
+#focusMinutes{margin-bottom:16px}
+#focusMinutes button{flex:1}
+.eyebrow{font-size:12px;letter-spacing:1.8px;font-weight:800;color:var(--sub)}
+#focusDlg .chk{display:flex!important;align-items:center}
+@media(max-width:550px){#focusDlg{padding:16px}header{padding:10px 14px 0}header h1{flex-basis:160px}#focusNow{width:100%}}

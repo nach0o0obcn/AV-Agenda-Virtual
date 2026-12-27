@@ -1,9 +1,9 @@
 // En Mac, copiar, pegar, deshacer, ocultar y salir dependen del menú superior.
 module.exports = [
-  { label: 'Agenda 2027', submenu: [
-    { role: 'about', label: 'Acerca de Agenda 2027' }, { type: 'separator' },
-    { role: 'hide', label: 'Ocultar Agenda 2027' }, { role: 'hideOthers', label: 'Ocultar otros' }, { role: 'unhide', label: 'Mostrar todo' },
-    { type: 'separator' }, { role: 'quit', label: 'Salir de Agenda 2027' }] },
+  { label: 'AV - Agenda Virtual', submenu: [
+    { role: 'about', label: 'Acerca de AV - Agenda Virtual' }, { type: 'separator' },
+    { role: 'hide', label: 'Ocultar AV - Agenda Virtual' }, { role: 'hideOthers', label: 'Ocultar otros' }, { role: 'unhide', label: 'Mostrar todo' },
+    { type: 'separator' }, { role: 'quit', label: 'Salir de AV - Agenda Virtual' }] },
   { label: 'Edición', submenu: [
     { role: 'undo', label: 'Deshacer' }, { role: 'redo', label: 'Rehacer' }, { type: 'separator' },
     { role: 'cut', label: 'Cortar' }, { role: 'copy', label: 'Copiar' }, { role: 'paste', label: 'Pegar' }, { role: 'selectAll', label: 'Seleccionar todo' }] },

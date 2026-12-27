@@ -7,5 +7,6 @@ contextBridge.exposeInMainWorld('api', {
   copies: on('copias'), copy: on('copias:hacer'), copyBack: on('copias:volver'), reload: on('recargar'), copySave: on('copias:guardar'), copyOpen: on('copias:abrir'),
   findPhotos: on('fotos:buscar'), getPhoto: on('fotos:bajar'), photoWeb: on('fotos:web'), googlePhotos: on('fotos:google'), chart: on('carta'), places: on('carta:lugares'),
   gClient: on('g:client'), gAdd: on('g:add'), gRemove: on('g:remove'), mails: on('g:mails'), readMail: on('g:read'), events: on('g:events'), writeEvent: on('g:write'), delEvent: on('g:del'),
+  onBackupError: fn => ipc.on('backup:error', () => fn()),
   onTool: fn => ipc.on('tool:run', async (_e, id, name, input) => { let r; try { r = { ok: await fn(name, input) }; } catch (e) { r = { error: e.message }; } ipc.send('tool:done', id, r); })
 });

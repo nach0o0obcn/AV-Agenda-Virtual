@@ -1,6 +1,14 @@
 'use strict';
 // El hilo de la aplicación: foto → próximo paso → objetivo → día y hora. Y el registro de lo que hace Volta.
-const YEAR = 2027, goal = id => S.goals.find(g => g.id === id), NEXT = n => { const d = date(now); d.setDate(d.getDate() + n); return key(d); };
+// v4 tenía un solo vector mensual correspondiente a 2027.
+function monthsFor(g, k = now) {
+  const year = k.slice(0, 4);
+  if (year === '2027') return g.m;
+  g.years ||= {};
+  return g.years[year] ||= Array(12).fill('');
+}
+const eventKey = e => JSON.stringify([e.a, e.id]);
+const goal = id => S.goals.find(g => g.id === id), NEXT = n => { const d = date(now); d.setDate(d.getDate() + n); return key(d); };
 const daysTo = d => Math.round((date(d) - date(now)) / 864e5), idle = g => g.mv ? -daysTo(g.mv) : 0, finished = g => progress(g)[0] >= 1;
 const catOf = g => ({ gym: 2, playa: 3, ventas: 1, europa: 1 }[g?.a] ?? 0);
 
@@ -8,13 +16,13 @@ const catOf = g => ({ gym: 2, playa: 3, ventas: 1, europa: 1 }[g?.a] ?? 0);
 function setStep(g, s, on) { s[1] = +on; if (on) g.mv = now; for (const t of S.tasks) if (t.p === s[2] && !t.r) t.done = on ? [t.d] : []; for (const [p] of PER) for (const o of goalsOf(p)) if (o[3]?.p && o[3].p === s[2]) o[1] = +on; }
 function setDone(t, k, on) {
   if (t.done.includes(k) === on) return; t.done = t.done.filter(d => d !== k); if (on) t.done.push(k);
-  for (const [p] of PER) for (const o of S[p][perKey(p, k)] || []) if (o[0] === t.x && (!t.m || !o[3] || o[3].m === t.m)) o[1] = +on;
+  for (const [p] of PER) for (const o of S[p][perKey(p, k)] || []) if (o[3]?.task === t.id || (t.p && o[3]?.p === t.p && o[3]?.m === t.m)) o[1] = +on;
   const g = goal(t.m), s = g?.s?.find(s => t.p && s[2] === t.p); if (!g) return; if (on) g.mv = now; if (s) return setStep(g, s, on);
-  if (g.k === 'meses' && g.u !== '€' && +k.slice(0, 4) === YEAR) { const i = +k.slice(5, 7) - 1; g.m[i] = Math.max(0, (+g.m[i] || 0) + (on ? 1 : -1)); }
+  if (g.k === 'meses' && g.u !== '€') { const i = +k.slice(5, 7) - 1; const months = monthsFor(g,k); months[i] = Math.max(0, (+months[i] || 0) + (on ? 1 : -1)); }
 }
 function setObj(o, on) {
   o[1] = +on; const g = goal(o[3]?.m); if (!g) return; const s = g.s?.find(s => o[3].p && s[2] === o[3].p); if (s) return setStep(g, s, on);
-  const t = S.tasks.find(t => !t.r && t.m === g.id && t.x === o[0]); if (t) setDone(t, t.d, on); else if (on) g.mv = now;
+  const t = S.tasks.find(t => !t.r && t.m === g.id && t.id === o[3]?.task); if (t) setDone(t, t.d, on); else if (on) g.mv = now;
 }
 const upcoming = (g, p) => { for (let n = 0; n < 45; n++) { const k = NEXT(n), t = on(k).find(t => t.m === g.id && (!p || t.p === p) && !t.done.includes(k)); if (t) return { t, k }; } return null; };
 function nextOf(g) { // el siguiente paso real de una meta
@@ -45,36 +53,63 @@ function record(x, a, g = null) {
   if (!u.length && !g) return null; const e = { id: uid(), t: Date.now(), x, u, ...(g && { g }) }; S.reg = [...S.reg, e].slice(-60); return e;
 }
 async function undoEntry(e) {
-  const c = snapshot(); if (e.u.some(([k, id, , n]) => (c[k][id] ?? null) !== n)) throw new Error(`«${e.x}» ha cambiado después, así que no lo toco.`);
-  if (e.g) { if (e.g.old) await api.writeEvent(e.g.a, e.g.id, times(e.g.old.x, e.g.old.d, e.g.old.h, e.g.old.min)); else await api.delEvent(e.g.a, e.g.id); }
-  for (const [k, id, o] of e.u) { const v = o && JSON.parse(o);
+  const c = snapshot();
+  const linked = new Map();
+  const changed = e.u.some(([k, id, , n]) => {
+    const current = c[k][id] ?? null;
+    if (k !== 'tasks' || !n || !current) return current !== n;
+    const t = JSON.parse(current), expected = JSON.parse(n);
+    if (!t.g || !expected.g || eventKey(t.g) !== eventKey(expected.g)) return current !== n;
+    linked.set(id, t.g);
+    delete t.g; delete expected.g;
+    return JSON.stringify(t) !== JSON.stringify(expected);
+  });
+  if (changed) throw new Error(`«${e.x}» ha cambiado después, así que no lo toco.`);
+  if (e.g) {
+    if (e.g.old) {
+      const result = await api.writeEvent(e.g.a, e.g.id, times(e.g.old.x, e.g.old.d, e.g.old.h, e.g.old.min), e.g.tag);
+      const previous = S.reg.slice(0, S.reg.indexOf(e)).reverse().find(item => item.g && eventKey(item.g) === eventKey(e.g));
+      if (previous && e.g.beforeTag && previous.g.tag === e.g.beforeTag) previous.g.tag = result.tag;
+    } else await api.delEvent(e.g.a, e.g.id, e.g.tag);
+  }
+  for (const [k, id, o] of e.u) { const v = o && JSON.parse(o); if (k === 'tasks' && v && linked.has(id)) v.g = linked.get(id);
     if (k === 'tasks' || k === 'goals') { const i = S[k].findIndex(x => x.id === id); if (!v) S[k].splice(i, 1); else if (i < 0) S[k].push(v); else S[k][i] = v; }
     else if (k === 'sabe') S.me.sabe = v; else if (v) S[k][id] = v; else delete S[k][id]; }
-  S.reg = S.reg.filter(r => r.id !== e.id); await loadPics(); paint(); if (e.g) await sync(true);
+  S.reg = S.reg.filter(r => r.id !== e.id); await loadPics(); paint(); if (e.g || linked.size) await sync(true);
 }
 async function undoTurn(l) { const bad = []; for (const e of [...l].reverse()) try { await undoEntry(e); } catch (x) { bad.push(x.message); } say(bad.length ? bad.join('\n') : 'Deshecho.'); }
 const loadPics = () => Promise.all(S.goals.map(g => g.p).filter(p => p && !pics[p]).map(async p => { pics[p] = await api.photo(p); }));
 function drawReg() { const l = [...S.reg].reverse().slice(0, 20); $('reg').hidden = !l.length; $('regl').innerHTML = l.map(e => `<li><p>${esc(e.x)}<small>${new Date(e.t).toLocaleString('es-ES', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}${e.g ? ' · Google' : ''}</small></p><button class="soft" data-un="${e.id}">Deshacer</button></li>`).join(''); }
 
 /* Tareas enlazadas con Google: el cambio viaja en los dos sentidos */
-const linkDiff = t => t.g?.d && (t.x !== t.g.x || t.d !== t.g.d || t.h !== t.g.h);
+const linkDiff = t => t.g?.d && (t.x !== t.g.x || t.d !== t.g.d || t.h !== t.g.h || (t.h && t.duration && t.duration !== t.g.min));
 let pushing = null, pushTimer, pushWait = 0;
 function pushSoon() { if (Date.now() > pushWait && S.tasks.some(linkDiff)) { clearTimeout(pushTimer); pushTimer = setTimeout(pushLinks, 1200); } }
 function pushLinks() {
+  if (!savedLocally) return Promise.resolve();
   return pushing ||= (async () => {
-    for (const t of S.tasks.filter(t => linkDiff(t) && accounts.includes(t.g.a))) { const w = { x: t.x, d: t.d, h: t.h };
-      try { await api.writeEvent(t.g.a, t.g.id, times(w.x, w.d, w.h, w.h ? t.g.min || 45 : 1)); const c = S.tasks.find(q => q.id === t.id); if (c?.g) Object.assign(c.g, w, { at: Date.now() }); pushWait = 0; }
+    for (const t of S.tasks.filter(t => linkDiff(t) && accounts.includes(t.g.a))) { const w = { x: t.x, d: t.d, h: t.h, min: t.duration || t.g.min || 45 };
+      try {
+        if (!savedLocally) break;
+        const r = await api.writeEvent(t.g.a, t.g.id, times(w.x, w.d, w.h, w.h ? w.min : 1), t.g.tag); const c = S.tasks.find(q => q.id === t.id); if (c?.g) Object.assign(c.g, w, { tag: r.tag, at: Date.now() }); pushWait = 0; }
       catch (e) { pushWait = Date.now() + 3e5; secErr = `«${t.x}» aún no está al día en Google. ${e.message}`; drawSec(); } }
     save(true);
   })().finally(() => { pushing = null; });
 }
-async function pushTask(t, a) { const w = { x: t.x, d: t.d, h: t.h }, r = await api.writeEvent(a, '', times(w.x, w.d, w.h, 45)); t.g = { a, id: r.id, ...w, min: 45, at: Date.now() }; save(true); }
+async function pushTask(t, a) { const w = { x: t.x, d: t.d, h: t.h }, r = await api.writeEvent(a, '', times(w.x, w.d, w.h, t.duration || 45)); t.g = { a, id: r.id, tag: r.tag, ...w, min: t.duration || 45, at: Date.now() }; save(true); }
 function pullLinks(start, ok) { // cambios hechos en Google o en el móvil
   const moved = [], gone = [];
   for (const t of S.tasks) { const g = t.g; if (!g || !accounts.includes(g.a) || g.at >= start) continue; const e = events.find(e => e.a === g.a && e.id === g.id), x = e?.x.slice(0, 160);
     if (!e) { if (ok && daysTo(t.d) > -60 && daysTo(t.d) < 390 && !(g.at > start - 6e4)) { delete t.g; gone.push(t.x); } continue; }
-    if (!g.d) { if (x === t.x && e.d === t.d && e.h === t.h) Object.assign(g, { x, d: e.d, h: e.h, min: e.min, at: 1 }); else delete t.g; continue; }
-    if (e.min) g.min = e.min; if (linkDiff(t) || (x === g.x && e.d === g.d && e.h === g.h)) continue;
+    if (!g.d) { if (x === t.x && e.d === t.d && e.h === t.h) Object.assign(g, { x, d: e.d, h: e.h, min: e.min, tag: e.tag, at: 1 }); else delete t.g; continue; }
+    if (linkDiff(t)) {
+      if (!g.tag && x === g.x && e.d === g.d && e.h === g.h && e.min === g.min) g.tag = e.tag;
+      if (g.tag && e.tag && g.tag !== e.tag) secErr = 'Conflicto en «' + t.x + '». AV propone ' + t.d + ' ' + t.h + '. Google conserva ' + e.d + ' ' + e.h + '. No se ha sobrescrito la cita.';
+      continue;
+    }
+    if (e.min) { g.min = e.min; if (t.duration) t.duration = e.min; }
+    if (e.tag) g.tag = e.tag;
+    if (x === g.x && e.d === g.d && e.h === g.h) continue;
     if (!t.r && t.done.length) t.done = [e.d]; Object.assign(t, { x, d: e.d, h: e.h }); Object.assign(g, { x, d: e.d, h: e.h }); moved.push(`${x}: ${nice(e.d)}${e.h ? ' a las ' + e.h : ''}`); }
   if (moved.length || gone.length) { save(true); say([moved.length && 'Has cambiado en Google, y ya está al día aquí:\n' + moved.join('\n'), gone.length && `Ya no está en Google, pero la conservo aquí: ${gone.join(', ')}.`].filter(Boolean).join('\n\n')); }
 }
@@ -85,13 +120,17 @@ function closeDay(force) {
   const again = left.filter(t => t.apl >= 2), l = [`Cierre del día. ${t.length ? `Has hecho ${t.length - e.length} de ${t.length} tareas` : 'Hoy no tenías tareas'}${o.length ? ` y ${o.filter(g => g[1]).length} de ${o.length} objetivos` : ''}.`];
   if (e.length) l.push('Queda: ' + e.map(t => t.x).join(', ') + '.'); else if (t.length) l.push('Todo hecho. Descansa, te lo has ganado.');
   if (again.length) l.push(`«${again[0].x}» ya se ha movido ${again[0].apl} veces. Quizá ayude hacerla más pequeña.`);
-  speak(l.join('\n\n'), left.length ? [[`Pasar ${left.length === 1 ? 'la pendiente' : 'las pendientes'} a mañana`, () => { const k = NEXT(1), list = left.filter(t => S.tasks.includes(t) && t.d <= now && !t.done.length); for (const t of list) { t.apl = (t.apl || 0) + 1; t.d = k; } paint(); say('Hecho. Mañana las tienes ahí.'); }], ['Dejarlo así', () => { }]] : []);
+  speak(l.join('\n\n'), left.length ? [[`Pasar ${left.length === 1 ? 'la pendiente' : 'las pendientes'} a mañana`, () => { const k = NEXT(1), list = left.filter(t => S.tasks.includes(t) && t.d <= now && !t.done.length); for (const t of list) { (t.deferred ||= []).push(t.d); t.apl = (t.apl || 0) + 1; t.d = k; } paint(); say('Hecho. Mañana las tienes ahí.'); }], ['Dejarlo así', () => { }]] : []);
 }
 
 /* Revisión semanal: números sin IA, y una propuesta de tres objetivos */
 const addDays = (k, n) => { const d = date(k); d.setDate(d.getDate() + n); return key(d); };
 function weekToReview() { const c = perKey('week'), late = [0, 5, 6].includes(date(now).getDay()); return late ? [c, addDays(c, 7)] : [addDays(c, -7), c]; }
-function weekStats(w) { let all = 0, ok = 0; const moved = []; for (let i = 0; i < 7; i++) { const k = addDays(w, i); if (k > now) break; for (const t of on(k)) { all++; if (t.done.includes(k)) ok++; } } for (const t of S.tasks) if (t.apl >= 2 && !t.done.length) moved.push([t.x, t.apl]); const o = S.week[w] || []; return { all, ok, o: o.length, oo: o.filter(g => g[1]).length, moved }; }
+function weekStats(w) { let all = 0, ok = 0; const moved = []; for (let i = 0; i < 7; i++) { const k = addDays(w, i); if (k > now) break; for (const t of on(k)) { all++; if (t.done.includes(k)) ok++; } } for (const t of S.tasks) {
+    const deferred = (t.deferred || []).filter(d => d >= w && d <= addDays(w, 6));
+    all += new Set(deferred.filter(d => d !== t.d)).size;
+    if (t.apl >= 2 && !t.done.length && (deferred.length || !t.deferred)) moved.push([t.x, t.apl]);
+  } const o = S.week[w] || []; return { all, ok, o: o.length, oo: o.filter(g => g[1]).length, moved }; }
 function weekDue() { const d = date(now).getDay(), n = new Date(), t = hm(n.getHours() * 60 + n.getMinutes()); if (!(d === 0 && t >= '17:00') && d !== 1 && d !== 2) return false; const [w] = weekToReview(), s = weekStats(w); return S.sec.rev !== w && S.sec.revn !== now && S.goals.length > 0 && (d === 0 || s.all + s.o > 0); }
 let review = null;
 function proposals(w) {
@@ -117,7 +156,12 @@ function drawReview() {
 async function acceptReview() {
   const r = review, before = JSON.stringify(S), a = $('revg')?.value || '', made = [];
   r.l.forEach((o, i) => { if (!document.querySelector(`[data-rc="${i}"]`).checked || !goal(o.m)) return; const x = document.querySelector(`[data-rx="${i}"]`).value.trim(), d = document.querySelector(`[data-rd="${i}"]`).value || o.d, h = document.querySelector(`[data-rh="${i}"]`).value; if (!x) return;
-    const p = x === o.x ? o.p : '', w = S.week[r.next] ||= []; if (!w.some(g => g[0] === x)) w.push([x, 0, 0, { m: o.m, p }]); if (!o.ya) made.push(addTask(x, d, h, catOf(goal(o.m)), '', '', { m: o.m, p })); });
+    const p = o.p || '', w = S.week[r.next] ||= [];
+    let t = S.tasks.find(t => t.m === o.m && (p ? t.p === p : t.x === x) && occurs(t, d));
+    if (!t) { t = addTask(x, d, h, catOf(goal(o.m)), '', '', { m: o.m, p }); made.push(t); }
+    const match = w.find(g => g[3]?.m === o.m && (p ? g[3].p === p : g[0] === x));
+    if (match) match[3].task = t.id;
+    else w.push([x, 0, 0, { m: o.m, p, task: t.id }]); });
   S.sec.rev = r.w; review = null; $('revd').close(); paint(); removed('Semana preparada', before);
   if (a) { let n = 0; try { for (const t of made) if (t.h && S.tasks.includes(t)) { await pushTask(t, a); n++; } } catch (e) { say(`Tu semana está guardada aquí, pero solo ${n} de ${made.length} han llegado a Google. ${e.message}`); } sync(true); }
 }
@@ -132,7 +176,7 @@ document.addEventListener('click', e => {
 /* Mis datos: copias */
 const WHY = { 'antes-de-rehacer': 'antes de rehacer las preguntas', 'antes-de-restaurar': 'antes de volver a otra copia', 'a-mano': 'hecha por ti' };
 let copies = [];
-const dataPane = () => `<p>Tus metas, fotos, tareas y ajustes viven solo en este ordenador. El repositorio de GitHub guarda el programa, nunca tus datos. Al instalar una versión nueva encima, todo se conserva.</p><div class="two"><button class="go" id="csave">Guardar todo en un archivo</button><button class="soft" id="copen">Abrir un archivo guardado</button></div><p class="note">Ese archivo sirve para llevar tu agenda a otro ordenador. No incluye claves ni cuentas: se conectan allí de nuevo. Guárdalo en un sitio privado.</p><h3>Copias automáticas</h3><ul>${copies.slice(0, 20).map(c => `<li><label>${fmt(date(c.dia), LONG)}${c.hora ? ', ' + c.hora : ''}<small class="gtag">${WHY[c.motivo] || 'copia del día'}</small></label><button class="soft" data-cb="${esc(c.n)}">Volver a esta</button></li>`).join('') || '<li class="no">La primera se hace al abrir la aplicación mañana.</li>'}</ul><button class="soft" id="cnow">Hacer una copia ahora</button>`;
+const dataPane = () => `<p>Tus metas, fotos, tareas y ajustes viven solo en este ordenador. El repositorio de GitHub guarda el programa, nunca tus datos. Este piloto tiene su propia carpeta. Para traer datos de Agenda 2027 abre una copia .agenda. Guarda los archivos en privado porque no están cifrados.</p><div class="two"><button class="go" id="csave">Guardar todo en un archivo</button><button class="soft" id="copen">Abrir un archivo guardado</button></div><p class="note">Ese archivo sirve para llevar tu agenda a otro ordenador. No incluye claves ni cuentas: se conectan allí de nuevo. Guárdalo en un sitio privado.</p><h3>Copias automáticas</h3><ul>${copies.slice(0, 20).map(c => `<li><label>${fmt(date(c.dia), LONG)}${c.hora ? ', ' + c.hora : ''}<small class="gtag">${WHY[c.motivo] || 'copia del día'}</small></label><button class="soft" data-cb="${esc(c.n)}">Volver a esta</button></li>`).join('') || '<li class="no">La primera se hace al abrir la aplicación mañana.</li>'}</ul><button class="soft" id="cnow">Hacer una copia ahora</button>`;
 async function loadCopies() { copies = await api.copies().catch(() => []); if (tab === 'datos') drawPane(); }
 const restart = () => { save = () => { }; api.reload(); }; // para no pisar lo recién recuperado
 document.addEventListener('click', e => {
