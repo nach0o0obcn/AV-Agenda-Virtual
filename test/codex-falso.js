@@ -2,6 +2,7 @@
 // Imita al programa oficial de ChatGPT: lee la conexión de sus argumentos y usa de verdad las herramientas de la aplicación.
 const fs = require('fs'), a = process.argv.slice(2);
 if (a[0] === 'login') { console.error('Logged in using ChatGPT'); process.exit(); }
+if (a[0] === 'features') { console.log('shell_tool   stable   true\nview_image   stable   true'); process.exit(); }
 let q = ''; process.stdin.on('data', d => { q += d; }).on('end', async () => {
   const conf = Object.fromEntries(a.filter(x => x.startsWith('mcp_servers.agenda.')).map(x => { const i = x.indexOf('='); return [x.slice(19, i), JSON.parse(x.slice(i + 1))]; })), rec = { a, q, res: [] };
   const say = text => { fs.appendFileSync(process.env.HOME + '/codex-falso.log', JSON.stringify(rec) + '\n'); console.log(JSON.stringify({ type: 'item.completed', item: { type: 'agent_message', text } })); };
