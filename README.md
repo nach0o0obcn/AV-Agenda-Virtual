@@ -42,6 +42,17 @@ Al abrirla por primera vez, la app te guía en este orden:
 
 Todo se puede saltar y cambiar después. El plan está en **Mis objetivos → Año**. Al empezar cada mes, Volta te dice cómo fue el anterior y qué toca.
 
+## Hablar con Volta desde el iPhone
+
+El iPhone es una ventana a la app del ordenador: Volta piensa allí, con tu cuenta, y tus datos no salen a ninguna web. El ordenador tiene que estar encendido, sin suspender y con la app abierta.
+
+1. Instala [Tailscale](https://tailscale.com/download) en el ordenador y en el iPhone, y entra con la misma cuenta en los dos.
+2. En la app, abre **Ajustes → iPhone**, permite la conexión y pulsa **Enseñar el código**. Si Windows pregunta, permite el acceso a la red.
+3. Apunta con la cámara del iPhone y pulsa **Conectar este iPhone**.
+4. En Safari, pulsa **Compartir → Añadir a pantalla de inicio**.
+
+Está apagado hasta que lo actives. Solo escucha en tu red privada de Tailscale, el código sirve una vez y puedes quitar un teléfono cuando quieras. La dirección que abre el iPhone es su llave: no la compartas.
+
 ## La IA de Volta: Claude o ChatGPT
 
 En **Ajustes → IA** eliges con quién piensa Volta. Las dos opciones usan tu propia cuenta, sin clave API, y gastan del límite de tu plan:

@@ -1,0 +1,1 @@
+{ "name": "Agenda 2027", "short_name": "Agenda 2027", "lang": "es", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#f8e6d6", "theme_color": "#f8e6d6", "icons": [{ "src": "icono.png", "sizes": "512x512", "type": "image/png" }] }

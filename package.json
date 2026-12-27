@@ -1,7 +1,7 @@
 {
   "name": "agenda-2027",
   "productName": "Agenda 2027",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "description": "Panel personal con vision board, objetivos del dia y agenda 2027",
   "author": "Agenda 2027",
   "private": true,
@@ -9,7 +9,7 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win nsis --x64 --publish never",
-    "test": "node test/inicio.js && node test/agenda.js && node test/conexiones.js && node test/cuenta.js && node test/semana.js && node test/enlaces.js && node test/seguridad.js && node test/anual.js && node test/entrevista.js",
+    "test": "node test/inicio.js && node test/agenda.js && node test/conexiones.js && node test/cuenta.js && node test/semana.js && node test/enlaces.js && node test/seguridad.js && node test/anual.js && node test/entrevista.js && node test/movil.js",
     "dist:mac": "electron-builder --mac --publish never"
   },
   "build": {
@@ -20,6 +20,7 @@
       "preload.js",
       "lib/**/*",
       "app/**/*",
+      "movil/**/*",
       "!node_modules/**/*.{map,ts,mts,cts,md}",
       "!node_modules/**/src/**"
     ],
@@ -82,6 +83,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
     "astronomy-engine": "^2.1.19",
-    "openai": "^7.82.1"
+    "openai": "^7.82.1",
+    "qrcode-generator": "2.0.4"
   }
 }

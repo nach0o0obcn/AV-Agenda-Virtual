@@ -98,3 +98,4 @@ dialog.wide{width:min(680px,95vw);max-height:90vh}#pane{display:grid;gap:14px}#p
 #ybody{margin-top:12px}body:has(#onb:not([hidden])){overflow:hidden}
 .esp{justify-self:start;background:var(--soft);color:var(--ac);font-weight:600;font-size:14px;border-radius:999px;padding:5px 14px}.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#o-r{line-height:1.5}
 #o-prop{display:grid;gap:8px;max-height:40vh;overflow:auto}.pm{background:var(--soft);border-radius:18px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}.pm input{background:var(--card);font-weight:600}.pm p,.pm small{grid-column:1/-1}.pm small{color:var(--sub)}
+.qr{background:#fff;border-radius:20px;width:min(240px,100%);padding:4px}.qr svg{display:block;width:100%;height:auto}
