@@ -1,6 +1,10 @@
 # AV · Agenda Virtual
 
-**5.0.0-alpha.2 · Piloto de escritorio en español para Windows y macOS.** El tablero de fotos conecta cada meta con un próximo paso. Volta ayuda a elegir qué hacer, ordenar el día y revisar la semana.
+**5.0.0-alpha.3 · Piloto de escritorio en español para Windows y macOS.** El tablero de fotos conecta cada meta con un próximo paso. Volta ayuda a elegir qué hacer, ordenar el día y revisar la semana.
+
+## Don Sol
+
+Pulsa **Crear con Don Sol** en el tablero para empezar la entrevista con el guía animado. Las preguntas enlazan imágenes, metas, carta natal opcional y pasos de 15 minutos. Toca la escena de cristal para leer el mensaje del día. **Mi semana** abre una reflexión local voluntaria. [Guía, fuentes y privacidad](docs/DON-SOL.md).
 
 ## Empezar
 

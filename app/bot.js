@@ -314,7 +314,7 @@ document.addEventListener('input', e => { if (e.target.id === 's-name') S.me.nam
 
 function greet(first) {
   const h = new Date().getHours(), hi = `${h < 6 || h > 20 ? 'Buenas noches' : h < 14 ? 'Buenos días' : 'Buenas tardes'}${S.me.name ? ', ' + S.me.name : ''}.`;
-  openBot(); if (first) say(`${hi} Soy Volta. Tu vision board ya está arriba a la izquierda y no se moverá de ahí. También te he dejado un primer objetivo para esta semana.\n\nPuedes escribirme cosas como «recuérdame llamar mañana a las 10». Si me cierras, me quedo volando en la esquina.`, [['Conectar Google', () => { tab = 'google'; openSettings(); }]]);
+  openBot(); if (first) say(`${hi} Soy Volta. Don Sol cuida tu tablero y yo te ayudo con la agenda. Ya tienes un primer objetivo para esta semana.\n\nPuedes escribirme cosas como «recuérdame llamar mañana a las 10». Si me cierras, me quedo volando en la esquina.`, [['Conectar Google', () => { tab = 'google'; openSettings(); }]]);
   else say(hi + '\n\n' + summary(), lateButtons());
 }
 async function live() {

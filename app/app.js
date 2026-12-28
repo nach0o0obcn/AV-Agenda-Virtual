@@ -69,7 +69,7 @@ function drawBoard() {
   if (S.sel >= S.goals.length) S.sel = 0;
   const g = S.goals[S.sel]; $('detail').hidden = !g;
   $('board').innerHTML = S.goals.map((x, i) => `<div class="tile ${pics[x.p] ? 'ft c' + i % 4 : ''} ${i === S.sel ? 'on' : ''} ${x.w > 2 && x.h > 1 ? 'big' : ''}" data-tile="${i}" style="--w:${x.w};--h:${x.h}"><button class="pick" data-v="${i}" title="${esc(x.n)}" aria-label="${esc(x.n)}" aria-pressed="${i === S.sel}">${pic(x)}${x.w > 1 ? `<b>${esc(x.n)}</b>` : ''}</button><i class="pg" style="width:${progress(x)[0] * 100}%"></i><span class="mv"><button data-mv="${i},-1" aria-label="Mover antes">‹</button><button data-mv="${i},1" aria-label="Mover después">›</button></span><button class="grip" data-grip="${i}" aria-label="Cambiar tamaño de ${esc(x.n)}: usa las flechas del teclado"></button></div>`).join('') || '<div class="tile big" style="--w:4;--h:2">' + ART.playa[1] + '</div>';
-  drawSign(); drawMetas(); $('realph').hidden = !S.goals.some(g => !g.p) || filling;
+  drawSolMap(); drawSol(true); drawSign(); drawMetas(); $('realph').hidden = !S.goals.some(g => !g.p) || filling;
   if (!g) return;
   $('gname').textContent = g.n; $('gtext').textContent = g.x; $('rmphoto').hidden = !g.p; $('addphoto').textContent = g.p ? 'Cambiar foto' : 'Elegir foto'; $('credit').hidden = !(g.p && g.pc); $('credit').textContent = g.pc ? `Foto: ${g.pc.a}, ${g.pc.l}` : '';
   $('body').innerHTML = g.k === 'pasos'
@@ -123,18 +123,18 @@ function drawLook() {
 const skinsHtml = () => `<div class="skins">${SKINS.map(s => `<button type="button" data-s="${s[0]}" aria-pressed="${s[0] === S.skin}"><span style="background:linear-gradient(${s[2]} 60%,${s[3]} 60%)"></span>${s[1]}</button>`).join('')}</div>`;
 const colorsHtml = () => `<div class="cols">${COLORS.map(c => `<button type="button" data-c="${c[0]}" style="--c:${c[0]}" aria-label="${c[1]}" title="${c[1]}" aria-pressed="${c[0] === S.ac}"></button>`).join('')}</div>`;
 
-// Widgets: el vision board siempre está arriba a la izquierda; todos cambian de tamaño.
+// Widgets: el vision board empieza arriba a la izquierda; todos cambian de tamaño.
 const LAY = { vision: [0, 0, 4, 16], clock: [0, 16, 4, 2], goals: [0, 18, 4, 9], cal: [4, 0, 5, 9], day: [4, 9, 5, 9], sec: [9, 0, 3, 10], next: [9, 10, 3, 8] };
 function initGrid() {
-  for (const el of document.querySelectorAll('.grid-stack-item')) { const id = el.getAttribute('gs-id'), l = S.lay?.[id] || LAY[id]; ['x', 'y', 'w', 'h'].forEach((k, i) => el.setAttribute('gs-' + k, l[i])); el.setAttribute('gs-min-w', 2); el.setAttribute('gs-min-h', id === 'clock' ? 2 : 4); if (id === 'vision') { el.setAttribute('gs-no-move', 'true'); el.setAttribute('gs-locked', 'true'); } }
+  for (const el of document.querySelectorAll('.grid-stack-item')) { const id = el.getAttribute('gs-id'), l = S.lay?.[id] || LAY[id]; ['x', 'y', 'w', 'h'].forEach((k, i) => el.setAttribute('gs-' + k, l[i])); el.setAttribute('gs-min-w', 2); el.setAttribute('gs-min-h', id === 'clock' ? 2 : 4); }
   grid = GridStack.init({ column: 12, cellHeight: 44, margin: 8, animate: false, staticGrid: true, handle: '.grid-stack-item-content', draggable: { cancel: 'input,textarea,button,select,label,summary' }, resizable: { handles: 'se', autoHide: false }, alwaysShowResizeHandle: true, columnOpts: { breakpointForWindow: true, breakpoints: [{ w: 760, c: 1 }, { w: 1120, c: 6 }], layout: 'moveScale' } }, '#grid');
   grid.on('change', () => { if (document.body.classList.contains('sizing') && grid.getColumn() === 12) saveLay(); });
   new ResizeObserver(sizeBoard).observe($('board')); sizeBoard();
 }
 function saveLay() { S.lay = Object.fromEntries(grid.engine.nodes.map(n => [n.id, [n.x, n.y, n.w, n.h]])); save(); }
 function setLay(l) { grid.batchUpdate(); for (const [id, [x, y, w, h]] of Object.entries(l)) grid.update(document.querySelector(`[gs-id=${id}]`), { x, y, w, h }); grid.batchUpdate(false); }
-function sizing(on) { document.body.classList.toggle('sizing', on); $('sizes').setAttribute('aria-pressed', on); $('sizes').textContent = on ? 'Listo' : 'Cambiar tamaños'; $('resetlay').hidden = !on; grid.setStatic(!on); }
-function sizeTile(i, w, h) { const g = S.goals[i]; w = Math.min(4, Math.max(1, w)); h = Math.min(3, Math.max(1, h)); if (g.w === w && g.h === h) return false; g.w = w; g.h = h; return true; }
+function sizing(on) { document.body.classList.toggle('sizing', on); $('sizes').setAttribute('aria-pressed', on); $('sizes').textContent = on ? 'Listo' : 'Cambiar tamaños'; $('resetlay').hidden = !on; grid.setStatic(!on); drawBoard(); }
+function sizeTile(i, w, h) { const g = S.goals[i]; w = Math.min(4, Math.max(1, w)); h = Math.min(3, Math.max(1, h)); if (g.w === w && g.h === h) return false; S.solMap=false; g.w = w; g.h = h; return true; }
 document.addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-grip]'); if (!b) return; e.preventDefault(); e.stopPropagation();
   const i = +b.dataset.grip, r = b.parentNode.getBoundingClientRect(), cs = getComputedStyle($('board')), cw = ($('board').clientWidth - 24) / 4 + 8, ch = parseFloat(cs.gridAutoRows) + 8;
@@ -193,7 +193,7 @@ document.addEventListener('click', e => {
   if (d.open) return api.open(d.open);
   if (d.v) { S.sel = +d.v; save(); drawBoard(); document.querySelector(`[data-v="${d.v}"]`).focus(); }
   else if (d.per) { per = d.per; drawGoals(); document.querySelector(`[data-per=${per}]`).focus(); }
-  else if (d.mv) { const [i, n] = d.mv.split(',').map(Number), j = i + n; if (S.goals[j]) { [S.goals[i], S.goals[j]] = [S.goals[j], S.goals[i]]; S.sel = j; save(); drawBoard(); document.querySelector(`[data-mv="${j},${n}"]`).focus(); } }
+  else if (d.mv) { const [i, n] = d.mv.split(',').map(Number), j = i + n; if (S.goals[j]) { S.solMap=false; [S.goals[i], S.goals[j]] = [S.goals[j], S.goals[i]]; S.sel = j; save(); drawBoard(); document.querySelector(`[data-mv="${j},${n}"]`).focus(); } }
   else if (d.ee) { const v = events.find(x => eventKey(x) === d.ee); editing = v; $('duration').hidden = $('energy').hidden = true; $('tt').value = v.x; $('td').value = v.d; $('th').value = v.h; $('tc').hidden = $('tr').hidden = $('tmeta').hidden = true; $('tgo').textContent = 'Guardar en Google'; $('tcancel').hidden = false; $('tt').focus(); }
   else if (d.ex) delEvent(events.find(x => eventKey(x) === d.ex));
   else if (d.d) { goTo(d.d); document.querySelector(`#cal [data-d="${d.d}"]`).focus(); }
