@@ -96,7 +96,13 @@ dialog.wide{width:min(680px,95vw);max-height:90vh}#pane{display:grid;gap:14px}#p
 #focusChoice{background:var(--soft);border-radius:20px;padding:20px;margin-top:20px;overflow-wrap:anywhere}
 #focusChoice h3{font-size:21px;line-height:1.2;margin:0 0 8px}
 #focusChoice p,#focusNote{margin:0;color:var(--sub);line-height:1.45}
-#focusNote{margin-top:16px}
+#focusNote{margin-top:10px;font-size:13px}
+#capacity{margin-top:18px;border-top:1px solid var(--line);padding-top:16px;font-size:15px}
+#capacity>div:first-child{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#workTime{color:var(--sub)}
+#dayTrack{position:relative;background:var(--line);height:9px;border-radius:8px;margin:10px 0;overflow:hidden}
+#dayTrack i{position:absolute;background:var(--ac);height:100%;border-radius:8px}
+#balance{margin:0;line-height:1.4}
 #focusMinutes{margin-bottom:16px}
 #focusMinutes button{flex:1}
 .eyebrow{font-size:12px;letter-spacing:1.8px;font-weight:800;color:var(--sub)}

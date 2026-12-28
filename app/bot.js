@@ -70,15 +70,45 @@ function summary() {
   return l.join('\n\n');
 }
 const lateButtons = () => overdue().length ? [['Pasar lo atrasado a hoy', () => { overdue().forEach(t => { t.d = now; }); paint(); say('Hecho, ya está en el día de hoy.'); }]] : [];
-function freeSlots(k, from, to) { return [...on(k).map(t => [t.h, t.duration || t.g?.min || 45]), ...evOn(k).map(e => [e.h, e.min || 60])].filter(b => b[0]).map(([h, m]) => [mins(h), mins(h) + m]).filter(b => b[1] > from && b[0] < to).sort((a, b) => a[0] - b[0]); }
-function planDay() { // reparte lo que no tiene hora en los huecos, con 15 minutos de descanso
-  const n = new Date(), end = mins(S.me.to), items = [...on(now).filter(t => !t.h && !t.done.includes(now)).map(t => ({ t, x: t.x })), ...goalsOf('day').filter(g => !g[1] && !on(now).some(t => t.x === g[0])).map(g => ({ x: g[0] }))];
-  let at = Math.max(mins(S.me.from), Math.ceil((n.getHours() * 60 + n.getMinutes()) / 15) * 15); const plan = [], used = freeSlots(now, at, end);
-  for (const i of items) { const len = i.t?.duration || 45; let hit; while ((hit = used.find(b => at < b[1] && at + len > b[0]))) at = hit[1] + 15; if (at + len > end) break; plan.push([hm(at), i]); at += len + 15; }
+function planDay() {
+  const dayKey = now, end = mins(S.me.to), tasks = on(now);
+  const items = [
+    ...tasks.filter(t => !t.h && !t.done.includes(now)).map(t => ({ t, x: t.x, len: taskMinutes(t) })),
+    ...goalsOf('day').filter(g => !g[1] && !tasks.some(t => t.x === g[0])).map(g => ({ g, x: g[0], len: 45 }))
+  ];
   if (!items.length) return say('No hay nada sin hora para colocar. Añade tareas u objetivos de hoy y los reparto.');
-  if (!plan.length) return say(`Ya no queda hueco hoy antes de las ${S.me.to}. ¿Lo miramos mañana?`);
+  const from = Math.max(mins(S.me.from), Math.ceil(mins(clock()) / 15) * 15);
+  const gaps = dayGaps(from, end, busyIntervals(now, from, end));
+  const plan = [];
+  for (const i of items) {
+    const gap = gaps.find(([a,b]) => a + i.len <= b);
+    if (!gap) continue;
+    plan.push({ ...i, at: gap[0] });
+    gap[0] += i.len + 15;
+  }
+  if (!plan.length) return say('Ya no queda hueco suficiente para estas tareas antes de las ' + S.me.to + '. ¿Lo miramos mañana?');
+  plan.sort((a,b) => a.at - b.at);
   const left = items.length - plan.length;
-  say('Te propongo este orden:\n' + plan.map(([h, i]) => `${h}: ${i.x}`).join('\n') + (left ? `\n\nSe quedan fuera ${left} por falta de hueco.` : ''), [['Ponerlo en la agenda', () => { for (const [h, i] of plan) if (i.t) { if (i.t.r) { i.t.skip.push(now); addTask(i.x, now, h, i.t.c, '', '', { duration: i.t.duration || 45, energy: i.t.energy || 'normal', m: i.t.m, p: i.t.p }); } else i.t.h = h; } else addTask(i.x, now, h); paint(); goTo(now); say('Listo, tu día ya está organizado.' + (accounts.length ? ' Con «Enviar a Google Calendar» lo tendrás también en el móvil.' : '')); }], ['Dejarlo así', () => { }]]);
+  const proposal = 'Te propongo este orden:\n' + plan.map(i => hm(i.at) + ': ' + i.x).join('\n') +
+    (left ? '\n\nSin colocar por falta de hueco · ' + left : '');
+  say(proposal, [['Ponerlo en la agenda', () => {
+    const current = on(now), used = busyIntervals(now, 0, 1440);
+    if (dayKey !== now || plan.some(({ t, g, x, at, len }) =>
+      at < Math.max(mins(clock()), mins(S.me.from)) || at + len > mins(S.me.to) ||
+      used.some(([a,b]) => a < at + len && b > at) ||
+      (t ? !current.includes(t) || t.h || t.done.includes(now) || t.x !== x || taskMinutes(t) !== len
+         : !goalsOf('day').includes(g) || g[1] || g[0] !== x || current.some(t => t.x === x))
+    )) return say('La agenda o la hora han cambiado. Pídeme un nuevo plan para revisar los huecos.');
+    for (const { t, x, at, len } of plan) {
+      if (!t) addTask(x, now, hm(at));
+      else if (t.r) {
+        t.skip.push(now);
+        addTask(x, now, hm(at), t.c, '', '', { duration: len, energy: t.energy || 'normal', m: t.m, p: t.p });
+      } else t.h = hm(at);
+    }
+    paint(); goTo(now);
+    say(left ? 'He colocado lo que cabía. Quedan sin colocar ' + left + '.' : 'Listo, tu día ya está organizado.');
+  }], ['Dejarlo así', () => {}]]);
 }
 function local(text) {
   const t = norm(text), order = /^(?:por favor,? )?(recuerdame|apunta|anade|anota|agenda|pon|tengo que)/.test(t) || /^objetivo/.test(t);

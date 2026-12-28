@@ -26,6 +26,11 @@
   <label class="chk"><input type="checkbox" id="lowEnergy">Hoy tengo poca energía</label>
   <div id="focusChoice" aria-live="polite"></div>
   <div class="row"><button id="focusDone" class="go">Marcar como hecha</button><button id="focusOther" class="soft">Otra opción</button></div>
+  <section id="capacity" aria-label="Tiempo de hoy">
+    <div><strong id="freeTime"></strong><span id="workTime"></span></div>
+    <div id="dayTrack" aria-hidden="true"></div>
+    <p id="balance"></p>
+  </section>
   <p class="note" id="focusNote"></p>
 </dialog>
 <dialog id="dlg" aria-labelledby="dh"><form id="df"><h2 id="dh"></h2>
@@ -39,4 +44,4 @@
 <dialog id="cartad" class="wide" aria-label="Mi carta natal"><div class="mh"><h2 class="big">Mi carta natal</h2><button class="txt" id="cclose">Cerrar</button></div><div id="cbody"></div></dialog>
 <div id="onb" hidden></div>
 <input type="file" id="file" accept="image/*" hidden>
-<script src="gridstack.js"></script><script src="art.js"></script><script src="app.js"></script><script src="fotos.js"></script><script src="carta.js"></script><script src="plan.js"></script><script src="bot.js"></script><script src="ahora.js"></script><script src="inicio.js"></script></body></html>
+<script src="gridstack.js"></script><script src="art.js"></script><script src="app.js"></script><script src="fotos.js"></script><script src="carta.js"></script><script src="plan.js"></script><script src="capacidad.js"></script><script src="bot.js"></script><script src="ahora.js"></script><script src="inicio.js"></script></body></html>

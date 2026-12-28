@@ -1,6 +1,6 @@
 # AV · Agenda Virtual
 
-**5.0.0-alpha.1 · Piloto de escritorio en español para Windows y macOS.** El tablero de fotos conecta cada meta con un próximo paso. Volta ayuda a elegir qué hacer, ordenar el día y revisar la semana.
+**5.0.0-alpha.2 · Piloto de escritorio en español para Windows y macOS.** El tablero de fotos conecta cada meta con un próximo paso. Volta ayuda a elegir qué hacer, ordenar el día y revisar la semana.
 
 ## Empezar
 
@@ -8,7 +8,7 @@ En Windows abre el acceso directo «AV» si ya tienes el piloto local. Si trabaj
 
 1. Elige una meta o pulsa «Saltar preguntas».
 2. Añade una tarea para hoy. Selecciona la duración y la energía necesaria.
-3. Pulsa «¿Qué hago ahora?». Prueba con 15 minutos. El cálculo local compara los huecos conocidos con tus tareas y da preferencia a las vinculadas a una meta. Puedes pedir otra opción o marcarla hecha.
+3. Pulsa «¿Qué hago ahora?». Prueba con 15 minutos. El cálculo local compara los huecos conocidos con tus tareas y da preferencia a las vinculadas a una meta. Si nada cabe ahora, busca el siguiente hueco de hoy. La barra muestra minutos libres frente a tareas sin hora. Puedes pedir otra opción o marcarla hecha.
 4. Si necesitas recuperar una agenda anterior, exporta primero el archivo .agenda desde la versión 4. Al abrirlo en Ajustes → Mis datos, el archivo **reemplaza** la agenda del piloto. Guarda una copia del piloto antes de importar. Vuelve a conectar las cuentas por separado.
 
 ## Datos y conexiones
@@ -22,6 +22,8 @@ En Windows abre el acceso directo «AV» si ya tienes el piloto local. Si trabaj
 - La búsqueda de fotos utiliza servicios externos. La carta natal se calcula localmente y la búsqueda de ciudades consulta Open-Meteo.
 
 ## Documentación
+
+- [Comparativa en Reddit y GitHub, decisiones y pruebas de capacidad](docs/COMPARATIVA.md)
 
 - [Diseño, datos, límites y próximos pasos](docs/PILOTO.md)
 - [Pruebas reproducibles a partir de la versión 4](docs/PRUEBAS.md)

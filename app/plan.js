@@ -30,7 +30,7 @@ function nextOf(g) { // el siguiente paso real de una meta
   return { x: g.k === 'euros' ? `Apartar dinero: ${g.n}` : g.u === '€' ? `Dedicar una hora a: ${g.n}` : g.n, p: '' };
 }
 function slot(k, len = 60, extra = []) { // primer hueco libre, a la hora en que la persona rinde mejor si se puede
-  const from = mins(S.me.from), to = mins(S.me.to), n = new Date(), min = k === now ? Math.max(from, Math.ceil((n.getHours() * 60 + n.getMinutes() + 15) / 15) * 15) : from, used = [...freeSlots(k, 0, 1440), ...extra];
+  const from = mins(S.me.from), to = mins(S.me.to), n = new Date(), min = k === now ? Math.max(from, Math.ceil((n.getHours() * 60 + n.getMinutes() + 15) / 15) * 15) : from, used = [...busyIntervals(k, 0, 1440), ...extra];
   for (const s of [Math.max(min, { tarde: 900, noche: 1140 }[S.me.yo.rinde] || from), min]) { let at = s, hit; while ((hit = used.find(b => at < b[1] && at + len > b[0]))) at = hit[1] + 15; if (at + len <= to) return hm(at); } return '';
 }
 function drawNext(g) {
@@ -140,12 +140,12 @@ function proposals(w) {
 }
 function openReview() { const [w, next] = weekToReview(); review = { w, next, l: proposals(next), msg: '', touched: false }; S.sec.revn = now; save(true); drawReview(); if (!$('revd').open) $('revd').showModal(); if (main() !== 'no') thinkWeek(review); }
 async function thinkWeek(r) {
-  const st = weekStats(r.w), start = r.next > now ? r.next : now, end = addDays(r.next, 6), free = {}; for (let k = start; k <= end; k = addDays(k, 1)) free[k] = freeSlots(k, 0, 1440).map(b => b.map(m => hm(Math.min(m, 1439))).join('-'));
+  const st = weekStats(r.w), start = r.next > now ? r.next : now, end = addDays(r.next, 6), free = {}; for (let k = start; k <= end; k = addDays(k, 1)) free[k] = busyIntervals(k, 0, 1440).map(b => b.map(m => hm(Math.min(m, 1439))).join('-'));
   $('revmsg').textContent = 'Volta está pensando la propuesta…';
   try {
     const a = await api.week(main(), { hoy: now, semana: { desde: start, hasta: end }, horario: [S.me.from, S.me.to], ocupado: free, persona: person().trim(), resultado: { tareas: `${st.ok} de ${st.all}`, objetivos: (S.week[r.w] || []).map(o => ({ texto: o[0], cumplido: !!o[1] })), aplazadas: st.moved }, metas: S.goals.filter(g => !finished(g)).map(g => ({ id: g.id, nombre: g.n, por_que: g.x, progreso: progress(g)[1], fecha_limite: g.f || '', dias_sin_avanzar: idle(g), obstaculo: g.si || '', pasos_pendientes: g.s.filter(s => !s[1]).map(s => s[0]) })) });
     if (review !== r) return; r.msg = String(a.mensaje || '').slice(0, 900);
-    const busy = {}, l = (Array.isArray(a.objetivos) ? a.objetivos : []).filter(o => goal(o.meta) && typeof o.texto === 'string' && o.texto.trim()).slice(0, 3).map(o => { const g = goal(o.meta), x = o.texto.trim().slice(0, 120), d = isDate(o.dia || '') && o.dia >= start && o.dia <= end ? o.dia : start, m = isHour(o.hora || '') ? mins(o.hora) : -1, free = m >= mins(S.me.from) && m + 60 <= mins(S.me.to) && ![...freeSlots(d, 0, 1440), ...(busy[d] || [])].some(b => m < b[1] && m + 60 > b[0]), h = free ? o.hora : slot(d, 60, busy[d]); if (h) (busy[d] ||= []).push([mins(h), mins(h) + 60]); return { m: g.id, x, p: g.s.find(s => !s[1] && norm(s[0]) === norm(x))?.[2] || '', d, h }; });
+    const busy = {}, l = (Array.isArray(a.objetivos) ? a.objetivos : []).filter(o => goal(o.meta) && typeof o.texto === 'string' && o.texto.trim()).slice(0, 3).map(o => { const g = goal(o.meta), x = o.texto.trim().slice(0, 120), d = isDate(o.dia || '') && o.dia >= start && o.dia <= end ? o.dia : start, m = isHour(o.hora || '') ? mins(o.hora) : -1, free = m >= mins(S.me.from) && m + 60 <= mins(S.me.to) && ![...busyIntervals(d, 0, 1440), ...(busy[d] || [])].some(b => m < b[1] && m + 60 > b[0]), h = free ? o.hora : slot(d, 60, busy[d]); if (h) (busy[d] ||= []).push([mins(h), mins(h) + 60]); return { m: g.id, x, p: g.s.find(s => !s[1] && norm(s[0]) === norm(x))?.[2] || '', d, h }; });
     if (l.length && !r.touched) r.l = l; drawReview();
   } catch (e) { if (review === r) $('revmsg').textContent = `${e.message} Te dejo una propuesta sencilla.`; }
 }
