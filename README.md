@@ -1,6 +1,10 @@
 # AV · Agenda Virtual
 
-**5.0.0-alpha.3 · Piloto de escritorio en español para Windows y macOS.** El tablero de fotos conecta cada meta con un próximo paso. Volta ayuda a elegir qué hacer, ordenar el día y revisar la semana.
+**5.0.0-alpha.4 · Piloto de escritorio en español para Windows y macOS.** El tablero de fotos conecta cada meta con un próximo paso. Volta ayuda a elegir qué hacer, ordenar el día y revisar la semana.
+
+## Gmail y conexiones
+
+En el instalador de Windows puedes marcar **Configurar Gmail al abrir AV**. También puedes hacerlo en la bienvenida o en **Ajustes → Conexiones**. Cada cuenta tiene su propia autorización. Gmail se consulta en modo de lectura y Calendar es opcional. [Preparar Google, probar las cuentas y gestionar las API](docs/CONEXIONES.md).
 
 ## Don Sol
 
@@ -8,7 +12,7 @@ Pulsa **Crear con Don Sol** en el tablero para empezar la entrevista con el guí
 
 ## Empezar
 
-En Windows abre el acceso directo «AV» si ya tienes el piloto local. Si trabajas con el código, sigue los comandos de desarrollo de abajo. La [versión publicada 4.0.0](https://github.com/nach0o0obcn/AV-Agenda-Virtual/releases/tag/v4.0.0) es la anterior.
+En Windows abre el acceso directo «AV» si ya tienes el piloto local. Si trabajas con el código, sigue los comandos de desarrollo de abajo.
 
 1. Elige una meta o pulsa «Saltar preguntas».
 2. Añade una tarea para hoy. Selecciona la duración y la energía necesaria.

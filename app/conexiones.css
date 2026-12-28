@@ -1,0 +1,15 @@
+.gmailWelcome,.gmailRow,.gmailNote{border-radius:16px;background:var(--soft);border:1px solid var(--line);padding:14px 16px;overflow-wrap:anywhere}
+.gmailWelcome,.gmailRow{display:grid;gap:6px;justify-items:start}
+.gmailWelcome p,.gmailRow small{font-size:14px;color:var(--sub)}
+.gmailPanel h3{margin:18px 0 6px}
+.gmailPanel p,.gmailPanel li{line-height:1.45;margin:6px 0 10px}
+.gmailPanel .txt{padding:2px 3px}
+.gmailPanel details{margin:14px 0}
+.gmailPanel summary{font-weight:700;cursor:pointer}
+.gmailPanel .gmailOption{display:flex;align-items:center;gap:8px;font-weight:650;margin:15px 0 0}
+.gmailPanel #gCalendar{width:18px;height:18px;flex-shrink:0;accent-color:var(--ac)}
+.gmailActions{display:flex;flex-wrap:wrap;gap:6px}
+.gmailActions button{font-size:14px;padding:7px 10px}
+.gmailRow{margin:10px 0}
+#tabs{flex-wrap:wrap}
+#tabs button{white-space:nowrap}

@@ -6,7 +6,7 @@ contextBridge.exposeInMainWorld('api', {
   cfg: on('cfg'), aiConnect: on('ai:connect'), aiModel: on('ai:model'), aiRemove: on('ai:remove'), chat: on('ai:chat'), brief: on('ai:brief'), aiCheck: on('ai:check'), aiLogin: on('ai:login'), aiUse: on('ai:use'), plan: on('ai:plan'), week: on('ai:semana'), aiStop: on('ai:stop'),
   copies: on('copias'), copy: on('copias:hacer'), copyBack: on('copias:volver'), reload: on('recargar'), copySave: on('copias:guardar'), copyOpen: on('copias:abrir'),
   findPhotos: on('fotos:buscar'), getPhoto: on('fotos:bajar'), photoWeb: on('fotos:web'), googlePhotos: on('fotos:google'), chart: on('carta'), places: on('carta:lugares'),
-  gClient: on('g:client'), gAdd: on('g:add'), gRemove: on('g:remove'), mails: on('g:mails'), readMail: on('g:read'), events: on('g:events'), writeEvent: on('g:write'), delEvent: on('g:del'),
+  onGmailSetup: fn => ipc.on('gmail:setup', () => fn()), gCancel: on('g:cancel'), gCheck: on('g:check'), gClient: on('g:client'), gAdd: on('g:add'), gRemove: on('g:remove'), mails: on('g:mails'), readMail: on('g:read'), events: on('g:events'), writeEvent: on('g:write'), delEvent: on('g:del'),
   onBackupError: fn => ipc.on('backup:error', () => fn()),
   onTool: fn => ipc.on('tool:run', async (_e, id, name, input) => { let r; try { r = { ok: await fn(name, input) }; } catch (e) { r = { error: e.message }; } ipc.send('tool:done', id, r); })
 });

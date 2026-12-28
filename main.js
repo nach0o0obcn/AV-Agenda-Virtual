@@ -102,7 +102,9 @@ safe('g:client', async () => {
   const r = await dialog.showOpenDialog(win, { title: 'Elige el archivo JSON de Google', filters: [{ name: 'JSON', extensions: ['json'] }], properties: ['openFile'] });
   if (r.canceled) return false; google.setClient(fs.readFileSync(r.filePaths[0], 'utf8')); return true;
 });
-safe('g:add', async () => { const a = await google.add(u => process.env.PRUEBA_GOOGLE && process.env.AGENDA_DATOS ? fetch(u) : shell.openExternal(u)); win.focus(); return a; });
+safe('g:cancel', () => google.cancel());
+safe('g:check', a => google.check(a));
+safe('g:add', async (calendar, expected) => { const a = await google.add(u => process.env.PRUEBA_GOOGLE && process.env.AGENDA_DATOS ? fetch(u) : shell.openExternal(u), calendar === true, expected); win?.focus(); return a; });
 safe('g:remove', a => google.remove(a));
 safe('g:mails', (q, n) => google.mails(String(q), n));
 safe('g:read', (a, id) => google.read(a, String(id)));
@@ -138,12 +140,12 @@ function create() {
   win.once('ready-to-show', () => win.show());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', e => e.preventDefault());
-  win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  win.loadFile(path.join(__dirname, 'app', 'index.html'), {hash: process.argv.includes('--av-gmail') ? 'gmail' : ''});
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+  app.on('second-instance', (_event, argv) => { if (win) { if (argv.includes('--av-gmail')) win.webContents.send('gmail:setup'); if (win.isMinimized()) win.restore(); win.focus(); } });
   app.whenReady().then(() => {
     const daily = setInterval(() => {
       try { copias.hacer(dir(), file()); }
