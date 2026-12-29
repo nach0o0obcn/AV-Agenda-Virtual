@@ -8,6 +8,7 @@ const fotos = require('./lib/fotos');
 const carta = require('./lib/carta');
 const copias = require('./lib/copias');
 const movil = require('./lib/movil');
+const version = require('./lib/version');
 
 app.commandLine.appendSwitch('lang', 'es');
 if (process.env.AGENDA_DATOS) app.setPath('userData', process.env.AGENDA_DATOS); // solo para pruebas
@@ -80,7 +81,8 @@ safe('ai:tablero', (p, info) => ai.tablero(p, info));
 safe('ai:elegir', (p, metas) => ai.elegir(p, metas));
 safe('ai:anual', (p, info) => ai.anual(p, info));
 safe('ai:nueva', () => ai.nueva());
-safe('version', require('./lib/version'));
+safe('version', () => version.mira());
+safe('version:instalar', () => { try { copias.hacer(dir(), file(), 'antes-de-actualizar'); } catch { throw new Error('No he podido hacer antes una copia de tus datos, así que no actualizo. Comprueba el espacio del disco.'); } return version.instala(p => { if (!win.isDestroyed()) win.webContents.send('version:va', p); }); });
 safe('ai:stop', () => ai.stop());
 // Copias de los datos personales. Viven en este ordenador, nunca en el repositorio.
 safe('copias', () => copias.lista(dir()));
@@ -155,6 +157,6 @@ function create() {
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-  app.whenReady().then(() => { Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate(require('./menu-mac')) : null); create(); });
+  app.whenReady().then(() => { Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate(require('./menu-mac')) : null); create(); setTimeout(version.limpia, 6e4); });
   app.on('window-all-closed', () => app.quit()); app.on('will-quit', () => { movil.cierra(); cuenta.stop(); });
 }

@@ -46,6 +46,10 @@ Todo se puede saltar y cambiar después. El plan está en **Mis objetivos → A�
 
 En **Ajustes → Aspecto** hay ocho temas. **Órbita** (oscuro) y **Cristal** (claro) son los futuristas: esfera del día con tus citas, carga de la semana, anillos de progreso y un Volta nuevo. El iPhone usa el mismo tema que el ordenador.
 
+## Actualizar
+
+Cuando hay una versión nueva, Volta avisa. Pulsa **Actualizar ahora**: hace una copia de tus datos, descarga la versión, comprueba que es la publicada, la instala y se vuelve a abrir. También está en Ajustes, Mis datos. En Mac, la aplicación tiene que estar en la carpeta Aplicaciones.
+
 ## Centro de mando
 
 El botón **Centro de mando** reúne a tu equipo. Volta lo dirige y tú hablas solo con Volta.
