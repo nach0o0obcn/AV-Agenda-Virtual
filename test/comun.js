@@ -1,6 +1,8 @@
 const { _electron } = require('playwright'), os = require('os'), fs = require('fs'), path = require('path');
 exports.out = process.env.SALIDA || os.tmpdir(); exports.dir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'agenda-'));
+// Siempre el mismo tamaño, también en pantallas pequeñas como las de GitHub.
+exports.size = (p, width, height) => p.setViewportSize({ width, height });
 exports.open = async (dir, extra = {}, exe) => { const env = { ...process.env, ...extra, AGENDA_DATOS: dir }; delete env.NODE_OPTIONS; for (const k of Object.keys(env)) if (/^(ANTHROPIC|OPENAI)_/.test(k)) delete env[k]; const args = ['--no-sandbox', '--password-store=basic', '.'];
-  const a = await _electron.launch({ executablePath: exe || require('electron'), args: exe ? [] : args, cwd: path.join(__dirname, '..'), env }), p = await a.firstWindow(); p.setDefaultTimeout(60000);
+  const a = await _electron.launch({ executablePath: exe || require('electron'), args: exe ? [] : args, cwd: path.join(__dirname, '..'), env }), p = await a.firstWindow(); p.setDefaultTimeout(60000); await exports.size(p, 1424, 861);
   p.on('pageerror', e => { console.log('ERROR EN LA VENTANA', e.message); process.exitCode = 1; }); p.on('console', m => m.type() === 'error' && console.log('consola:', m.text())); await p.waitForFunction(() => typeof S === 'object' && S); await p.waitForTimeout(900); exports.last = p; return [a, p]; };
 exports.last = null; exports.run = (n, f) => f().then(() => { console.log(n + ': correcto'); process.exit(process.exitCode || 0); }).catch(e => { console.error(n, e); const p = exports.last; if (p) p.evaluate(() => [$('log').innerText.slice(-900), secErr, $('toast').innerText, JSON.stringify(events), JSON.stringify(S.sec), busy, reading]).then(r => console.log(r)).finally(() => process.exit(1)); else process.exit(1); });

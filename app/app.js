@@ -129,12 +129,18 @@ const LAY = { vision: [0, 0, 4, 16], clock: [0, 16, 4, 2], goals: [0, 18, 4, 9],
 function initGrid() {
   for (const el of document.querySelectorAll('.grid-stack-item')) { const id = el.getAttribute('gs-id'), l = S.lay?.[id] || LAY[id]; ['x', 'y', 'w', 'h'].forEach((k, i) => el.setAttribute('gs-' + k, l[i])); el.setAttribute('gs-min-w', 2); el.setAttribute('gs-min-h', id === 'clock' ? 2 : 4); }
   grid = GridStack.init({ column: 12, cellHeight: 44, margin: 8, animate: false, staticGrid: true, handle: '.grid-stack-item-content', draggable: { cancel: 'input,textarea,button,select,label,summary' }, resizable: { handles: 'se', autoHide: false }, alwaysShowResizeHandle: true, columnOpts: { breakpointForWindow: true, breakpoints: [{ w: 760, c: 1 }, { w: 1120, c: 6 }], layout: 'moveScale' } }, '#grid');
-  grid.on('change', () => { if (document.body.classList.contains('sizing') && grid.getColumn() === 12) saveLay(); });
+  grid.on('change', () => { if (document.body.classList.contains('sizing') && grid.getColumn() === 12 && !grid.opts.staticGrid) saveLay(); });
   new ResizeObserver(sizeBoard).observe($('board')); sizeBoard();
 }
 function saveLay() { S.lay = Object.fromEntries(grid.engine.nodes.map(n => [n.id, [n.x, n.y, n.w, n.h]])); save(); }
 function setLay(l) { grid.batchUpdate(); for (const [id, [x, y, w, h]] of Object.entries(l)) grid.update(document.querySelector(`[gs-id=${id}]`), { x, y, w, h }); grid.batchUpdate(false); }
-function sizing(on) { document.body.classList.toggle('sizing', on); $('sizes').setAttribute('aria-pressed', on); $('sizes').textContent = on ? 'Listo' : 'Cambiar tamaños'; $('resetlay').hidden = !on; grid.setStatic(!on); drawBoard(); }
+function sizing(on) { document.body.classList.toggle('sizing', on); $('sizes').setAttribute('aria-pressed', on); $('sizes').textContent = on ? 'Listo' : 'Cambiar tamaños'; drawBoard(); panels(); }
+// Los paneles se colocan en doce columnas. En una ventana estrecha hay menos y no se podría guardar, así que allí solo cambian las fotos.
+const TIP = document.querySelector('.tip').textContent;
+function panels() { const on = document.body.classList.contains('sizing'), wide = grid.getColumn() === 12; if (wide) fixLay(); grid.setStatic(!on || !wide); $('resetlay').hidden = !on || !wide; document.querySelector('.tip').textContent = wide ? TIP : TIP + ' Para mover también los paneles, amplía la ventana.'; }
+// Al abrir en una ventana estrecha y ampliarla después, los paneles vuelven al sitio guardado.
+function fixLay() { const l = { ...LAY, ...S.lay }; if (grid.engine.nodes.some(n => l[n.id] && String(l[n.id]) !== String([n.x, n.y, n.w, n.h]))) setLay(l); }
+let fitting; addEventListener('resize', () => { clearTimeout(fitting); fitting = setTimeout(() => { if (grid) panels(); }, 300); });
 function sizeTile(i, w, h) { const g = S.goals[i]; w = Math.min(4, Math.max(1, w)); h = Math.min(3, Math.max(1, h)); if (g.w === w && g.h === h) return false; S.solMap=false; g.w = w; g.h = h; return true; }
 document.addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-grip]'); if (!b) return; e.preventDefault(); e.stopPropagation();

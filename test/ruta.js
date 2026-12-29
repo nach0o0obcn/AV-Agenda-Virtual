@@ -1,4 +1,4 @@
-const {open,dir,run,out}=require('./comun'),path=require('node:path'),assert=require('node:assert/strict');
+const {open,dir,run,out,size}=require('./comun'),path=require('node:path'),assert=require('node:assert/strict');
 run('Mi ruta · navegación, hábitos, salud, finanzas, año y cierre',async()=>{
  const folder=dir(), exe=process.argv[2]&&path.resolve(process.argv[2]);
  let a,p;
@@ -55,7 +55,7 @@ run('Mi ruta · navegación, hábitos, salud, finanzas, año y cierre',async()=>
   await p.click('#settings');await p.click('[data-tab="ruta"]');await fill('newHabit','Escribir');await p.selectOption('#rLang','en');await p.selectOption('#rStart','health');await shot('ajustes');await send('rPreferences');
   await section('home');assert.equal(await p.locator('[data-habit]').count(),5);
   assert.match(await p.innerText('#nav-health'),/Health/);
-  await a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(660,810));
+  await size(p,644,771);
   await p.waitForTimeout(650);await shot('compacto');
   for(const id of ['home','calendar','health','finance','goals','vision','dots','reset']){
    await p.evaluate(k=>Ruta.visit(k),id);
