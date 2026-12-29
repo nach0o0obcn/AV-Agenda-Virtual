@@ -16,7 +16,7 @@ const steps = a => a.map(t => [t, 0, uid()]); // texto, hecho, identificador
 const PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>';
 
 const PER = [['day', 'Día'], ['week', 'Semana'], ['month', 'Mes']];
-const fresh = () => ({ v: 5, reg: [], onb: false, name: 'Agenda 2027', skin: 'orbita', ac: '#a5563b', bg: '', sel: 0, tasks: [], day: {}, week: {}, month: {}, goals: [], lay: null, ai: 'no', fotos: true, me: { name: '', from: '09:00', to: '20:00', auto: 'todo', mom: { m: true, c: true, s: true, a: true }, yo: {}, sabe: [], historia: [], nac: null, carta: null, cartaIA: true }, sec: { hour: '08:00', topics: '', read: false, sug: [], seen: [], brief: null } });
+const fresh = () => ({ v: 5, reg: [], mando: { av: {}, seg: [], calla: {}, u: '' }, onb: false, name: 'Agenda 2027', skin: 'orbita', ac: '#a5563b', bg: '', sel: 0, tasks: [], day: {}, week: {}, month: {}, goals: [], lay: null, ai: 'no', fotos: true, me: { name: '', from: '09:00', to: '20:00', auto: 'todo', mom: { m: true, c: true, s: true, a: true, g: true }, yo: {}, sabe: [], historia: [], nac: null, carta: null, cartaIA: true }, sec: { hour: '08:00', topics: '', read: false, sug: [], seen: [], brief: null } });
 function upgrade(s) { // abre los datos de la versión anterior sin perder nada
   if (!s) return fresh();
   const f = fresh(); if (s.v < 2) { s = { ...f, ...s, v: 2, onb: true }; }
@@ -24,7 +24,7 @@ function upgrade(s) { // abre los datos de la versión anterior sin perder nada
   if (s.v < 4) { s.v = 4; s.reg = []; s.me.mom = { m: s.me.ini !== 0, c: true, s: true }; delete s.me.ini; } // versión 4: pasos con identificador y registro
   if (s.v < 5) { s.v = 5; if (s.skin === 'calido' && !s.bg) s.skin = 'orbita'; } // versión 5: aspecto futurista; quien eligió otro tema lo conserva
   for (const g of s.goals) { g.s ||= []; for (const p of g.s) p[2] ||= uid(); g.mv ||= key(new Date()); }
-  s.me.mom.a ??= true; s.me.historia ||= []; if (s.goals.some(g => !g.w)) sizeTiles(s.goals); return s;
+  s.me.mom.a ??= true; s.me.mom.g ??= true; s.mando = { ...f.mando, ...s.mando }; s.me.historia ||= []; if (s.goals.some(g => !g.w)) sizeTiles(s.goals); return s;
 }
 // La primera meta, grande; las demás se reparten hasta completar filas de cuatro.
 function sizeTiles(l) { const r = l.length - 1, wide = r % 4 ? 4 - r % 4 : 0; l.forEach((g, i) => { g.w = i === 0 ? 4 : r === 1 ? 4 : i <= wide ? 2 : 1; g.h = i === 0 ? 2 : 1; }); }
@@ -33,7 +33,7 @@ let S, now = key(new Date()), day, view, editing = null, undoState = null, toast
 const pics = {};
 
 let save = function (keepToast) {
-  if (!keepToast) hideToast();
+  if (!keepToast) hideToast(); guardaAvance();
   if (!api.save(JSON.stringify(S))) { $('toast').hidden = false; $('undo').hidden = true; $('tall').hidden = true; $('tmsg').textContent = 'No se ha podido guardar. Comprueba el espacio libre del disco.'; }
   pushSoon();
 };

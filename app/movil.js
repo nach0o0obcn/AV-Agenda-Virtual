@@ -1,6 +1,6 @@
 'use strict';
 // Lo que el iPhone ve y puede hacer. La conversación es la misma: el teléfono enseña los mensajes de Volta y pulsa sus botones.
-const VARS = ['--ac', '--ac2', '--card', '--ink', '--sub', '--line', '--soft', '--top', '--wall'], EN_MOVIL = /^(Sí|No$|Ahora no|Deshacer|Está bien|Parar|Esperar|Pasar |Dejarlo|Traer )/;
+const VARS = ['--ac', '--ac2', '--card', '--ink', '--sub', '--line', '--soft', '--top', '--wall'], EN_MOVIL = /^(Sí|No$|Ahora no|Deshacer|Está bien|Parar|Esperar|Pasar |Dejarlo|Traer |Hecho$|He avanzado|Me he atascado|Esta semana no|Es demasiado|No tengo tiempo|No me apetece|Depende de otra)/;
 let qrMovil = null, midN = 0;
 const mensajes = () => [...$('log').children].slice(-40).map(d => { d.dataset.mid ||= ++midN; const c = d.cloneNode(true), f = c.querySelector(':scope > small'); c.querySelector('.row')?.remove(); f?.remove(); return { id: +d.dataset.mid, yo: d.classList.contains('me'), de: f?.textContent || '', t: c.textContent, b: [...d.querySelectorAll('.row button')].map(b => b.textContent).filter(t => EN_MOVIL.test(t)) }; });
 const MOVIL = {
@@ -9,13 +9,14 @@ const MOVIL = {
     return { tema: Object.fromEntries(VARS.map(v => [v, cs.getPropertyValue(v).trim()])), oscuro: ['noche', 'orbita'].includes(S.skin), fut: fut(), nombre: S.me.name, listo: S.onb && $('onb').hidden, hoy: now, fecha: fmt(date(now), LONG), ocupado: busy,
       dias: [0, 1, 2, 3, 4, 5, 6].map(NEXT).map(k => ({ k, t: k === now ? 'Hoy' : fmt(date(k), LONG), l: dia(k) })), tarde: overdue().map(t => ({ id: t.id, k: t.d, x: t.x, h: '', ok: false, m: nice(t.d) })),
       obj: PER.map(([p, t]) => ({ p, t, l: goalsOf(p).map((o, i) => ({ i, x: o[0], ok: !!o[1], m: goal(o[3]?.m)?.n || '' })) })),
-      metas: S.goals.map(g => ({ id: g.id, n: g.n, x: g.x || '', foto: g.p || '', p: progress(g)[0], t: progress(g)[1], paso: nextOf(g)?.x || '', mes: ofGoal(g, thisMonth())?.[0] || '' })), chat: mensajes() };
+      metas: S.goals.map(g => ({ id: g.id, n: g.n, x: g.x || '', foto: g.p || '', p: progress(g)[0], t: progress(g)[1], paso: nextOf(g)?.x || '', mes: ofGoal(g, thisMonth())?.[0] || '' })), estados: S.goals.map(g => { const e = estado(g); return { id: g.id, k: e.k, t: e.t, y: e.y }; }), equipo: [[EQUIPO.sec, resumenSec()], [EQUIPO.metas, resumenMetas()]], pide: pide().slice(0, 8).map(n => ({ id: n.id, ag: EQUIPO[n.ag], x: n.x, sub: n.sub, b: n.a.filter(a => !a[2]).map(a => a[0]) })), chat: mensajes() };
   },
   hablar: m => { const t = str(m.t, 'el mensaje', 2000); if (busy) throw new Error('Sigo con lo anterior. Espera un momento o pulsa «Parar».'); if (!S.onb || !$('onb').hidden) throw new Error('Termina primero las preguntas de inicio en el ordenador.'); talk(t); },
   boton: m => { const b = EN_MOVIL.test(m.b) && [...$('log').querySelectorAll(`[data-mid="${+m.m}"] .row button`)].find(b => b.textContent === m.b); if (!b) throw new Error('Ese botón ya no está disponible.'); b.click(); },
   tarea: m => { const t = S.tasks.find(t => t.id === m.id); if (!t || !isDate(m.k) || !occurs(t, m.k)) throw new Error('Esa tarea ya no está.'); setDone(t, m.k, !!m.ok); paint(); },
   objetivo: m => { const o = PER.some(([p]) => p === m.p) && goalsOf(m.p)[m.i]; if (!o || o[0] !== m.x) throw new Error('Ese objetivo ha cambiado.'); setObj(o, !!m.ok); paint(); },
   nueva: m => { addTask(str(m.x, 'la tarea', 160), isDate(m.d) ? m.d : now, isHour(m.h) ? m.h : ''); paint(); },
+  mando: m => { if (!$('onb').hidden) throw new Error('Termina primero las preguntas de inicio en el ordenador.'); pulsa(String(m.id), String(m.b), true); },
   parar: () => { halt(); },
   emparejado: async () => { qrMovil = null; await refreshConf(); say('Tu teléfono ya está conectado. Ábrelo desde allí cuando quieras; yo sigo aquí.'); }
 };
