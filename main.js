@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, Menu, dialog, session } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Menu, dialog, session, powerSaveBlocker } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const ai = require('./lib/ai');
@@ -9,12 +9,13 @@ const carta = require('./lib/carta');
 const copias = require('./lib/copias');
 const anterior = require('./lib/anterior');
 const version = require('./lib/version');
+const movil = require('./lib/movil');
 
 app.commandLine.appendSwitch('lang', 'es');
 if (process.env.AGENDA_DATOS) app.setPath('userData', process.env.AGENDA_DATOS); // solo para pruebas
 
 const WEBS = {
-  chatgpt: 'https://chatgpt.com/', claude: 'https://claude.ai/', ollama: 'https://ollama.com/download',
+  chatgpt: 'https://chatgpt.com/', claude: 'https://claude.ai/', ollama: 'https://ollama.com/download', tailscale: 'https://tailscale.com/download',
   claveClaude: 'https://platform.claude.com/settings/keys', claveOpenai: 'https://platform.openai.com/api-keys',
   gProyecto: 'https://console.cloud.google.com/projectcreate', gGmail: 'https://console.cloud.google.com/apis/library/gmail.googleapis.com', gCalendar: 'https://console.cloud.google.com/apis/library/calendar-json.googleapis.com',
   gPermiso: 'https://console.cloud.google.com/auth/overview', gPublicar: 'https://console.cloud.google.com/auth/audience', gCliente: 'https://console.cloud.google.com/auth/clients', codex: 'https://developers.openai.com/codex/cli'
@@ -70,9 +71,19 @@ ipcMain.handle('open', (_e, name) => Object.hasOwn(WEBS, name) && shell.openExte
 const safe = (name, fn) => ipcMain.handle(name, async (_e, ...a) => { try { return { ok: await fn(...a) ?? null }; } catch (e) { return { error: e.message }; } });
 let toolId = 0; const waiting = new Map();
 ipcMain.on('tool:done', (_e, id, r) => { waiting.get(id)?.(r); waiting.delete(id); });
-const runTool = (name, input) => new Promise((res, rej) => { // las acciones las valida y ejecuta la ventana
-  const id = ++toolId; waiting.set(id, r => r.error ? rej(new Error(r.error)) : res(r.ok)); win.webContents.send('tool:run', id, name, input);
-});
+const pedir = (canal, tope) => (name, input) => new Promise((res, rej) => { // las acciones las valida y ejecuta la ventana
+  if (!win || win.isDestroyed()) return rej(new Error('La aplicación se está cerrando.'));
+  const id = ++toolId; let t; if (tope) t = setTimeout(() => { waiting.delete(id); rej(new Error('La agenda no responde. Mira el ordenador.')); }, tope);
+  waiting.set(id, r => { clearTimeout(t); if (r.error) rej(new Error(r.error)); else res(r.ok); }); win.webContents.send(canal, id, name, input);
+}), runTool = pedir('tool:run'), pideMovil = pedir('movil:pide', 7000);
+let despierto = null;
+function ritmo() { // con el iPhone activado, la ventana sigue atenta aunque esté tapada o minimizada
+  const m = movil.status(), quiere = m.on && m.despierto; win.webContents.setBackgroundThrottling(!m.on);
+  if (quiere && despierto === null) despierto = powerSaveBlocker.start('prevent-app-suspension'); else if (!quiere && despierto !== null) { powerSaveBlocker.stop(despierto); despierto = null; }
+}
+safe('movil:poner', async (k, v) => { await movil.poner(k, v); ritmo(); });
+safe('movil:emparejar', () => movil.emparejar());
+safe('movil:quitar', id => movil.quitar(String(id)));
 safe('ai:semana', (p, info) => ai.semana(p, info));
 safe('ai:anual', (p, info) => ai.anual(p, info));
 safe('ai:stop', () => ai.stop());
@@ -101,7 +112,7 @@ safe('fotos:web', u => { if (fotos.webOk(u)) shell.openExternal(u); });
 safe('fotos:google', q => googleImages(String(q)));
 safe('carta', d => carta.calcular(d));
 safe('carta:lugares', q => carta.lugares(q));
-safe('cfg', () => ({ ai: ai.status(), google: google.status(), cuentas: cuenta.status() }));
+safe('cfg', () => ({ ai: ai.status(), google: google.status(), cuentas: cuenta.status(), movil: movil.status() }));
 safe('ai:connect', (p, key) => ai.connect(p, key));
 safe('ai:model', (p, m) => ai.model(p, m));
 safe('ai:remove', p => ai.remove(p));
@@ -150,6 +161,7 @@ function create() {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', e => e.preventDefault());
   win.loadFile(path.join(__dirname, 'app', 'index.html'), {hash: process.argv.includes('--av-gmail') ? 'gmail' : ''});
+  movil.setup({ pide: pideMovil, foto: id => { const f = path.join(photos(), `${id}.jpg`); return okId(id) && fs.existsSync(f) ? fs.readFileSync(f) : null; }, cambia: () => pideMovil('emparejado').catch(() => { }) }); ritmo();
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -162,5 +174,5 @@ else {
     }, 30 * 60 * 1000);
     daily.unref();
      Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate(require('./menu-mac')) : null); create(); });
-  app.on('window-all-closed', () => app.quit()); app.on('will-quit', () => cuenta.stop());
+  app.on('window-all-closed', () => app.quit()); app.on('will-quit', () => { movil.cierra(); cuenta.stop(); });
 }

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AV - Agenda Virtual</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AV">
+<link rel="manifest" href="manifiesto.json"><link rel="apple-touch-icon" href="icono.png"><link rel="stylesheet" href="estilo.css"></head><body>
+<header><h1 id="titulo">AV</h1><button id="voz" aria-pressed="false">Leer en voz alta</button></header>
+<p id="aviso" role="alert" hidden></p>
+<main>
+<section id="p-volta" aria-label="Volta"><div id="chat" aria-live="polite"></div><div id="rapido"><button>Resumen de hoy</button><button>Organiza mi día</button><button>¿Qué tengo pendiente?</button></div><form id="hablar"><textarea id="texto" rows="1" maxlength="2000" aria-label="Escribe a Volta" placeholder="Escribe o dicta a Volta"></textarea><button class="go">Enviar</button></form></section>
+<section id="p-mando" aria-label="Centro de mando" hidden><div id="mando"></div></section>
+<section id="p-hoy" aria-label="Agenda" hidden><form id="nueva"><input type="text" id="nx" maxlength="160" aria-label="Nueva tarea" placeholder="Nueva tarea"><div><input type="date" id="nd" aria-label="Fecha"><input type="time" id="nh" aria-label="Hora, opcional"><button class="go">Añadir</button></div></form><div id="hoy"></div></section>
+<section id="p-metas" aria-label="Vision board" hidden><div id="metas"></div></section>
+</main>
+<nav aria-label="Secciones"><button data-p="volta" aria-pressed="true">Volta</button><button data-p="mando" aria-pressed="false">Mando</button><button data-p="hoy" aria-pressed="false">Agenda</button><button data-p="metas" aria-pressed="false">Metas</button></nav>
+<script src="app.js"></script></body></html>

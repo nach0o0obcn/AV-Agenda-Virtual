@@ -14,6 +14,17 @@ El botón **Centro de mando** enseña qué necesita una decisión tuya: metas pa
 - **Sin IA:** los estados y las preguntas los calcula la app. Si tienes una IA conectada, «Es demasiado grande» y «Repasarlas con Volta» sí la usan.
 - **Se puede deshacer:** lo que cambies desde ahí queda en «Lo último que han hecho». Descartar un pendiente del correo no se deshace.
 
+## AV en el iPhone
+
+El iPhone es una ventana a la app del ordenador: hablas con Volta, decides lo del centro de mando, marcas y añades tareas y ves tus metas. Tus datos siguen en el ordenador, que tiene que estar encendido, sin suspender y con AV abierta.
+
+1. Instala [Tailscale](https://tailscale.com/download) en el ordenador y en el iPhone, y entra con la misma cuenta en los dos.
+2. En AV, abre **Ajustes → iPhone**, permite la conexión y pulsa **Enseñar el código**. Si Windows pregunta, permite el acceso a la red.
+3. Apunta con la cámara del iPhone y pulsa **Conectar este iPhone**.
+4. En Safari, pulsa **Compartir** y **Añadir a pantalla de inicio**.
+
+Está apagado hasta que lo actives. Solo escucha en tu red privada de Tailscale, el código sirve una vez y dura cinco minutos, y puedes quitar un teléfono cuando quieras. La dirección que abre el iPhone es su llave: no la compartas. Los hábitos, la salud, las finanzas y Don Sol se usan en el ordenador.
+
 ## Gmail y conexiones
 
 En el instalador de Windows puedes marcar **Configurar Gmail al abrir AV**. También puedes hacerlo en la bienvenida o en **Ajustes → Conexiones**. Cada cuenta tiene su propia autorización. Gmail se consulta en modo de lectura y Calendar es opcional. [Preparar Google, probar las cuentas y gestionar las API](docs/CONEXIONES.md).
