@@ -86,6 +86,9 @@ safe('movil:emparejar', () => movil.emparejar());
 safe('movil:quitar', id => movil.quitar(String(id)));
 safe('ai:semana', (p, info) => ai.semana(p, info));
 safe('ai:anual', (p, info) => ai.anual(p, info));
+safe('ai:preguntas', (p, info) => ai.preguntas(p, info));
+safe('ai:afinar', (p, info) => ai.afinar(p, info));
+safe('ai:elegir', (p, metas) => ai.elegir(p, metas));
 safe('ai:stop', () => ai.stop());
 safe('ai:nueva', () => ai.nueva());
 // Copias de los datos personales. Viven en este ordenador, nunca en el repositorio.
@@ -106,7 +109,7 @@ safe('ai:use', p => ai.use(p));
 safe('ai:plan', (p, metas) => ai.plan(p, metas));
 // Fotos: la ventana solo maneja identificadores; las direcciones se quedan aquí.
 const found = new Map();
-safe('fotos:buscar', async (q, ver) => { const l = await fotos.buscar(q); if (found.size > 600) found.clear(); l.forEach(f => found.set(f.id, f)); return (ver ? await fotos.minis(l.slice(0, 12)) : l).map(({ url, mini, ...f }) => f); });
+safe('fotos:buscar', async (q, ver) => { const l = await fotos.buscar(q); if (found.size > 3000) found.clear(); l.forEach(f => found.set(f.id, f)); return (ver ? await fotos.minis(l.slice(0, 12)) : l).map(({ url, mini, ...f }) => f); });
 safe('fotos:bajar', id => { const f = found.get(id); if (!f) throw new Error('Vuelve a buscar esa foto.'); return fotos.bajar(f.url, f.mini); });
 safe('fotos:web', u => { if (fotos.webOk(u)) shell.openExternal(u); });
 safe('fotos:google', q => googleImages(String(q)));

@@ -31,7 +31,7 @@ En el instalador de Windows puedes marcar **Configurar Gmail al abrir AV**. Tamb
 
 ## Don Sol
 
-Pulsa **Crear con Don Sol** en el tablero para empezar la entrevista con el guía animado. Las preguntas enlazan imágenes, metas, carta natal opcional y pasos de 15 minutos. Toca la escena de cristal para leer el mensaje del día. **Mi semana** abre una reflexión local voluntaria. [Guía, fuentes y privacidad](docs/DON-SOL.md).
+Pulsa **Crear con Don Sol** en el tablero para empezar la entrevista con el guía animado. Las preguntas enlazan imágenes, metas, carta natal opcional y pasos de 15 minutos. Toca la escena de cristal para leer el mensaje del día. **Mi semana** abre una reflexión local voluntaria. Si tienes una IA conectada, Don Sol puede hacerte unas preguntas más y proponerte pasos y fotos, que revisas antes de crear nada. Es opcional. [Guía, fuentes y privacidad](docs/DON-SOL.md).
 
 ## Empezar
 

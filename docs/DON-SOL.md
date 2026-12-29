@@ -1,6 +1,6 @@
 # Don Sol en AV
 
-Don Sol es un chamán mexicano de ficción creado para AV. Vive en la escena de cristal del tablero. Su papel es acompañar la reflexión sobre metas. Volta sigue encargándose de la agenda. Don Sol funciona con preguntas, reglas y textos locales, incluso sin cuenta de IA.
+Don Sol es un chamán mexicano de ficción creado para AV. Vive en la escena de cristal del tablero. Su papel es acompañar la reflexión sobre metas. Volta sigue encargándose de la agenda. Don Sol funciona con preguntas, reglas y textos locales, incluso sin cuenta de IA. Si tienes una, puede hacerte unas preguntas más al crear tus metas.
 
 ## Prueba de cinco minutos
 
@@ -37,6 +37,18 @@ AV calcula posiciones con Astronomy Engine. La hora y ciudad precisan el ascende
 
 Los mensajes se renuevan en la viñeta cada dos horas desde el inicio de la jornada configurada, mientras AV está abierta. Al volver se muestra el tramo actual, sin una cola de mensajes. Fuera del horario queda visible el primero o el último. La frecuencia no implica avisos de Windows. La revisión semanal se invita desde el panel y puede abrirse en cualquier momento. Tras guardar u omitir se propone de nuevo siete días después.
 
+## Preguntas con IA
+
+Es una página opcional que sale después de escribir las metas, solo si hay una IA conectada o AV encuentra tu cuenta de Claude o de ChatGPT en el ordenador. Nada se envía hasta que pulsas el botón.
+
+1. Don Sol lee las metas que acabas de escribir y te hace de una a cuatro preguntas. Responde solo a las que quieras.
+2. Con tus respuestas propone para cada meta una descripción, los pasos y la foto que buscará. Puedes cambiarlo todo, o desmarcar una meta para dejarla como la escribiste.
+3. Al crear el tablero, si pides fotos reales, la IA elige entre las candidatas por su título y sus etiquetas. Si ninguna encaja, se queda la ilustración.
+
+A la IA se le envían las metas, por qué te importan, lo que te frena, cuándo rindes mejor, lo que te da fuerzas y tus respuestas. Si añades metas, también los nombres de las que ya tienes. No se envían tu fecha ni tu lugar de nacimiento, tu carta ni la revisión semanal. Las respuestas no se guardan. Si falla o la paras, sigues sin perder lo escrito.
+
+Si buscas una foto con tus palabras y tienes una IA conectada, esas palabras también se le envían para convertirlas en una buena búsqueda.
+
 ## Privacidad y límites
 
 El análisis de la revisión busca expresiones en español sobre emociones, tiempo, presión y apoyo. Puede equivocarse con negaciones, ironías y frases ambiguas. La persona confirma la etiqueta. No se realiza un diagnóstico ni se leen otras conversaciones. El texto se descarta al cerrar el diálogo. Si lo autorizas, se guardan las ocho últimas fechas y emociones elegidas en la agenda, sin el mensaje original. «Borrar historial local» vacía el historial actual. Las copias anteriores y exportaciones pueden conservar etiquetas. Los archivos de agenda no están cifrados.
@@ -45,4 +57,4 @@ Las metas y sus pasos forman parte de la agenda habitual. Si activas otras funci
 
 ## Verificación
 
-Con las dependencias del proyecto instaladas, `node test/sol.js` prueba el alta de nueve metas, la lectura natal con fecha ficticia, la fase lunar, la posición y el desplazamiento del guía, el cambio de tramo, la tarea vinculada, la revisión, el descarte de texto, las preferencias y el cambio de zona. Acepta como argumento la ruta del ejecutable. Las fechas se simulan para probar el ciclo semanal sin esperar siete días.
+Con las dependencias del proyecto instaladas, `node test/sol.js` prueba el alta de nueve metas, la lectura natal con fecha ficticia, la fase lunar, la posición y el desplazamiento del guía, el cambio de tramo, la tarea vinculada, la revisión, el descarte de texto, las preferencias y el cambio de zona. Acepta como argumento la ruta del ejecutable. Las preguntas con IA y la elección de fotos se prueban con `node test/afinar.js`, que usa una IA simulada. Las fechas se simulan para probar el ciclo semanal sin esperar siete días.

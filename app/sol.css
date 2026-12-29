@@ -68,3 +68,6 @@
 .sizing #solHome .skySol{height:54px}
 .solText{padding:8px 12px}
 #solWeekly{font-weight:700}
+
+/* Preguntas con IA de Don Sol */
+.afq small{display:block;color:var(--sub);font-weight:600}.afp{border:0;margin:0 0 10px;padding:12px 14px;border-radius:18px;background:var(--soft);display:grid;gap:8px;min-width:0}.afp>small{color:var(--sub)}#onb textarea{width:100%;resize:vertical}

@@ -263,7 +263,7 @@ document.addEventListener('submit', e => {
     if (n.k !== 'pasos') { n.t = +$('d5').value; n.u = $('d6').value.trim(); }
     const g = goalEdit || { id: uid() }, was = { ...g }; Object.assign(g, n); g.mv ||= now; g.s ||= []; g.m ||= Array(12).fill(''); g.c ||= 0;
     g.w ||= 2; g.h ||= 1;
-    const nueva = !goalEdit; if (nueva) { S.goals.push(g); S.sel = S.goals.length - 1; } else replan(g, was); save(); $('dlg').close(); drawBoard(); drawGoals(); drawPlan(); if (nueva && S.fotos) fillPhotos([g]);
+    const nueva = !goalEdit; if (!nueva && (g.n !== was.n || g.x !== was.x)) { delete g.q; delete g.e; } if (nueva) { S.goals.push(g); S.sel = S.goals.length - 1; } else replan(g, was); save(); $('dlg').close(); drawBoard(); drawGoals(); drawPlan(); if (nueva && S.fotos) fillPhotos([g]);
   }
 });
 
