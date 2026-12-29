@@ -21,7 +21,9 @@ En Windows abre el acceso directo «AV» si ya tienes el piloto local. Si trabaj
 1. Elige una meta o pulsa «Saltar preguntas».
 2. Añade una tarea para hoy. Selecciona la duración y la energía necesaria.
 3. Pulsa «¿Qué hago ahora?». Prueba con 15 minutos. El cálculo local compara los huecos conocidos con tus tareas y da preferencia a las vinculadas a una meta. Si nada cabe ahora, busca el siguiente hueco de hoy. La barra muestra minutos libres frente a tareas sin hora. Puedes pedir otra opción o marcarla hecha.
-4. Si necesitas recuperar una agenda anterior, exporta primero el archivo .agenda desde la versión 4. Al abrirlo en Ajustes → Mis datos, el archivo **reemplaza** la agenda del piloto. Guarda una copia del piloto antes de importar. Vuelve a conectar las cuentas por separado.
+4. Si usabas Agenda 2027 en este ordenador, AV la encuentra y ofrece **Traer mis datos** en la bienvenida o en Ajustes → Mis datos. Desde otro ordenador, guarda allí el archivo .agenda y ábrelo en Mis datos. Sirven los datos de Agenda 2027 hasta la 5.2.0. En los dos casos **reemplazan** la agenda de AV, que antes guarda una copia. La carpeta de Agenda 2027 no se modifica. Las cuentas se conectan de nuevo.
+
+AV consulta en GitHub una vez al día si hay una versión nueva con su instalador. No envía datos de tu agenda.
 
 ## Datos y conexiones
 

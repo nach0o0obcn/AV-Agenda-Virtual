@@ -19,10 +19,16 @@ const PER = [['day', 'Día'], ['week', 'Semana'], ['month', 'Mes']];
 const fresh = () => ({ v: 4, reg: [], onb: false, name: 'Agenda Virtual', skin: 'calido', ac: '#a5563b', bg: '', sel: 0, tasks: [], day: {}, week: {}, month: {}, goals: [], lay: null, ai: 'no', fotos: false, me: { name: '', from: '09:00', to: '20:00', auto: 'poco', mom: { m: true, c: true, s: true }, yo: {}, sabe: [], nac: null, carta: null, cartaIA: false }, sec: { hour: '08:00', topics: '', read: false, sug: [], seen: [], brief: null } });
 function upgrade(s) { // abre los datos de la versión anterior sin perder nada
   if (!s) return fresh();
-  if (s.name === 'Agenda 2027') s.name = 'Agenda Virtual';
+  if (s.name === 'Agenda 2027') { s.name = 'Agenda Virtual'; if (s.v > 3) s.llegada ||= 1; }
   const f = fresh(); if (s.v < 2) { s = { ...f, ...s, v: 2, onb: true }; }
   if (!s.me.sabe) { s.me = { ...f.me, auto: 'medio', ...s.me }; s.fotos = true; s.nuevo = true; } // novedades de la versión 3
   if (s.v < 4) { s.v = 4; s.reg = []; s.me.mom = { m: s.me.ini !== 0, c: true, s: true }; delete s.me.ini; } // versión 4: pasos con identificador y registro
+  if (s.v > 4) { // versión 5, de Agenda 2027: el plan anual se conserva dentro de los objetivos del mes
+    s.v = 4; s.llegada = 1; delete s.ver; delete s.guion;
+  }
+  // Agenda 2027 venía con la autonomía total y la carta compartida ya marcadas. Aquí se vuelve a preguntar.
+  if (s.llegada === 1) { s.llegada = 2; s.prudente = +(s.me.auto === 'todo'); if (s.prudente) s.me.auto = 'poco'; s.me.cartaIA = false; }
+  if (!SKINS.some(k => k[0] === s.skin)) s.skin = f.skin;
   for (const g of s.goals) { g.s ||= []; for (const p of g.s) p[2] ||= uid(); g.mv ||= key(new Date()); }
   if (s.goals.some(g => !g.w)) sizeTiles(s.goals); return s;
 }

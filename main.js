@@ -7,6 +7,8 @@ const cuenta = require('./lib/cuenta');
 const fotos = require('./lib/fotos');
 const carta = require('./lib/carta');
 const copias = require('./lib/copias');
+const anterior = require('./lib/anterior');
+const version = require('./lib/version');
 
 app.commandLine.appendSwitch('lang', 'es');
 if (process.env.AGENDA_DATOS) app.setPath('userData', process.env.AGENDA_DATOS); // solo para pruebas
@@ -79,6 +81,10 @@ safe('copias', () => copias.lista(dir()));
 safe('copias:hacer', m => copias.hacer(dir(), file(), /^[a-z-]{1,30}$/.test(m) ? m : 'a-mano'));
 safe('copias:faltan', () => copias.faltan(file(), photos()));
 safe('copias:volver', n => copias.restaurar(dir(), file(), String(n)));
+safe('anterior', () => anterior.ver());
+safe('anterior:traer', () => anterior.traer(dir(), file(), photos()));
+safe('version', () => version.mirar());
+safe('version:abrir', v => shell.openExternal(version.pagina(String(v))));
 safe('recargar', () => { setTimeout(() => win.reload(), 50); return true; });
 safe('copias:guardar', async () => { const r = await dialog.showSaveDialog(win, { title: 'Guardar mis datos', defaultPath: `Mi AV - Agenda Virtual ${new Date().toLocaleDateString('sv')}.agenda`, filters: [{ name: 'Copia de AV - Agenda Virtual', extensions: ['agenda'] }] }); if (r.canceled) return false; fs.writeFileSync(r.filePath, copias.empaquetar(file(), photos())); return true; });
 safe('copias:abrir', async () => { const r = await dialog.showOpenDialog(win, { title: 'Abrir una copia', filters: [{ name: 'Copia de AV - Agenda Virtual', extensions: ['agenda'] }], properties: ['openFile'] }); if (r.canceled) return false; copias.abrir(dir(), file(), photos(), fs.readFileSync(r.filePaths[0], 'utf8')); return true; });

@@ -317,11 +317,11 @@ document.addEventListener('input', e => { if (e.target.id === 's-name') S.me.nam
 
 function greet(first) {
   const h = new Date().getHours(), hi = `${h < 6 || h > 20 ? 'Buenas noches' : h < 14 ? 'Buenos días' : 'Buenas tardes'}${S.me.name ? ', ' + S.me.name : ''}.`;
-  openBot(first || !!overdue().length); if (first) say(`${hi} Soy Volta. Don Sol cuida tu tablero y yo te ayudo con la agenda. Ya tienes un primer objetivo para esta semana.\n\nPuedes escribirme cosas como «recuérdame llamar mañana a las 10». Si me cierras, me quedo volando en la esquina.`, [['Conectar Google', () => { tab = 'google'; openSettings(); }]]);
+  openBot(first || !!overdue().length || !$('bubble').hidden); /* no tapa un aviso que ya esté a la vista */ if (first) say(`${hi} Soy Volta. Don Sol cuida tu tablero y yo te ayudo con la agenda. Ya tienes un primer objetivo para esta semana.\n\nPuedes escribirme cosas como «recuérdame llamar mañana a las 10». Si me cierras, me quedo volando en la esquina.`, [['Conectar Google', () => { tab = 'google'; openSettings(); }]]);
   else say(hi + '\n\n' + summary(), lateButtons());
 }
 async function live() {
-  await refreshConf(); checkPhotos().then(t => t && message(t)); newsOnce(); setInterval(remind, 3e4); setTimeout(() => { if (S.onb) moments(); }, 2e4);
+  await refreshConf(); checkPhotos().then(t => t && message(t)); newsOnce(); checkVersion(); setInterval(checkVersion, 864e5); setInterval(remind, 3e4); setTimeout(() => { if (S.onb) moments(); }, 2e4);
   await api.aiCheck().catch(() => { }); await refreshConf(); if (S.onb) offerAccount(); // primero la cuenta: sin ella, el resumen de la mañana saldría sin IA
   secretary().then(() => setTimeout(initiative, 6e4)); setInterval(() => secretary().then(initiative), 6e5);
 }
@@ -331,4 +331,4 @@ function offerAccount() { // si ya usa Claude en este ordenador, basta con decir
   if (c) say(`He encontrado tu cuenta de ${n} en este ordenador. ¿La uso para pensar por mi cuenta? A ${n} se le envía lo que hablemos, tu agenda, tus metas, lo que recuerdo de ti y las posiciones de tu carta natal.`, [['Sí, úsala', async () => { try { await useAccount(c); say('Perfecto. Ya puedes hablarme con normalidad.'); } catch (e) { say(e.message); } }], ['No', () => { S.noai = true; save(); }]]);
   else say('Para pensar por mi cuenta necesito una IA. Puedes usar tu cuenta de Claude o de ChatGPT, sin clave ni pago aparte.', [['Conectar una IA', () => { tab = 'ia'; openSettings(); }], ['Más tarde', () => { S.noai = true; save(); }]]);
 }
-function newsOnce() { if (!S.nuevo) return; delete S.nuevo; save(true); openBot(); say('Tengo novedades: puedo cambiar los dibujos de tu vision board por fotos reales y calcular tu carta natal.', [...(S.goals.some(g => !g.p) ? [['Buscar fotos reales', () => fillPhotos()]] : []), ['Mi carta natal', () => openChart()]]); }
+function newsOnce() { if (S.llegada) return arrived(); if (!S.nuevo) return; delete S.nuevo; save(true); openBot(); say('Tengo novedades: puedo cambiar los dibujos de tu vision board por fotos reales y calcular tu carta natal.', [...(S.goals.some(g => !g.p) ? [['Buscar fotos reales', () => fillPhotos()]] : []), ['Mi carta natal', () => openChart()]]); }
