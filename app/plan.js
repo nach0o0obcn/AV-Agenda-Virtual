@@ -39,6 +39,7 @@ function drawNext(g) {
     + (g.f || g.si ? `<p class="note">${g.f ? `Fecha límite: ${fmt(date(g.f), { day: 'numeric', month: 'long', year: 'numeric' }).toLowerCase()}${finished(g) ? '' : d < 0 ? ` (pasó hace ${-d} días)` : d === 0 ? ' (hoy)' : ` (faltan ${d} días)`}. ` : ''}${g.si ? `Si ${esc(g.si)}, haré esto: ${esc(g.haz)}.` : ''}</p>` : '<button class="txt" id="gfull">Añadir fecha límite y plan</button>');
 }
 function planGoal(g) {
+  if (document.body.dataset.page==='vision') Ruta.visit('calendar');
   const n = nextOf(g); if (!n) return; let k = now, h = ''; for (let i = 0; i < 7 && !h; i++) { k = NEXT(i); h = slot(k); }
   resetTask(); goTo(k); $('tt').value = n.x; $('td').value = k; $('th').value = h; $('tc').value = catOf(g); $('tmeta').value = g.id; $('tmeta').dataset.p = n.p; $('tt').scrollIntoView({ block: 'center' }); $('tgo').focus(); message('Te propongo este hueco. Cámbialo si quieres y pulsa «Agendar».');
 }

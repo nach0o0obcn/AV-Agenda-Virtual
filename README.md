@@ -1,6 +1,10 @@
 # AV · Agenda Virtual
 
-**5.0.0-alpha.4 · Piloto de escritorio en español para Windows y macOS.** El tablero de fotos conecta cada meta con un próximo paso. Volta ayuda a elegir qué hacer, ordenar el día y revisar la semana.
+**5.0.0-alpha.5 · Piloto de escritorio en español para Windows y macOS.** El tablero de fotos conecta cada meta con un próximo paso. Volta ayuda a elegir qué hacer, ordenar el día y revisar la semana.
+
+## Mi ruta personal
+
+[Guía de las nueve secciones y hoja de ruta](docs/MI-RUTA.md). Configura hábitos, divisa, referencias de salud, luz del paisaje y pantalla inicial en **Ajustes → Mi ruta**. Los registros de salud y finanzas son manuales y forman parte de la agenda local y sus copias sin cifrar.
 
 ## Gmail y conexiones
 

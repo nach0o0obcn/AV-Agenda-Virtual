@@ -44,7 +44,7 @@ function build() {
   S.solMap=true; S.sol ||= {next:NEXT(7)};
   Object.assign(S.me, { name: A.name, from: A.from, to: A.to, auto: A.auto, yo: A.yo }); S.fotos = A.fotos; if (birth.carta) useBirth(); S.sec.hour = A.hour; const first = !S.onb; S.onb = true; finish(); if (had && A.modo !== 'mas') removed('Vision board nuevo', before); else save(); return first;
 }
-function finish() { if (conf.google.accounts.length) secretary(true); $('onb').hidden = true; $('onb').innerHTML = ''; $('bot').hidden = false; draw(); }
+function finish() { if (conf.google.accounts.length) secretary(true); $('onb').hidden = true; $('onb').innerHTML = ''; $('bot').hidden = false; draw(); Ruta.render(); }
 document.addEventListener('click', e => {
   const b = e.target.closest('#onb button'); if (!b) return; const d = b.dataset;
   if (d.pick) { const i = A.pick.indexOf(d.pick); if (i >= 0) A.pick.splice(i, 1); else if (A.pick.length < AREAS.length) A.pick.push(d.pick); if (!A.pick.includes(A.top)) A.top = ''; b.setAttribute('aria-pressed', A.pick.includes(d.pick)); $('o-err').textContent = ''; }
@@ -53,4 +53,4 @@ document.addEventListener('click', e => {
   else if (b.id === 'o-skip') { const first = !S.onb; S.onb = true; save(); finish(); if (first) { openBot(); say('Sin problema. Cuando quieras tu vision board, pulsa el botón y te hago las preguntas.', [['Hacer las preguntas', startOnb]]); offerAccount(); } else place(); }
 });
 document.addEventListener('submit', async e => { if (e.target.id !== 'of') return; keep(); const m = pages()[step] === 'signo' ? $('b-date').value ? await computeBirth() : (birth = {}, $('b-place').value.trim() || $('b-time').value ? 'Escribe también la fecha, o deja todo vacío.' : '') : check(); if (!$('o-err')) return; if (m) { $('o-err').textContent = m; return; } if (++step < pages().length) return drawOnb(); greet(build()); if (S.fotos) await fillPhotos(); offerAccount(); });
-(async () => { await boot(); $('bot').style.transform = `translate(${innerWidth / 2 - 50}px,-160px)`; if (S.onb) setTimeout(() => greet(false), 350); else startOnb(); await refreshConf(); updateGmailWelcome(); if (location.hash === '#gmail') openConnections(); live(); })();
+(async () => { await boot(); Ruta.init(); $('bot').style.transform = `translate(${innerWidth / 2 - 50}px,-160px)`; if (S.onb) setTimeout(() => greet(false), 350); else startOnb(); await refreshConf(); updateGmailWelcome(); if (location.hash === '#gmail') openConnections(); live(); })();

@@ -14,7 +14,8 @@ const nice = k => k === now ? 'hoy' : fmt(date(k), LONG).toLowerCase();
 /* Robot */
 function place() {
   const b = $('bot'), open = b.classList.contains('open'), W = innerWidth, H = innerHeight, r = b.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight;
-  const [x, y] = open ? [(W - w) / 2, Math.max(8, (H - h) / 2)] : free ? [Math.min(W - w, Math.max(0, free[0])), Math.min(H - h, Math.max(0, free[1]))] : [W - w - 22, H - h - 14];
+  const dock=$('sideAV').getBoundingClientRect();
+  const [x, y] = open ? [(W - w) / 2, Math.max(8, (H - h) / 2)] : free ? [Math.min(W - w, Math.max(0, free[0])), Math.min(H - h, Math.max(0, free[1]))] : dock.width>160 ? [dock.right-w-6,dock.top+2] : [W - w - 22, H - h - 14];
   b.style.transform = `translate(${x}px,${y}px)`;
 }
 let asks = [];
@@ -266,12 +267,13 @@ function openSettings() { drawPane(); if (!$('set').open) $('set').showModal(); 
 let more = false; $('pane').addEventListener('toggle', e => { if (e.target.classList.contains('more')) more = e.target.open; }, true);
 const link = (k, t) => `<button type="button" class="txt" data-open="${k}">${t}</button>`;
 function drawPane() {
-  $('tabs').innerHTML = [['aspecto', 'Aspecto'], ['ia', 'IA'], ['google', 'Conexiones'], ['sec', 'Secretario'], ['datos', 'Mis datos']].map(([k, t]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${t}</button>`).join('');
+  $('tabs').innerHTML = [['ruta', 'Mi ruta'], ['aspecto', 'Aspecto'], ['ia', 'IA'], ['google', 'Conexiones'], ['sec', 'Secretario'], ['datos', 'Mis datos']].map(([k, t]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${t}</button>`).join('');
   const err = paneMsg ? `<p class="err" role="alert">${esc(paneMsg)}</p>` : '';
   const ai = (p, t, how) => { const c = conf.ai[p]; return `<h3>${t}</h3>` + (c ? `<div class="two"><label>Modelo<select data-model="${p}">${c.models.map(m => `<option ${m === c.model ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></label><button class="soft" data-aidel="${p}" style="align-self:end">Desconectar</button></div>` : how); };
   const keyf = (p, k) => `<form data-key="${p}"><input type="password" id="k-${p}" aria-label="Clave API" placeholder="Pega aquí tu clave API" autocomplete="off" style="flex:1 1 200px;width:auto"><button class="go">Conectar</button></form><p class="note">${link(k, 'Crear mi clave')}</p>`;
   const acc = (p, t, how, note) => { const c = conf.ai[p], f = conf.cuentas?.[p] || {}; return `<h3>${t}</h3>` + (c ? `<p class="okk">Conectado con tu cuenta.</p><div class="two">${p === 'cuenta' ? `<label>Modelo<select data-model="cuenta">${[['', 'El de mi plan'], ['opus', 'Opus, el que más piensa'], ['sonnet', 'Sonnet, equilibrado'], ['haiku', 'Haiku, el más rápido']].map(([k, n]) => `<option value="${k}" ${k === c.model ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}<button class="soft" data-aidel="${p}" style="align-self:end">Dejar de usarla</button></div>` : f.on ? `<p>He encontrado tu cuenta en este ordenador.</p><button class="go" data-ause="${p}">Usar mi cuenta</button>` : how) + `<p class="note">${note}</p>`; };
   $('pane').innerHTML = err + ({
+    ruta: Ruta.preferences,
     aspecto: () => `<label>Nombre del panel<input type="text" id="nm" maxlength="30" value="${esc(S.name)}"></label>${skinsHtml()}${colorsHtml()}<div class="row" style="margin:0"><button class="soft" id="addbg">Poner mi foto de fondo</button>${S.bg ? '<button class="soft" id="rmbg">Quitar foto</button>' : ''}<button class="soft" id="again">Rehacer las preguntas de inicio</button></div>`,
     ia: () => `<p>Puedes usar tu cuenta según la disponibilidad y los límites de tu plan. Las claves API son opcionales y pueden tener coste.</p>${acc('cuenta', 'Claude', `<button class="go" data-alogin="cuenta">${conf.cuentas?.cuenta.found ? 'Entrar con mi cuenta de Claude' : 'Instalar Claude Code y entrar'}</button>`, 'Con Claude, Volta hace cambios y toma la iniciativa. Hace falta un plan de Claude que incluya Claude Code.')}${acc('codex', 'ChatGPT', conf.cuentas?.codex.found ? '<button class="go" data-alogin="codex">Entrar con mi cuenta de ChatGPT</button>' : `<p>Primero instala Codex, el programa oficial de ChatGPT. ${link('codex', 'Ver cómo')}</p><button class="soft" data-acheck>Ya lo tengo</button>`, 'ChatGPT puede hacer lo mismo que Claude: mirar tu agenda, cambiarla y tomar la iniciativa. Hace falta un plan que incluya Codex. Si eliges «Los dos», actúa Claude y ChatGPT da una segunda opinión.')}<details class="more" ${more ? 'open' : ''}><summary>Otras formas de conectar</summary><p>Con clave API, que se paga aparte según el uso:</p>${ai('claude', 'Claude con clave', keyf('claude', 'claveClaude'))}${ai('openai', 'ChatGPT con clave', keyf('openai', 'claveOpenai'))}${ai('local', 'IA local gratis (Ollama)', `<p class="note">Instala Ollama, descarga un modelo que admita herramientas y pulsa Conectar. Necesita un ordenador potente. ${link('ollama', 'Descargar Ollama')}</p><button class="soft" data-ailocal>Conectar</button>`)}</details>`,
     google: connectionsPane,
@@ -288,7 +290,7 @@ async function doing(b, fn) { const t = b.textContent; b.disabled = true; b.text
 const useAI = p => { if (who() === 'no') { S.ai = p; save(); } };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (b.id === 'settings') { paneMsg = ''; openSettings(); } else if (b.id === 'setclose') $('set').close(); else if (b.id === 'botclose') openBot(false); else if (b.id === 'refresh') secretary(true);
+  if (b.id === 'settings') { tab='ruta'; paneMsg = ''; openSettings(); } else if (b.id === 'setclose') $('set').close(); else if (b.id === 'botclose') openBot(false); else if (b.id === 'refresh') secretary(true);
   else if (d.tab) { tab = d.tab; paneMsg = ''; if (tab === 'datos') loadCopies(); drawPane(); document.querySelector(`[data-tab=${tab}]`).focus(); }
   else if (d.who) { S.ai = d.who; save(); drawWho(); } else if (d.say) talk(d.say);
   else if (d.sy || d.sn) { const s = S.sec.sug.find(x => x.id === (d.sy || d.sn)); S.sec.sug = S.sec.sug.filter(x => x !== s); if (d.sy) { const k = s.d && s.d >= now ? s.d : now; addTask(s.x, k, s.h, 0, '', 'correo', { cor: s.c }); goTo(k); } paint(); }
@@ -313,7 +315,7 @@ document.addEventListener('input', e => { if (e.target.id === 's-name') S.me.nam
 
 function greet(first) {
   const h = new Date().getHours(), hi = `${h < 6 || h > 20 ? 'Buenas noches' : h < 14 ? 'Buenos días' : 'Buenas tardes'}${S.me.name ? ', ' + S.me.name : ''}.`;
-  openBot(); if (first) say(`${hi} Soy Volta. Don Sol cuida tu tablero y yo te ayudo con la agenda. Ya tienes un primer objetivo para esta semana.\n\nPuedes escribirme cosas como «recuérdame llamar mañana a las 10». Si me cierras, me quedo volando en la esquina.`, [['Conectar Google', () => { tab = 'google'; openSettings(); }]]);
+  openBot(first || !!overdue().length); if (first) say(`${hi} Soy Volta. Don Sol cuida tu tablero y yo te ayudo con la agenda. Ya tienes un primer objetivo para esta semana.\n\nPuedes escribirme cosas como «recuérdame llamar mañana a las 10». Si me cierras, me quedo volando en la esquina.`, [['Conectar Google', () => { tab = 'google'; openSettings(); }]]);
   else say(hi + '\n\n' + summary(), lateButtons());
 }
 async function live() {

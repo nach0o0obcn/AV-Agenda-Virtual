@@ -1,0 +1,408 @@
+'use strict';
+const Ruta = (() => {
+  const tabs=[
+    ['home','Hoy','Today','M3 11 12 3l9 8v10h-6v-7H9v7H3Z'],
+    ['calendar','Calendario','Calendar','M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1'],
+    ['health','Salud','Health','M20 5c-3-3-6-2-8 1-3-4-10-4-10 3 0 4 5 8 10 12 5-4 10-8 10-12q0-2-2-4ZM3 12h5l2-3 3 6 2-3h6'],
+    ['goals','Metas','Goals','M20 11a9 9 0 1 1-7-8M16 12a4 4 0 1 1-4-4M12 12l8-8M17 7V4l3-2v3h3l-3 3h-3'],
+    ['finance','Finanzas','Finance','M20 9V6H4a2 2 0 0 1 0-4h13v4M2 4v15q0 2 2 2h16v-5M21 10h-5a3 3 0 0 0 0 6h5zM16 13h.3'],
+    ['vision','Vision board','Vision board','M3 3h7v10H3zM14 3h7v6h-7zM14 13h7v8h-7zM3 17h7v4H3z'],
+    ['dots','Año en puntos','Year in dots','M5 5h.2M12 5h.2M19 5h.2M5 12h.2M12 12h.2M19 12h.2M5 19h.2M12 19h.2M19 19h.2'],
+    ['reset','Cierre mensual','Monthly reset','M4 10a8 8 0 1 1 2 8M4 4v6h6M12 8v5l3 2'],
+    ['settings','Ajustes','Settings','M4 6h3m4 0h9M4 12h9m4 0h3M4 18h3m4 0h9M7 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0M13 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0']
+  ];
+  const paths={sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0',moon:'M20 15a9 9 0 0 1-11-12 9 9 0 1 0 11 12Z',drop:'M12 2Q5 11 5 15a7 7 0 0 0 14 0q0-4-7-13Z',walk:'M12 6a2 2 0 1 0 0-4 2 2 0 1 0 0 4M6 13l2-4 4-1 4 4 3 1M12 8l-1 6 4 3 1 5M11 14l-2 4-4 3',book:'M12 6q-4-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',leaf:'M4 20Q0 5 21 3q0 20-17 17ZM4 20 15 10',star:'M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z',plus:'M4 12h16M12 4v16',check:'M4 12l5 5L20 6',menu:'M3 6h18M3 12h18M3 18h18'};
+  const icon=id=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${id==='dots'?3.6:1.75}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]||tabs.find(t=>t[0]===id)?.[3]||paths.star}"/></svg>`;
+  const defaults=()=>({habits:['Un momento de calma','Beber agua','Leer un poco','Salir a caminar'].map((name,i)=>({name,id:'h'+i})),
+    days:{},entries:[],months:{},years:{},mode:'auto',unit:'EUR',water:8,sleep:8,steps:8000,workouts:3,start:'home',language:'es'});
+  const data=()=>S.ruta ||= defaults();
+  const dayLog=k=>data().days[k]||{};
+  const updateDay=k=>data().days[k] ||= {};
+  const labels=t=>t[data().language==='en'?2:1];
+  const options=(a,v)=>a.map(([k,t])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(t)}</option>`).join('');
+  const title=(name,action='')=>`<div class="rTitle"><h2>${name}</h2>${action}</div>`;
+  const link=(r,txt)=>`<button class="txt" data-route="${r}">${txt} ↗</button>`;
+  const action=(id,txt)=>`<button type="button" class="soft" data-act="${id}">${txt}</button>`;
+  const confButton=()=>action('config','Personalizar');
+  const bar=(n,max,color='var(--ac)')=>`<div class="rBar"><i style="width:${max?Math.min(100,Math.max(0,100*n/max)):0}%;background:${color}"></i></div>`;
+  const edit=(label,id,v='',type='text',extra='')=>`<label class="rField">${label}<input type="${type}" id="${id}" value="${esc(String(v??''))}" ${extra}></label>`;
+  const metric=(label,value,detail='')=>`<div class="rMetric"><small>${label}</small><strong>${value}</strong>${detail}</div>`;
+  const stats=(items)=>`<div class="rStats">${items.join('')}</div>`;
+  const dateRow=(id,k,max='')=>edit('Fecha',id,k,'date',`required min="1900-01-01" max="${max||'2199-12-31'}"`);
+  const frac=(v,m)=>Math.min(1,Math.max(0,(v||0)/(m||1)));
+  const pct=(v,m)=>Math.round(frac(v,m)*100);
+  const palette=['#ed795c','#6a9cdb','#409d88','#bf85b9'];
+  const unitList=['EUR','USD','GBP','CHF','MXN','COP','ARS','PEN','BRL','CAD','AUD'];
+  let page='home', healthDay, year, period, lens='all',ready=false, timer, habitFilter='all', calMode='month';
+  const routeNow=()=>date(now).getFullYear();
+  const monthName=m=>fmt(date(m+'-01'),{month:'long',year:'numeric'});
+  const monthShift=(m,n)=>{const d=date(m+'-01'); d.setMonth(d.getMonth()+n);return key(d).slice(0,7);};
+  const monthNav=()=>`<div class="rNav"><button data-act="prev" aria-label="Mes anterior">‹</button><strong>${monthName(period)}</strong><button data-act="next" aria-label="Mes siguiente">›</button></div>`;
+  const yearNav=()=>`<div class="rNav"><button data-act="backYear" aria-label="Año anterior">‹</button><b>${year}</b><button data-act="nextYear" aria-label="Año siguiente">›</button></div>`;
+  const money=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:data().unit,minimumFractionDigits:2,maximumFractionDigits:2}).format(n/100);
+  const cash=m=>{
+    const rows=data().entries.filter(e=>e.date.startsWith(m)&&e.unit===data().unit).sort((a,b)=>b.date.localeCompare(a.date));
+    const sum=type=>rows.filter(e=>e.type===type).reduce((s,e)=>s+e.value,0);
+    return {rows,income:sum('in'),spent:sum('out'),saved:sum('save')};
+  };
+  const entryMonth=m=>data().months[m] ||= {};
+  const toCents=s=>Math.round(Number(s)*100);
+  const goalTheme=y=>data().years[y]?.focus || '';
+  function appearance(){
+    const h=new Date().getHours(), mode=data().mode;
+    const dark=mode==='night'||(mode==='auto'&&(h>=20||h<7||S.skin==='noche'));
+    document.documentElement.dataset.light=dark?'night':'day';
+    $('lightMode').innerHTML=icon(dark?'sun':'moon');
+    $('lightMode').title=dark?'Pasar a modo día':'Pasar a modo noche';
+    $('lightMode').setAttribute('aria-label',$('lightMode').title);
+  }
+  function navigation(){
+    const r=data();
+    $('yearBrand').textContent=routeNow();
+    $('navProfile').textContent=S.me.name||'Mi perfil';
+    $('navInitial').textContent=Array.from(S.me.name||'AV')[0].toUpperCase();
+    for(const t of tabs){
+      const b=$('nav-'+t[0]) || $('settings');
+      b.innerHTML=icon(t[0])+'<span>'+labels(t)+'</span>';
+      b.setAttribute('aria-label',labels(t)); b.title=labels(t);
+      if(t[0]===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+    }
+    $('routeHeading').textContent=labels(tabs.find(t=>t[0]===page));
+    $('rClock').textContent=fmt(date(now),{weekday:'long',day:'numeric',month:'long'});
+    $('sizes').hidden=page!=='home';
+    $('focusNow').hidden=!['home','calendar'].includes(page);
+    appearance();
+  }
+  function home(){
+    const r=data(),h=new Date().getHours(), greeting=document.documentElement.dataset.light==='night'?'Buenas noches':h<14?'Buenos días':'Buenas tardes';
+    const wish=goalTheme(routeNow()) || S.goals[S.sel]?.n || '¿Qué quieres conseguir este año?';
+    return `<div class="summit">${vistaDelValle()}<div class="summitText">
+      <small>MI RUTA · ${routeNow()}</small>
+      <h2>${greeting}${S.me.name?',<br>'+esc(S.me.name):''}</h2>
+      <button data-route="goals">${esc(wish)}　↗</button>
+    </div><button class="skyPill" data-act="chart">${icon('moon')}${S.me.carta?esc(signs(S.me.carta.planetas[0])):'Mi carta natal'}</button></div>
+    <div id="habitCards"></div><div id="pulse"></div>`;
+  }
+  function habits(){
+    const r=data(), checked=dayLog(now).done||[], all=r.habits.filter(h=>!h.archived);
+    const list=all.filter(h=>habitFilter==='all'||checked.includes(h.id)===(habitFilter==='done'));
+    $('habitCards').innerHTML=title('Mis hábitos',`<div class="rNav">${[['all','Todos'],['pending','Pendientes'],['done','Hechos']].map(([k,t])=>`<button data-filter="${k}" aria-pressed="${habitFilter===k}">${t}</button>`).join('')}</div>`)+
+      `<div class="habits">${list.map(item=>{
+        const i=r.habits.indexOf(item)%4;
+        const days=Array.from({length:7},(_,i)=>NEXT(i-6));
+        return `<button class="habit hue${i}" data-habit="${esc(item.id)}" aria-pressed="${checked.includes(item.id)}">
+          <span>${icon(['leaf','drop','book','walk'][i])}<i>${icon('check')}</i></span>
+          <strong>${esc(item.name)}</strong><small>7 días <span>${days.map(k=>`<i class="${dayLog(k).done?.includes(item.id)?'filled':''}"></i>`).join('')}</span></small></button>`;
+      }).join('') || '<p class="note">Nada que marcar aquí.</p>'}</div>
+      <div class="rTitle"><span class="note">${all.filter(h=>checked.includes(h.id)).length} de ${all.length} hábitos de hoy</span><button class="txt" data-act="config">Editar hábitos</button></div>`;
+  }
+  function pulse(){
+    if(!$('pulse'))return;
+    const list=on(now), pending=list.filter(t=>!t.done.includes(now)), next=pending[0], done=list.length-pending.length;
+    const g=S.goals.find(g=>!finished(g)), d=dayLog(now), r=data();
+    $('pulse').innerHTML=`<div class="rGrid thirds">
+    <article>${title('Agenda',link('calendar','Abrir'))}<strong>${list.length?done+' de '+list.length+' tareas':'Tu día está libre'}</strong>${bar(done,list.length)}
+      <p>${next?esc(next.x):'Sin tareas pendientes'} · ${evOn(now).length} ${evOn(now).length===1?'cita':'citas'}</p></article>
+    <article>${title('Salud',link('health','Registrar'))}<strong>${d.water??'—'} vasos · ${d.sleep??'—'} h de sueño</strong>${bar(d.water||0,r.water,palette[1])}<p>${d.steps??'—'} pasos</p></article>
+    <article>${title('Mi próximo paso',link('goals','Ver ruta'))}<strong>${g?esc(g.n):'Elige una meta'}</strong><p>${esc(g&&nextOf(g)?.x||'Define una acción pequeña para hoy.')}</p></article></div>`;
+  }
+
+  function healthHistory(){
+    const dates=Array.from({length:28},(_,i)=>addDays(healthDay,i-27));
+    const marks=dates.map(k=>dayLog(k));
+    const sleep=marks.filter(x=>x.sleep!=null);
+    const avg=sleep.length?(sleep.reduce((n,x)=>n+x.sleep,0)/sleep.length).toLocaleString('es-ES',{maximumFractionDigits:1})+' h':'—';
+    return `<article class="rFull">${title('Últimos 28 días')}
+      <p>Media de sueño · <b>${avg}</b>　 Actividad registrada · <b>${marks.filter(x=>x.workout).length} días</b></p>
+      <div class="history28">${dates.map((k,i)=>`<button data-healthday="${k}" title="${k} · ${marks[i].sleep??'—'} h · ${esc(marks[i].mood||'Sin ánimo registrado')}" aria-label="Registro de ${k}">
+      <i style="height:${marks[i].sleep!=null?Math.max(3,100*frac(marks[i].sleep,Math.max(data().sleep,12))):0}%"></i>
+      <small>${+k.slice(8)}</small></button>`).join('')}</div>
+      <p class="note">Horas de sueño por día. Pulsa una barra para revisar esa fecha. Los días sin registro no entran en la media.</p>
+    </article>`;
+  }
+  function health(){
+    const d=dayLog(healthDay),r=data(),week=perKey('week',healthDay);
+    const days=Array.from({length:7},(_,i)=>addDays(week,i));
+    const workouts=days.filter(k=>dayLog(k).workout).length;
+    const rings=[['water','Agua','vasos'],['sleep','Sueño','horas'],['steps','Pasos','pasos']];
+    const moods=['Con energía','En calma','Cansancio','Inquietud','Tristeza','Alegría','Mixto'];
+    return `<div class="rGrid"><article>
+      ${title('Mi bienestar',dateRow('healthDate',healthDay,now))}
+      <div class="rRingBlock">
+      <svg viewBox="0 0 160 160" aria-label="Progreso de mis registros" role="img">${rings.map(([id],i)=>`<circle cx="80" cy="80" r="${68-18*i}" stroke="var(--line)" stroke-width="13" fill="none"/><circle cx="80" cy="80" r="${68-18*i}" stroke="${palette[i]}" stroke-width="13" stroke-linecap="round" fill="none" transform="rotate(-90 80 80)" pathLength="100" stroke-dasharray="${pct(d[id],r[id])} 100"/>`).join('')}</svg>
+      <div>${rings.map(([id,t,u],i)=>`<p><i class="rDot" style="background:${palette[i]}"></i> ${t}<br><b>${d[id]??'—'} / ${r[id]}</b> ${u}</p>`).join('')}</div></div>
+      <div class="row">${action('drink','+ 1 vaso')}${action('undrink','− 1 vaso')}${confButton()}</div>
+    </article><article>${title('Registro del día')}<form id="healthForm" class="rForm">
+    ${edit('Agua · vasos','rWater',d.water,'number','min="0" max="200"')}${edit('Sueño · horas','rSleep',d.sleep,'number','min="0" max="24" step="0.1"')}
+    ${edit('Pasos','rSteps',d.steps,'number','min="0" max="999999"')}
+    <label class="rField">Cómo me siento<select id="rMood">${options([['','Sin registrar'],...moods.map(t=>[t,t])],d.mood)}</select></label>
+    ${edit('Entrenamiento · opcional','rWorkout',d.workout,'text','maxlength="80" placeholder="Actividad de hoy"')}
+    <button class="go">Guardar registro</button></form>
+    <p class="note">Registro manual · Las referencias son editables en Ajustes.</p></article>
+    <article>${title('Mi semana')}<div class="weekBars">${days.map(k=>{const x=dayLog(k);return `<button data-healthday="${k}" ${k>now?'disabled':''} title="${k} · ${x.steps??'—'} pasos"><span>${rings.map(([id],i)=>`<i style="height:${pct(x[id],r[id])}%;background:${palette[i]}"></i>`).join('')}</span>${fmt(date(k),{weekday:'short'})}</button>`;}).join('')}</div>
+    <p class="note">Agua, sueño y pasos respecto a tu objetivo.</p></article>
+    <article>${title('Entrenamientos')}<strong class="rNumber">${workouts} / ${r.workouts}</strong>${bar(workouts,r.workouts)}
+    ${days.filter(k=>dayLog(k).workout).map(k=>`<p>${fmt(date(k),{weekday:'long'})} · ${esc(dayLog(k).workout)}</p>`).join('') || '<p>Escribe tu actividad en el registro del día.</p>'}
+    </article>${healthHistory()}</div>`;
+  }
+  function finances(){
+    const r=data(), {rows,income,spent,saved}=cash(period), prefs=r.months[period]?.[r.unit]||{};
+    const categories=new Map();
+    const spendDays=new Set(rows.filter(e=>e.type==='out').map(e=>e.date));
+    const clearDays=Object.entries(r.days).filter(([k,x])=>k.startsWith(period)&&x.noSpend?.includes(r.unit)&&!spendDays.has(k)).length;
+    for(const e of rows) if(e.type==='out')categories.set(e.category,(categories.get(e.category)||0)+e.value);
+    const names={in:'Ingreso',out:'Gasto',save:'Ahorro'};
+    const end=monthShift(period,1)+'-01', last=addDays(end,-1);
+    return `${title('Resumen · '+r.unit,monthNav())}
+    ${stats([metric('Ingresos',money(income)),metric('Gastos',money(spent)),metric('Ahorro',money(saved)),metric('Disponible',money(income-spent-saved))])}
+    <div class="rGrid"><article>${title('Nuevo movimiento',confButton())}
+    <form class="rForm" id="cashForm">
+    <label class="rField">Tipo<select id="rType">${options(Object.entries(names),'out')}</select></label>
+    ${edit('Fecha','rDate',now.startsWith(period)?now:period+'-01','date',`required min="${period}-01" max="${last}"`)}
+    ${edit('Importe · '+r.unit,'rAmount','','number','required min="0.01" step="0.01" max="999999999"')}
+    ${edit('Categoría','rCategory','','text','maxlength="36" placeholder="Ej. Hogar" required')}
+    ${edit('Concepto','rConcept','','text','maxlength="90" placeholder="Opcional"')}<button class="go">Registrar</button></form>
+    <p class="note">Disponible = ingresos − gastos − ahorro. Cada divisa tiene su propio registro manual.</p></article>
+    <article>${title('Mi hucha')}<div class="savings"><div class="jar"><i style="height:${pct(saved,prefs.target)}%"></i></div><div><strong class="rNumber">${money(saved)}</strong><p>${prefs.target?pct(saved,prefs.target)+' % del objetivo':'Sin objetivo de ahorro'}</p></div></div>
+    <form class="rForm" id="budgetForm">${edit('Ahorro deseado','rSaving',prefs.target/100||'','number','min="0" max="999999999" step=".01"')}${edit('Límite de gastos','rBudget',prefs.limit/100||'','number','min="0" max="999999999" step=".01"')}<button class="soft">Guardar límites</button></form></article>
+    <article>${title('Presupuesto')}<strong>${money(spent)} ${prefs.limit?'de '+money(prefs.limit):'en gastos'}</strong>
+    ${bar(spent,prefs.limit||spent,spent>prefs.limit&&prefs.limit?'#da5252':palette[2])}
+    ${[...categories.entries()].map(([k,v])=>`<p>${esc(k)} · ${money(v)}</p>${bar(v,spent,palette[1])}`).join('')}
+    <p class="note">${spendDays.size} ${spendDays.size===1?'día con gastos':'días con gastos'} · ${clearDays} sin gastos confirmados.</p>
+    ${now.startsWith(period)&&!spendDays.has(now)?action('noSpend',dayLog(now).noSpend?.includes(r.unit)?'Desmarcar hoy sin gastos':'Marcar hoy sin gastos'):''}</article>
+    <article>${title('Movimientos')}<ul>${rows.map(e=>`<li><div class="rGrow">${esc(e.category)} · ${names[e.type]}<small>${e.date}${e.concept?' · '+esc(e.concept):''}</small></div><strong>${money(e.value)}</strong><button class="x" data-editentry="${esc(e.id)}" aria-label="Editar movimiento">${PEN}</button><button class="x" data-dropentry="${esc(e.id)}" aria-label="Eliminar movimiento">×</button></li>`).join('')||'<li class="no">Aún no hay movimientos.</li>'}</ul></article></div>`;
+  }
+  function goals(){
+    const plan=data().years[year]||{}, steps=plan.steps||[];
+    return `${title('Mi ruta personal',yearNav())}
+    <article class="rRoad">${title('¿Qué quiero conseguir en '+year+'?')}
+    <form id="roadForm">
+    ${edit('Mi intención del año','rWish',plan.focus,'text','maxlength="130" placeholder="Lo que me importa de verdad"')}
+    <div class="quarters">${['Ene – Mar','Abr – Jun','Jul – Sep','Oct – Dic'].map((q,i)=>`<div class="hue${i}">
+    ${edit(q,'quarter'+i,steps[i]?.text,'text','maxlength="95" placeholder="Un hito posible"')}<label><input id="hit${i}" type="checkbox" ${steps[i]?.done?'checked':''}> Conseguido</label></div>`).join('')}</div>
+    <button class="go">Guardar mi ruta</button><span class="note">${steps.filter(s=>s.done).length} de 4 hitos</span></form></article>
+    <div class="rGrid"><article>${title('Metas activas',link('vision','Vision board'))}
+    ${S.goals.map((g,i)=>`<button class="roadGoal" data-rgoal="${i}"><strong>${esc(g.n)} ↗</strong>${bar(progress(g)[0],1)}<small>${esc(progress(g)[1])} · ${esc(nextOf(g)?.x||'Ver meta')}</small></button>`).join('')||'<p>Define una meta con Don Sol y conviértela en pasos.</p>'}
+    ${action('create','Crear con Don Sol')}</article>
+    <article>${title('Este mes',link('reset','Revisar'))}<p>${esc(data().months[now.slice(0,7)]?.priority||'Elige qué te gustaría cambiar en tu próxima revisión.')}</p>
+    <p>Divide el año en cuatro hitos. Usa los objetivos de abajo para elegir qué harás esta semana.</p>${action('writeGoal','Escribir un objetivo')}</article></div>`;
+  }
+  function yearDots(){
+    const r=data(), today=now, selection=[['all','Actividad'],['tasks','Tareas'],['habits','Hábitos'],['health','Salud'],['cash','Ahorro']];
+    const dates=new Set(S.tasks.flatMap(t=>t.done)), savings=new Set(r.entries.filter(e=>e.type==='save').map(e=>e.date));
+    const hits=k=>{const d=dayLog(k); const v=[dates.has(k),!!d.done?.length,!!(d.sleep!=null||d.steps!=null||d.water!=null||d.mood||d.workout),savings.has(k)];
+      return lens==='all'?v.some(Boolean):v[selection.findIndex(([id])=>id===lens)-1];};
+    let count=0,total=0;
+    const months=Array.from({length:12},(_,i)=>{
+      const m=year+'-'+pad(i+1), n=new Date(year,i+1,0).getDate();
+      return `<div class="rDotMonth"><strong>${fmt(date(m+'-01'),{month:'long'})}</strong><div>
+      ${'LMXJVSD'.split('').map(l=>'<span>'+l+'</span>').join('')}
+      ${'<span></span>'.repeat((date(m+'-01').getDay()+6)%7)}
+      ${Array.from({length:n},(_,j)=>{
+        const k=m+'-'+pad(j+1),active=hits(k);if(active)count++;total++;
+        return `<button data-rdate="${k}" class="${active?'marked':''} ${k===today?'dotToday':''} ${k>today?'future':''}" title="${k} · ${active?'Con registro':'Sin registro'}" aria-label="${k} · ${active?'Con registro':'Sin registro'}">${j+1}</button>`;
+      }).join('')}</div></div>`;
+    }).join('');
+    return `${title('Mis días',yearNav())}<article>
+    <div class="rTitle"><strong>${count} ${count===1?'día':'días'} con registro de ${total}</strong><div class="rNav">${selection.map(([id,t])=>`<button data-lens="${id}" aria-pressed="${lens===id}">${t}</button>`).join('')}</div></div>
+    ${bar(count,total)}<p class="note">El color indica actividad registrada. El contorno marca hoy. Pulsa una fecha para abrir la agenda.</p>
+    <div class="dotsGrid">${months}</div></article>`;
+  }
+  function reset(){
+    const m=data().months[period]||{},next=monthShift(period,1),entries=Object.entries(data().days).filter(([k])=>k.startsWith(period));
+    const tasks=S.tasks.reduce((n,t)=>n+t.done.filter(k=>k.startsWith(period)).length,0);
+    const {saved}=cash(period);
+    return `${title('Una pausa para revisar',monthNav())}
+    ${stats([metric('Tareas hechas',tasks),metric('Hábitos marcados',entries.reduce((n,[,x])=>n+(x.done?.length||0),0)),metric('Días con entrenamiento',entries.filter(([,x])=>x.workout).length),metric('Ahorro · '+data().unit,money(saved))])}
+    <article>${title('Mi revisión')}<form id="rReset" class="rForm">
+    ${[['wins','¿Qué salió bien?'],['letgo','¿Qué quiero dejar atrás?'],['keep','¿Qué me dio energía?'],['priority','Mi prioridad para '+monthName(next)]].map(([k,t])=>`<label class="rField">${t}<textarea id="reset-${k}" rows="3" maxlength="${k==='priority'?120:600}">${esc(m[k]||'')}</textarea></label>`).join('')}
+    <label class="rToggle"><input type="checkbox" id="toMonth">Añadir la prioridad a los objetivos de ${monthName(next)}</label>
+    <button class="go">Guardar revisión</button></form><p class="note">Las revisiones anteriores se conservan. Puedes volver a ellas con las flechas del mes.</p></article>`;
+  }
+
+  function vision(){
+    return `<div class="rTitle"><p class="note">Selecciona una imagen para ver su progreso y el siguiente paso.</p>
+    <div class="row">${action('chart','Carta natal')}${action('create','Crear con Don Sol')}</div></div>`;
+  }
+  function calendar(){
+    const dates=calMode==='week'?Array.from({length:7},(_,i)=>addDays(perKey('week',day),i)):[day];
+    document.body.dataset.calendar=calMode;
+    return `<div class="rTitle"><div class="rNav">${[['day','Día'],['week','Semana'],['month','Mes']].map(([k,t])=>`<button data-calmode="${k}" aria-pressed="${k===calMode}">${t}</button>`).join('')}</div>
+    ${calMode==='month'?'':`<div class="rNav"><button data-act="earlier" aria-label="Anterior">‹</button><button data-rdate="${now}">Hoy</button><button data-act="later" aria-label="Siguiente">›</button></div>`}</div>
+    ${calMode==='week'?`<div class="rWeek">${dates.map(k=>`<button aria-pressed="${k===day}" data-rdate="${k}"><small>${fmt(date(k),{weekday:'short'})}</small><strong>${+k.slice(-2)}</strong><small>${on(k).length+evOn(k).length} en agenda</small></button>`).join('')}</div>`:''}`;
+  }
+  function preferences(){
+    const r=data();
+    return `<form id="rPreferences" class="rForm">
+    <label class="rField">Al abrir AV<select id="rStart">${options(tabs.slice(0,-1).map(t=>[t[0],labels(t)]),r.start)}</select></label>
+    <label class="rField">Nombres del menú<select id="rLang">${options([['es','Español'],['en','English']],r.language)}</select></label>
+    <label class="rField">Luz del paisaje<select id="rMode">${options([['auto','Automática'],['day','Día'],['night','Noche']],r.mode)}</select></label>
+    <label class="rField">Divisa del registro<select id="rUnit">${options(unitList.map(x=>[x,x]),r.unit)}</select></label>
+    ${edit('Agua · vasos al día','prefWater',r.water,'number','min="1" max="200" required')}
+    ${edit('Sueño · horas','prefSleep',r.sleep,'number','min=".1" max="24" step=".1" required')}
+    ${edit('Pasos diarios','prefSteps',r.steps,'number','min="1" max="999999" required')}
+    ${edit('Entrenamientos por semana','prefWork',r.workouts,'number','min="1" max="7" required')}
+    <div class="rFull">${title('Hábitos diarios')}<p class="note">Cambia los ejemplos. Si dejas una línea vacía, se archiva el hábito y se conserva el historial.</p></div>
+    ${r.habits.filter(h=>!h.archived).map((h,i)=>edit('Hábito '+(i+1),'habitName'+i,h.name,'text','maxlength="48"')).join('')}
+    ${edit('Añadir hábito','newHabit','','text','maxlength="48" placeholder="Otro hábito"')}
+    <button class="go">Guardar preferencias</button>
+    <p class="note rFull">Las cifras de salud son ejemplos editables. Cambiar de divisa muestra el registro de esa moneda sin convertir importes. La agenda y sus copias locales incluyen tus registros sin cifrar.</p></form>`;
+  }
+  function render(){
+    if(!ready)return;
+    data();navigation();document.body.dataset.page=page;
+    $('routeBody').innerHTML=({home,health,calendar,goals,finance:finances,vision,dots:yearDots,reset})[page]();
+    if(page==='home'){habits();pulse();}
+    $('grid').hidden=!['home','calendar','vision','goals'].includes(page);
+    if(page==='vision'||page==='home')requestAnimationFrame(sizeBoard);
+  }
+  function refresh(){
+    if(!ready)return;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{
+      if(page==='home')pulse();
+      if(page==='calendar'&&calMode==='week')$('routeBody').innerHTML=calendar();
+    },50);
+  }
+  function visit(id,k){
+    if(!tabs.some(t=>t[0]===id)||id==='settings')return;
+    if(document.body.classList.contains('sizing'))sizing(false);
+    if($('bot').classList.contains('open'))openBot(false);
+    document.body.classList.remove('showSide');
+    page=id;year=routeNow();healthDay=now;period=now.slice(0,7);
+    if(!editing&&(page==='calendar'||page==='home'))goTo(k||now);
+    render();window.scrollTo(0,0);
+  }
+  function settings(){
+    openBot(false);tab='ruta';paneMsg='';openSettings();
+  }
+  function remember(msg){
+    if(save()){render();message(msg);}
+  }
+  function saveHealth(){
+    const d=updateDay(healthDay);
+    for(const [k,id] of [['water','rWater'],['steps','rSteps'],['sleep','rSleep']]){
+      if($(id).value==='')delete d[k];else d[k]=Number($(id).value);
+    }
+    d.mood=$('rMood').value;d.workout=$('rWorkout').value.trim();
+    remember('Registro guardado');
+  }
+  function saveSettings(){
+    const r=data();
+    Object.assign(r,{start:$('rStart').value,language:$('rLang').value,mode:$('rMode').value,unit:$('rUnit').value,
+      water:+$('prefWater').value,sleep:+$('prefSleep').value,steps:+$('prefSteps').value,workouts:+$('prefWork').value});
+    r.habits.filter(h=>!h.archived).forEach((h,i)=>{const v=$('habitName'+i).value.trim(); if(v)h.name=v;else h.archived=true;});
+    const add=$('newHabit').value.trim();if(add)r.habits.push({name:add,id:uid()});
+    if(save()){$('set').close();habitFilter='all';render();message('Preferencias guardadas');}
+  }
+  function submit(e){
+    const id=e.target.id;
+    if(!['rPreferences','healthForm','cashForm','budgetForm','rReset','roadForm'].includes(id))return;
+    e.preventDefault();
+    const r=data();
+    if(id==='rPreferences')return saveSettings();
+    if(id==='healthForm')return saveHealth();
+    if(id==='cashForm'){
+      const cat=$('rCategory').value.trim();
+      if(!cat)return message('Escribe una categoría.');
+      const editingId=e.target.dataset.entry;
+      if(editingId)r.entries=r.entries.filter(e=>e.id!==editingId);
+      r.entries.unshift({id:editingId||uid(),date:$('rDate').value,unit:r.unit,category:cat,concept:$('rConcept').value.trim(),type:$('rType').value,value:toCents($('rAmount').value)});
+      const entry=r.entries[0], log=dayLog(entry.date);
+      if(entry.type==='out' && log.noSpend)log.noSpend=log.noSpend.filter(k=>k!==r.unit);
+      return remember(editingId?'Movimiento actualizado':'Movimiento registrado');
+    }
+    if(id==='budgetForm'){
+      entryMonth(period)[r.unit]={target:toCents($('rSaving').value),limit:toCents($('rBudget').value)};
+      return remember('Límites guardados');
+    }
+    if(id==='roadForm'){
+      r.years[year]={focus:$('rWish').value.trim(),steps:Array.from({length:4},(_,i)=>{
+        const text=$('quarter'+i).value.trim();return {text,done:!!text&&$('hit'+i).checked};
+      })};return remember('Ruta guardada');
+    }
+    if(id==='rReset'){
+      const m=entryMonth(period);
+      for(const k of ['wins','keep','letgo','priority'])m[k]=$('reset-'+k).value.trim();
+      let added=false;
+      if($('toMonth').checked && m.priority){
+        const list=S.month[monthShift(period,1)] ||= [];
+        if(!list.some(x=>x[0]===m.priority)){list.push([m.priority,0]);added=true;drawGoals();}
+      }
+      remember(added?'Revisión guardada y objetivo añadido':'Revisión guardada');
+    }
+  }
+  function click(e){
+    const b=e.target.closest('button');
+    if(!b||!ready)return;
+    const d=b.dataset;
+    if(d.route)return visit(d.route);
+    if(b.id==='settings'){document.body.classList.remove('showSide');return;}
+    if(b.id==='sizes')return window.scrollTo(0,0);
+    if(d.habit){
+      const log=updateDay(now),done=log.done ||= [], i=done.indexOf(d.habit);
+      if(i<0)done.push(d.habit);else done.splice(i,1);
+      save();habits();return;
+    }
+    if(d.filter){habitFilter=d.filter;habits();return;}
+    if(d.healthday){healthDay=d.healthday;render();window.scrollTo(0,0);return;}
+    if(d.editentry){
+      const x=data().entries.find(v=>v.id===d.editentry);if(!x)return;
+      $('cashForm').dataset.entry=x.id;$('rType').value=x.type;$('rDate').value=x.date;
+      $('rAmount').value=x.value/100;$('rCategory').value=x.category;$('rConcept').value=x.concept;
+      $('cashForm').querySelector('button').textContent='Guardar cambio';
+      if(!$('cancelMoney'))$('cashForm').insertAdjacentHTML('beforeend','<button type="button" class="soft" id="cancelMoney" data-act="cancelCash">Cancelar</button>');
+      $('rAmount').focus();return;
+    }
+    if(d.dropentry){
+      const before=JSON.stringify(S);
+      data().entries=data().entries.filter(x=>x.id!==d.dropentry);
+      render();return removed('Movimiento eliminado',before);
+    }
+    if(d.lens){lens=d.lens;return render();}
+    if(d.rdate){if(page!=='calendar')return visit('calendar',d.rdate);goTo(d.rdate);return render();}
+    if(d.calmode){calMode=d.calmode;return render();}
+    if(d.rgoal!=null){S.sel=+d.rgoal;drawBoard();save();return visit('vision');}
+    if(b.id==='undo')return render();
+    if(b.id==='gweek'&&page==='vision')return visit('goals');
+    if(!d.act)return;
+    switch(d.act){
+      case 'menu': document.body.classList.toggle('showSide');return;
+      case 'config':return settings();
+      case 'noSpend':{
+        const r=data(),items=updateDay(now).noSpend ||= [];
+        const i=items.indexOf(r.unit);if(i<0)items.push(r.unit);else items.splice(i,1);
+        return remember('Registro de hoy actualizado');
+      }
+      case 'cancelCash':return render();
+      case 'chart':return openChart(false);
+      case 'create':return startOnb(S.goals.length?'mas':'');
+      case 'writeGoal':$('gt').focus();return;
+      case 'light':data().mode=document.documentElement.dataset.light==='night'?'day':'night';save();appearance();if(page==='home')render();return;
+      case 'drink':case 'undrink':
+        if(!$('healthForm').reportValidity())return;
+        $('rWater').value=Math.min(200,Math.max(0,+$('rWater').value+(d.act==='drink'?1:-1)));return saveHealth();
+      case 'prev':case 'next':period=monthShift(period,d.act==='prev'?-1:1);break;
+      case 'backYear':case 'nextYear':year=Math.max(1900,Math.min(2199,year+(d.act==='backYear'?-1:1)));break;
+      case 'earlier':case 'later':goTo(addDays(day,(d.act==='earlier'?-1:1)*(calMode==='week'?7:1)));break;
+    }
+    render();
+  }
+  function init(){
+    const r=data();ready=true;
+    $('rLinks').innerHTML=tabs.slice(0,-1).map(([id])=>`<button id="nav-${id}" data-route="${id}"></button>`).join('');
+    document.addEventListener('click',click);
+    document.addEventListener('submit',submit);
+    document.addEventListener('change',e=>{
+      if(e.target.id==='healthDate'&&e.target.checkValidity()){healthDay=e.target.value;render();}
+    });
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('showSide');});
+    $('set').addEventListener('close',()=>{navigation();if(page==='home')render();});
+    $('focusNow').addEventListener('click',()=>{if(page!=='home'&&page!=='calendar')visit('home');});
+    const start=tabs.slice(0,-1).some(t=>t[0]===r.start)?r.start:'home';
+    visit(start);
+    let stamp=now+clock().slice(0,2);
+    setInterval(()=>{const next=now+clock().slice(0,2);if(next!==stamp){stamp=next;navigation();if(page==='home')render();}},30000);
+  }
+  return {init,preferences,refresh,visit,render};
+})();

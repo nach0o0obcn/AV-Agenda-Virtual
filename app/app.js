@@ -105,6 +105,7 @@ function drawCal() {
   $('cal').innerHTML = h;
 }
 function drawDay() {
+  Ruta.refresh();
   $('dn').textContent = fmt(date(day), { ...LONG, year: 'numeric' });
   $('push').hidden = !accounts.length;
   const rows = [...on(day).map(t => [t.h, `<li>${t.h ? `<time>${t.h}</time>` : ''}${box('t', t.id, t.x, t.done.includes(day), [t.from ? 'Del correo' : goal(t.m)?.n, t.duration && t.duration + ' min', t.energy === 'low' && 'Poca energía'].filter(Boolean).join(' · '))}<span class="dot" style="--c:${CATS[t.c][1]}" title="${CATS[t.c][0]}"></span><button class="x" data-te="${t.id}" aria-label="Editar tarea" title="Editar">${PEN}</button><button class="x" data-tx="${t.id}" aria-label="Borrar tarea" title="Borrar">×</button></li>`]),
