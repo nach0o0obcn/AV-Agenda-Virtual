@@ -73,9 +73,11 @@ const runTool = (name, input) => new Promise((res, rej) => { // las acciones las
 });
 safe('ai:semana', (p, info) => ai.semana(p, info));
 safe('ai:stop', () => ai.stop());
+safe('ai:nueva', () => ai.nueva());
 // Copias de los datos personales. Viven en este ordenador, nunca en el repositorio.
 safe('copias', () => copias.lista(dir()));
 safe('copias:hacer', m => copias.hacer(dir(), file(), /^[a-z-]{1,30}$/.test(m) ? m : 'a-mano'));
+safe('copias:faltan', () => copias.faltan(file(), photos()));
 safe('copias:volver', n => copias.restaurar(dir(), file(), String(n)));
 safe('recargar', () => { setTimeout(() => win.reload(), 50); return true; });
 safe('copias:guardar', async () => { const r = await dialog.showSaveDialog(win, { title: 'Guardar mis datos', defaultPath: `Mi AV - Agenda Virtual ${new Date().toLocaleDateString('sv')}.agenda`, filters: [{ name: 'Copia de AV - Agenda Virtual', extensions: ['agenda'] }] }); if (r.canceled) return false; fs.writeFileSync(r.filePath, copias.empaquetar(file(), photos())); return true; });

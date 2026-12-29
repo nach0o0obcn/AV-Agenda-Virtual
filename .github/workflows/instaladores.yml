@@ -1,31 +1,38 @@
-# Construye los instaladores en un Mac y un Windows reales, comprueba que se abren y los publica en Releases.
+# Pasa las pruebas en cada cambio y, en la rama main, construye los instaladores en un Mac y un Windows reales, comprueba que se abren y los publica en Releases.
 name: Instaladores
 on:
   push:
-    branches: [main]
+    branches: [main, 'desarrollo/**']
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: instaladores
+  group: instaladores-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   pruebas:
     runs-on: windows-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false # un fallo no oculta los demás
+      matrix:
+        prueba: [inicio, agenda, conexiones, cuenta, semana, copias, enlaces, seguridad, piloto, capacidad, sol, gmail, ruta]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npm test
+      - run: tzutil /s "Romance Standard Time" # la hora de España, como en el uso real
+      - run: node test/${{ matrix.prueba }}.js
   mac:
     needs: pruebas
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx electron-builder --mac dmg zip --arm64 --x64 --publish never
@@ -34,7 +41,7 @@ jobs:
           codesign --verify --deep --strict "dist/mac-arm64/AV - Agenda Virtual.app"
           codesign --verify --deep --strict "dist/mac/AV - Agenda Virtual.app"
           node test/empaquetada.js "dist/mac-arm64/AV - Agenda Virtual.app/Contents/MacOS/AV - Agenda Virtual"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: mac
           path: |
@@ -43,16 +50,17 @@ jobs:
           if-no-files-found: error
   windows:
     needs: pruebas
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run dist
       - run: node test/empaquetada.js "dist/win-unpacked/AV - Agenda Virtual.exe"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows
           path: dist/*.exe
@@ -64,8 +72,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
         with: { path: salida, merge-multiple: true }
       - name: Publicar o actualizar la versión
         env:

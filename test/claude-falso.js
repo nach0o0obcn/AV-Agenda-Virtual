@@ -5,7 +5,7 @@ if (a[0] === 'auth') { console.log(JSON.stringify({ loggedIn: !fs.existsSync(pro
 let q = ''; process.stdin.on('data', d => { q += d; }).on('end', async () => {
   const say = (result, extra = {}) => { console.log(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result, session_id: 'sesion-1', ...extra })); };
   const rec = { a, q, sucio: Object.keys(process.env).filter(k => /^(CLAUDE|ANTHROPIC|OPENAI_)/.test(k)), res: [] };
-  if (val('--json-schema')) { fs.appendFileSync(log, JSON.stringify(rec) + '\n'); const j = JSON.parse(q); return say('', { structured_output: j.metas ? { metas: j.metas.map(m => ({ id: m.id, busquedas: ['plan ' + m.meta] })) } : { resumen: 'Buen día.', tareas: [] } }); }
+  if (val('--json-schema')) { fs.appendFileSync(log, JSON.stringify(rec) + '\n'); const j = JSON.parse(q); return say('', { structured_output: j.metas && !j.correos ? { metas: j.metas.map(m => ({ id: m.id, busquedas: ['plan ' + m.meta] })) } : { resumen: 'Buen día.', tareas: [] } }); }
   const c = JSON.parse(fs.readFileSync(val('--mcp-config'), 'utf8')).mcpServers.agenda, rpc = async (method, params, id = 1) => { const r = await fetch(c.url, { method: 'POST', headers: { ...c.headers, 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id, method, params }) }); return (await r.json()).result; };
   await rpc('initialize', { protocolVersion: '2025-06-18' }); rec.tools = (await rpc('tools/list')).tools.map(t => t.name);
   const call = async (name, args) => { const r = await rpc('tools/call', { name, arguments: args }); rec.res.push([name, !!r.isError, r.content[0].text]); return r; };

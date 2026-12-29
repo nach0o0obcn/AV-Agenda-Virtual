@@ -130,9 +130,11 @@ function person() { // lo que Volta sabe de la persona, para hablarle a su medid
   return l.length ? ' ' + l.join('. ') + '.' : '';
 }
 const AUTON = { poco: 'pide permiso para cada cambio', medio: 'cambia la agenda sin preguntar, pero pide permiso para tocar Google', todo: 'decide y actúa por tu cuenta, y cuenta después lo que has hecho' };
+let dirty = false; // en esta conversación se ha leído correo: desde ahí, cada cambio pide permiso, aunque la autonomía sea total
+const cleanTalk = async () => { if (dirty) try { await api.aiNew(); dirty = false; } catch { } }; // si no se puede empezar de cero, se sigue preguntando
 async function talk(text, alone) {
-  text = text.trim(); if (!text || busy) return; if (!alone) { me(text); spoke = Date.now(); } if (who() === 'no') return local(text);
-  cancelled = false; busy = true; $('robot').classList.add('think'); const wait = alone ? document.createElement('i') : say('Pensando…', [['Parar', halt]]); turn = []; count = 0; let good = false;
+  text = text.trim(); if (!text || busy) return; const idleTalk = Date.now() - spoke > 18e5; if (!alone) { me(text); spoke = Date.now(); } if (who() === 'no') return local(text);
+  cancelled = false; busy = true; if (alone || idleTalk) await cleanTalk(); $('robot').classList.add('think'); const wait = alone ? document.createElement('i') : say('Pensando…', [['Parar', halt]]); turn = []; count = 0; let good = false;
   const ctx = `<contexto>Ahora es ${fmt(new Date(), { ...LONG, year: 'numeric' })}, ${hm(new Date().getHours() * 60 + new Date().getMinutes())} (${now}). Persona: ${S.me.name || 'sin nombre'}. Horario: ${S.me.from} a ${S.me.to}. Cuentas con Calendar: ${accounts.join(', ') || 'ninguna'}. Leer correo: ${S.sec.read ? 'permitido' : 'no permitido'}. Autonomía: ${AUTON[S.me.auto]}.${person()}</contexto>\n${text}`;
   const run = async (p, tools, from) => { try { const r = await api.chat(p, ctx, tools); good = true; wait.remove(); if (alone && /^\W*nada\W*$/i.test(r)) return; if (alone) openBot(); say(r, [], from); } catch (e) { wait.remove(); if (alone) return; say(e.message, [['Abrir Ajustes', () => { tab = 'ia'; openSettings(); }]], from); } };
   own = !!alone;
@@ -164,7 +166,7 @@ const okDate = d => { need(typeof d === 'string' && isDate(d), 'La fecha debe se
 const okHour = h => { need(typeof h === 'string' && isHour(h), 'La hora debe ser HH:MM.'); return h; };
 const task = id => { const t = S.tasks.find(t => t.id === id); need(t, 'No hay ninguna tarea con ese id.'); return t; };
 const PM = { dia: 'day', semana: 'week', mes: 'month' }, okPer = p => { need(Object.hasOwn(PM, p), 'El periodo debe ser dia, semana o mes.'); return PM[p]; };
-const permit = async (text, google) => { if (!(S.me.auto === 'todo' || (S.me.auto === 'medio' && !google))) need(await ask(text), 'La persona ha dicho que no.'); snap0 = snapshot(); };
+const permit = async (text, google) => { if (dirty || !(S.me.auto === 'todo' || (S.me.auto === 'medio' && !google))) need(await ask((dirty ? 'He leído correo en esta conversación, así que te pregunto antes de cambiar nada.\n' : '') + text), 'La persona ha dicho que no.'); snap0 = snapshot(); };
 const linkOf = (m, paso) => { if (!m) return {}; const g = goal(m); need(g, 'No hay una meta con ese id.'); const s = paso ? g.s.find(s => s[0] === paso) : null; need(!paso || s, 'Esa meta no tiene ese paso.'); return { m: g.id, p: s?.[2] || '' }; };
 const dead = g => g.f ? { fecha_limite: g.f } : {};
 const RUN = {
@@ -182,8 +184,8 @@ const RUN = {
   registrar_avance: async i => { const g = goal(i.id); need(g && g.k !== 'pasos', 'Esa meta no se mide con cantidades.'); need(Number.isFinite(i.cantidad) && Math.abs(i.cantidad) < 1e9 && i.cantidad, 'Falta la cantidad.'); await permit(`¿Sumo ${num(i.cantidad)} ${g.u} a «${g.n}»?`); if (g.k === 'euros') g.c = Math.max(0, g.c + i.cantidad); else { const m = +now.slice(5, 7) - 1; const months = monthsFor(g); months[m] = Math.max(0, (+months[m] || 0) + i.cantidad); } g.mv = now; return { progreso: progress(g)[1] }; },
   planificar_meta: async i => { const g = goal(i.id), n = {}; need(g, 'No hay una meta con ese id.'); if (i.fecha_limite) n.f = okDate(i.fecha_limite); if (i.si || i.hare) { n.si = str(i.si, 'el obstáculo', 120); n.haz = str(i.hare, 'qué hará', 120); } need(Object.keys(n).length, 'Falta la fecha o el plan.'); await permit(`¿Guardo el plan de «${g.n}»?`); Object.assign(g, n); return { guardado: true }; },
   anadir_paso: async i => { const g = S.goals.find(g => g.id === i.id); need(g, 'No hay una meta con ese id.'); need(g.k === 'pasos', 'Esa meta no se mide con pasos.'); const x = str(i.paso, 'el paso', 120); await permit(`¿Añado «${x}» a ${g.n}?`); g.s.push([x, 0, uid()]); return { anadido: true }; },
-  ver_correos: async i => { need(conf.google.accounts.length, 'No hay cuentas de Google conectadas.'); need(S.sec.read, 'La persona no ha permitido que la IA lea su correo. Se activa en Ajustes, Secretario.'); const r = await api.mails(str(i.buscar, 'la búsqueda'), 15); return { correos: r.mails.map(({ texto, ...m }) => m), avisos: r.errors }; },
-  leer_correo: async i => { need(S.sec.read, 'La persona no ha permitido que la IA lea su correo. Se activa en Ajustes, Secretario.'); return api.readMail(str(i.cuenta, 'la cuenta'), str(i.id, 'el id')); },
+  ver_correos: async i => { need(conf.google.accounts.length, 'No hay cuentas de Google conectadas.'); need(S.sec.read, 'La persona no ha permitido que la IA lea su correo. Se activa en Ajustes, Secretario.'); dirty = true; const r = await api.mails(str(i.buscar, 'la búsqueda'), 15); return { correos: r.mails.map(({ texto, ...m }) => m), avisos: r.errors }; },
+  leer_correo: async i => { need(S.sec.read, 'La persona no ha permitido que la IA lea su correo. Se activa en Ajustes, Secretario.'); dirty = true; return api.readMail(str(i.cuenta, 'la cuenta'), str(i.id, 'el id')); },
   crear_cita: async i => { const a = i.cuenta || accounts[0]; need(accounts.includes(a), 'Esa cuenta no está conectada.'); const x = str(i.titulo, 'el título', 160), d = okDate(i.fecha), h = okHour(i.hora), m = Number.isInteger(i.minutos) && i.minutos > 0 && i.minutos <= 1440 ? i.minutos : 60; await permit(`¿Creo la cita «${x}» ${nice(d)} a las ${h} en ${a}?`, true); const r = await api.writeEvent(a, '', times(x, d, h, m)); gop = { a, id: r.id, tag: r.tag, old: null }; await sync(true); return { creada: r.id }; },
   buscar_foto: async i => { const g = S.goals.find(g => g.id === i.id); need(g, 'No hay una meta con ese id.'); const q = str(i.busqueda, 'la búsqueda', 100); need(!own || !g.p, 'En una revisión propia no cambies fotos que ya están puestas.'); await permit(`¿Busco una foto nueva para «${g.n}»?`); need(await putPhoto(g, q, new Set(S.goals.map(g => g.pc?.id).filter(Boolean))), 'No he encontrado ninguna foto con esa búsqueda.'); return { puesta: true }; },
   recordar: async i => { const x = str(i.dato, 'el dato', 160);
@@ -240,7 +242,7 @@ async function secretary(force) {
     if (r) {
       for (const t of can ? r.tareas : []) { const m = news.find(m => m.id === t.correo); if (m && typeof t.titulo === 'string' && t.titulo.trim()) suggest({ x: t.titulo.trim().slice(0, 160), d: isDate(t.fecha || '') ? t.fecha : '', h: isHour(t.hora || '') ? t.hora : '', why: String(t.motivo || m.de).slice(0, 160), c: mailKey(m) }, true); }
       if (can) S.sec.seen = [...S.sec.seen, ...news.map(mailKey)].slice(-600); else byRule();
-      { S.sec.brief = { d: now, t: r.resumen }; if (morning) speak(r.resumen); }
+      { const t = r.resumen.trim() || summary(); S.sec.brief = { d: now, t }; if (morning) speak(t); }
     } else {
       byRule();
       if (morning || force) { const hit = topics.map(t => [t, mails.filter(m => norm(m.de + m.asunto + m.texto).includes(norm(t)))]); S.sec.brief = { d: now, t: summary() + (conf.google.accounts.length && topics.length ? '\n\n' + hit.map(([t, l]) => `${t}: ${l.length ? l.slice(0, 4).map(m => m.asunto).join('; ') : 'nada nuevo'}`).join('\n') : '') }; }
@@ -319,9 +321,9 @@ function greet(first) {
   else say(hi + '\n\n' + summary(), lateButtons());
 }
 async function live() {
-  await refreshConf(); secretary().then(() => setTimeout(initiative, 6e4)); setInterval(() => secretary().then(initiative), 6e5); setTimeout(() => { if (S.onb) moments(); }, 2e4); newsOnce();
-  await api.aiCheck().catch(() => { }); await refreshConf(); if (S.onb) offerAccount();
-   setInterval(remind, 3e4);
+  await refreshConf(); checkPhotos().then(t => t && message(t)); newsOnce(); setInterval(remind, 3e4); setTimeout(() => { if (S.onb) moments(); }, 2e4);
+  await api.aiCheck().catch(() => { }); await refreshConf(); if (S.onb) offerAccount(); // primero la cuenta: sin ella, el resumen de la mañana saldría sin IA
+  secretary().then(() => setTimeout(initiative, 6e4)); setInterval(() => secretary().then(initiative), 6e5);
 }
 let offered = false;
 function offerAccount() { // si ya usa Claude en este ordenador, basta con decir que sí

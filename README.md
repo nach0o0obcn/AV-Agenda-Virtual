@@ -51,6 +51,6 @@ npm run dist:mac   # en un Mac
 npm run dist       # en Windows
 ```
 
-El flujo de instaladores en main comprueba las pruebas antes de construir. El piloto se desarrolla en una rama separada. No subir datos de uso ni capturas personales.
+GitHub pasa las pruebas en cada subida a main o a una rama desarrollo/ y en cada propuesta de cambio. Los instaladores solo se construyen y publican desde main. El piloto se desarrolla en una rama separada. No subir datos de uso ni capturas personales.
 
 Nunca subas aquí claves API ni el archivo JSON de Google.
