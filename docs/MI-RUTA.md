@@ -22,6 +22,7 @@ En **Metas**, debajo de los hitos, cada meta tiene un objetivo al mes para el a�
 - Un objetivo que pasas a otro mes sigue siendo el mismo. Al cumplirlo también cuenta en su trimestre original.
 - La propuesta de Volta puede añadir pasos a tus metas. Se deshace en Hoy, en «Lo que ha hecho Volta».
 - Un plan traído de Agenda 2027 aparece aquí tal como estaba.
+- Si queda sin cumplir un objetivo del mes anterior, el **Centro de mando** te propone pasarlo al mes actual.
 
 Ejemplo ficticio. Una persona quiere recuperar tiempo para la música. Su intención es tocar en casa con regularidad. Los hitos pueden ser elegir repertorio, practicar cuatro piezas, grabar una prueba y compartir una canción. La imagen puede ser su instrumento. La tarea de hoy puede ser buscar una partitura durante quince minutos. Al cerrar el mes decide si mantiene el hábito o reduce la frecuencia.
 

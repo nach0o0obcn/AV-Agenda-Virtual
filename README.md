@@ -6,6 +6,14 @@
 
 [Guía de las nueve secciones y hoja de ruta](docs/MI-RUTA.md). Configura hábitos, divisa, referencias de salud, luz del paisaje y pantalla inicial en **Ajustes → Mi ruta**. Los registros de salud y finanzas son manuales y forman parte de la agenda local y sus copias sin cifrar. En **Metas** cada meta tiene un objetivo al mes, enlazado con los hitos de cada trimestre.
 
+## Centro de mando
+
+El botón **Centro de mando** enseña qué necesita una decisión tuya: metas paradas, sin fecha o fuera de plazo, objetivos del mes anterior sin cumplir, tareas atrasadas, pendientes del correo y la revisión semanal.
+
+- **Seguimiento de metas:** cada meta muestra su estado, el motivo y los días con avance de las últimas ocho semanas. Si una se para, Volta te pregunta como mucho una vez al día y una vez por semana para cada meta. Se apaga en **Ajustes → Secretario**.
+- **Sin IA:** los estados y las preguntas los calcula la app. Si tienes una IA conectada, «Es demasiado grande» y «Repasarlas con Volta» sí la usan.
+- **Se puede deshacer:** lo que cambies desde ahí queda en «Lo último que han hecho». Descartar un pendiente del correo no se deshace.
+
 ## Gmail y conexiones
 
 En el instalador de Windows puedes marcar **Configurar Gmail al abrir AV**. También puedes hacerlo en la bienvenida o en **Ajustes → Conexiones**. Cada cuenta tiene su propia autorización. Gmail se consulta en modo de lectura y Calendar es opcional. [Preparar Google, probar las cuentas y gestionar las API](docs/CONEXIONES.md).

@@ -50,7 +50,7 @@ const drawMetas = () => { const v = $('tmeta').value; $('tmeta').innerHTML = '<o
 /* Registro: cada cambio de Volta guarda cómo estaba antes, y se puede deshacer uno a uno */
 let turn = [], count = 0, gop = null, snap0 = null, chain = Promise.resolve();
 const pack = l => Object.fromEntries(l.map(x => [x.id, JSON.stringify(x)]));
-const snapshot = () => ({ tasks: pack(S.tasks), goals: pack(S.goals), ...Object.fromEntries(PER.map(([p]) => [p, Object.fromEntries(Object.entries(S[p]).map(([k, l]) => [k, JSON.stringify(l)]))])), sabe: { x: JSON.stringify(S.me.sabe) } });
+const snapshot = () => ({ tasks: pack(S.tasks), goals: pack(S.goals), ...Object.fromEntries(PER.map(([p]) => [p, Object.fromEntries(Object.entries(S[p]).map(([k, l]) => [k, JSON.stringify(l)]))])), seg: pack(S.mando.seg), sabe: { x: JSON.stringify(S.me.sabe) } });
 function record(x, a, g = null) {
   const b = snapshot(), u = []; for (const c of Object.keys(b)) for (const k of new Set([...Object.keys(a[c]), ...Object.keys(b[c])])) if (a[c][k] !== b[c][k]) u.push([c, k, a[c][k] ?? null, b[c][k] ?? null]);
   if (!u.length && !g) return null; const e = { id: uid(), t: Date.now(), x, u, ...(g && { g }) }; S.reg = [...S.reg, e].slice(-60); return e;
@@ -77,6 +77,7 @@ async function undoEntry(e) {
   }
   for (const [k, id, o] of e.u) { const v = o && JSON.parse(o); if (k === 'tasks' && v && linked.has(id)) v.g = linked.get(id);
     if (k === 'tasks' || k === 'goals') { const i = S[k].findIndex(x => x.id === id); if (!v) S[k].splice(i, 1); else if (i < 0) S[k].push(v); else S[k][i] = v; }
+    else if (k === 'seg') { S.mando.seg = S.mando.seg.filter(x => x.id !== id); if (v) S.mando.seg.unshift(v); }
     else if (k === 'sabe') S.me.sabe = v; else if (v) S[k][id] = v; else delete S[k][id]; }
   S.reg = S.reg.filter(r => r.id !== e.id); await loadPics(); paint(); if (e.g || linked.size) await sync(true);
 }
@@ -146,7 +147,7 @@ async function thinkWeek(r) {
   const st = weekStats(r.w), start = r.next > now ? r.next : now, end = addDays(r.next, 6), free = {}; for (let k = start; k <= end; k = addDays(k, 1)) free[k] = busyIntervals(k, 0, 1440).map(b => b.map(m => hm(Math.min(m, 1439))).join('-'));
   $('revmsg').textContent = 'Volta está pensando la propuesta…';
   try {
-    const a = await api.week(main(), { hoy: now, semana: { desde: start, hasta: end }, horario: [S.me.from, S.me.to], ocupado: free, persona: person().trim(), resultado: { tareas: `${st.ok} de ${st.all}`, objetivos: (S.week[r.w] || []).map(o => ({ texto: o[0], cumplido: !!o[1] })), aplazadas: st.moved }, metas: S.goals.filter(g => !finished(g)).map(g => ({ id: g.id, nombre: g.n, por_que: g.x, progreso: progress(g)[1], fecha_limite: g.f || '', dias_sin_avanzar: idle(g), obstaculo: g.si || '', objetivo_del_mes: ofGoal(g, r.next.slice(0, 7))?.[0] || '', pasos_pendientes: g.s.filter(s => !s[1]).map(s => s[0]) })) });
+    const a = await api.week(main(), { hoy: now, semana: { desde: start, hasta: end }, horario: [S.me.from, S.me.to], ocupado: free, persona: person().trim(), resultado: { tareas: `${st.ok} de ${st.all}`, objetivos: (S.week[r.w] || []).map(o => ({ texto: o[0], cumplido: !!o[1] })), aplazadas: st.moved }, metas: S.goals.filter(g => !finished(g)).map(g => ({ id: g.id, nombre: g.n, por_que: g.x, progreso: progress(g)[1], fecha_limite: g.f || '', dias_sin_avanzar: idle(g), ultimo_seguimiento: ultimo(g) ? `${COMO[ultimo(g).r]}. ${ultimo(g).n}` : '', obstaculo: g.si || '', objetivo_del_mes: ofGoal(g, r.next.slice(0, 7))?.[0] || '', pasos_pendientes: g.s.filter(s => !s[1]).map(s => s[0]) })) });
     if (review !== r) return; r.msg = String(a.mensaje || '').slice(0, 900);
     const busy = {}, l = (Array.isArray(a.objetivos) ? a.objetivos : []).filter(o => goal(o.meta) && typeof o.texto === 'string' && o.texto.trim()).slice(0, 3).map(o => { const g = goal(o.meta), x = o.texto.trim().slice(0, 120), d = isDate(o.dia || '') && o.dia >= start && o.dia <= end ? o.dia : start, m = isHour(o.hora || '') ? mins(o.hora) : -1, free = m >= mins(S.me.from) && m + 60 <= mins(S.me.to) && ![...busyIntervals(d, 0, 1440), ...(busy[d] || [])].some(b => m < b[1] && m + 60 > b[0]), h = free ? o.hora : slot(d, 60, busy[d]); if (h) (busy[d] ||= []).push([mins(h), mins(h) + 60]); return { m: g.id, x, p: g.s.find(s => !s[1] && norm(s[0]) === norm(x))?.[2] || '', d, h }; });
     if (l.length && !r.touched) r.l = l; drawReview();

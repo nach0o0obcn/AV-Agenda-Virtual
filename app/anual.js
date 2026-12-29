@@ -50,8 +50,8 @@ function sameGoal(o, on) { // un objetivo que se trajo de otro mes es el mismo o
   const de = o[3].de || monthOf(o); if (!de) return; for (const [k, l] of Object.entries(S.month)) for (const x of l) if (x !== o && x[0] === o[0] && x[3]?.m === o[3].m && (k === de || x[3].de === de)) x[1] = +on;
 }
 const leftOf = ym => (S.month[ym] || []).filter(o => !o[1] && !o[2] && !calculated(o)); // lo calculado no se arrastra: ya cuenta en los meses siguientes
-function bringMonth(from, to) {
-  for (const o of leftOf(from)) { o[2] = 1; const l = S.month[to] ||= []; if (l.some(x => (x[0] === o[0] && x[3]?.m === o[3]?.m) || (o[3]?.p && x[3]?.p === o[3].p))) continue; l.push(o[3] ? [o[0], 0, 0, { ...o[3], pl: 0, de: o[3].de || from }] : [o[0], 0]); }
+function bringMonth(from, to, g) {
+  for (const o of leftOf(from)) { if (g && !(o[3]?.pl && o[3].m === g.id)) continue; o[2] = 1; const l = S.month[to] ||= []; if (l.some(x => (x[0] === o[0] && x[3]?.m === o[3]?.m) || (o[3]?.p && x[3]?.p === o[3].p))) continue; l.push(o[3] ? [o[0], 0, 0, { ...o[3], pl: 0, de: o[3].de || from }] : [o[0], 0]); }
 }
 
 /* Trimestres de «Mi ruta»: un hito puede cumplirse con los objetivos de una meta, o de todas */
