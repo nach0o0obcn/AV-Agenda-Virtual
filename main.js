@@ -8,6 +8,7 @@ const fotos = require('./lib/fotos');
 const carta = require('./lib/carta');
 const copias = require('./lib/copias');
 const movil = require('./lib/movil');
+const version = require('./lib/version');
 
 app.commandLine.appendSwitch('lang', 'es');
 if (process.env.AGENDA_DATOS) app.setPath('userData', process.env.AGENDA_DATOS); // solo para pruebas
@@ -80,7 +81,8 @@ safe('ai:tablero', (p, info) => ai.tablero(p, info));
 safe('ai:elegir', (p, metas) => ai.elegir(p, metas));
 safe('ai:anual', (p, info) => ai.anual(p, info));
 safe('ai:nueva', () => ai.nueva());
-safe('version', require('./lib/version'));
+safe('version', () => version.mira());
+safe('version:instalar', () => { try { copias.hacer(dir(), file(), 'antes-de-actualizar'); } catch { throw new Error('No he podido hacer antes una copia de tus datos, así que no actualizo. Comprueba el espacio del disco.'); } return version.instala(p => { if (!win.isDestroyed()) win.webContents.send('version:va', p); }); });
 safe('ai:stop', () => ai.stop());
 // Copias de los datos personales. Viven en este ordenador, nunca en el repositorio.
 safe('copias', () => copias.lista(dir()));
@@ -89,6 +91,7 @@ safe('copias:volver', n => copias.restaurar(dir(), file(), String(n)));
 safe('recargar', () => { setTimeout(() => win.reload(), 50); return true; });
 safe('copias:guardar', async () => { const r = await dialog.showSaveDialog(win, { title: 'Guardar mis datos', defaultPath: `Mi Agenda 2027 ${new Date().toLocaleDateString('sv')}.agenda`, filters: [{ name: 'Copia de Agenda 2027', extensions: ['agenda'] }] }); if (r.canceled) return false; fs.writeFileSync(r.filePath, copias.empaquetar(file(), photos())); return true; });
 safe('copias:abrir', async () => { const r = await dialog.showOpenDialog(win, { title: 'Abrir una copia', filters: [{ name: 'Copia de Agenda 2027', extensions: ['agenda'] }], properties: ['openFile'] }); if (r.canceled) return false; copias.abrir(dir(), file(), photos(), fs.readFileSync(r.filePaths[0], 'utf8')); return true; });
+safe('fin:abrir', async () => { const r = await dialog.showOpenDialog(win, { title: 'Elige el archivo de movimientos de tu banco', filters: [{ name: 'Movimientos del banco', extensions: ['xlsx', 'xls', 'csv', 'txt', 'n43', 'aeb', 'q43', 'ofx', 'qfx', 'tsv'] }, { name: 'Todos', extensions: ['*'] }], properties: ['openFile'] }); if (r.canceled) return false; if (fs.statSync(r.filePaths[0]).size > 2e7) throw new Error('Ese archivo es demasiado grande. Descarga menos meses.'); return require('./lib/extracto').leer(fs.readFileSync(r.filePaths[0])); });
 safe('ai:check', () => cuenta.check());
 safe('ai:login', async p => { const f = cuenta.login(p === 'codex' ? 'codex' : 'claude'); if (process.env.AGENDA_DATOS) return true; const e = await shell.openPath(f); if (e) throw new Error('No he podido abrir la ventana para entrar en tu cuenta.'); return true; });
 safe('ai:use', p => ai.use(p));
@@ -154,6 +157,6 @@ function create() {
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-  app.whenReady().then(() => { Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate(require('./menu-mac')) : null); create(); });
+  app.whenReady().then(() => { Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate(require('./menu-mac')) : null); create(); setTimeout(version.limpia, 6e4); });
   app.on('window-all-closed', () => app.quit()); app.on('will-quit', () => { movil.cierra(); cuenta.stop(); });
 }

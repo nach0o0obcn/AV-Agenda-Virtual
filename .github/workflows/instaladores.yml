@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        prueba: [inicio, agenda, conexiones, cuenta, semana, enlaces, seguridad, anual, entrevista, movil, mando]
+        prueba: [inicio, agenda, conexiones, cuenta, semana, enlaces, seguridad, anual, entrevista, movil, mando, finanzas, actualizar]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -41,6 +41,7 @@ jobs:
           codesign --verify --deep --strict "dist/mac-arm64/Agenda 2027.app"
           codesign --verify --deep --strict "dist/mac/Agenda 2027.app"
           node test/empaquetada.js "dist/mac-arm64/Agenda 2027.app/Contents/MacOS/Agenda 2027"
+          node test/actualizada.js
       - uses: actions/upload-artifact@v7
         with:
           name: mac
@@ -60,27 +61,40 @@ jobs:
       - run: npm ci
       - run: npm run dist
       - run: node test/empaquetada.js "dist/win-unpacked/Agenda 2027.exe"
+      - name: Instalar y comprobar que se actualiza sola
+        run: node test/actualizada.js
+        timeout-minutes: 8
       - uses: actions/upload-artifact@v7
         with:
           name: windows
           path: dist/*.exe
           if-no-files-found: error
-  publicar:
-    needs: [mac, windows]
+  # Cada sistema se publica en cuanto está listo: si faltan máquinas Mac en GitHub, Windows no espera.
+  publicar-windows:
+    needs: windows
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v8
-        with: { path: salida, merge-multiple: true }
-      - name: Publicar o actualizar la versión
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          v="v$(node -p "require('./package.json').version")"
-          if gh release view "$v" >/dev/null 2>&1; then
-            gh release upload "$v" salida/* --clobber
-          else
-            gh release create "$v" salida/* --target "$GITHUB_SHA" --title "Agenda 2027 $v" --notes "Mac con chip Apple (M1 o posterior): archivo Mac-arm64.dmg. Mac con Intel: Mac-x64.dmg. Windows: Instalador.exe."
-          fi
+        with: { name: windows, path: salida }
+      - name: Publicar o completar la versión
+        run: sh tools/publicar.sh
+  publicar-mac:
+    needs: mac
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with: { name: mac, path: salida }
+      - name: Publicar o completar la versión
+        run: sh tools/publicar.sh

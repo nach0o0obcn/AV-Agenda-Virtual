@@ -46,6 +46,10 @@ Todo se puede saltar y cambiar después. El plan está en **Mis objetivos → A�
 
 En **Ajustes → Aspecto** hay ocho temas. **Órbita** (oscuro) y **Cristal** (claro) son los futuristas: esfera del día con tus citas, carga de la semana, anillos de progreso y un Volta nuevo. El iPhone usa el mismo tema que el ordenador.
 
+## Actualizar
+
+Cuando hay una versión nueva, Volta avisa. Pulsa **Actualizar ahora**: hace una copia de tus datos, descarga la versión, comprueba que es la publicada, la instala y se vuelve a abrir. También está en Ajustes, Mis datos. En Mac, la aplicación tiene que estar en la carpeta Aplicaciones.
+
 ## Centro de mando
 
 El botón **Centro de mando** reúne a tu equipo. Volta lo dirige y tú hablas solo con Volta.
@@ -53,7 +57,18 @@ El botón **Centro de mando** reúne a tu equipo. Volta lo dirige y tú hablas s
 - **Secretario:** agenda, correo y lo que se quedó atrás.
 - **Agente de metas:** dice cómo va cada meta y por qué, pregunta por las que se paran (como mucho una vez al día) y busca un paso más pequeño o un hueco libre.
 
+- **Asesor de finanzas:** apunta tus gastos, vigila los límites que pongas y calcula cuánto apartar para cada meta de ahorro.
+
 El estado de cada meta y las preguntas los calcula la app, sin gastar de tu cuenta de IA. Lo que hagas desde ahí se puede deshacer, y también está en el iPhone.
+
+## Mis finanzas
+
+Se abre desde el centro de mando.
+
+- **Hablando:** escribe a Volta «he gastado 12,50 en café», también desde el iPhone. Lo entiende la app, sin enviarlo a la IA.
+- **Con el archivo de tu banco:** descarga los movimientos en Excel (`.xlsx`), CSV, Norma 43 u OFX y pulsa «Cargar archivo del banco». Se enseña antes de guardar, y lo que ya estaba no se repite.
+
+No hay conexión con el banco ni se piden claves. Todo queda en tu ordenador. La IA solo ve totales por categoría, y eso se puede apagar. No mueve dinero, no recomienda inversiones y no sustituye a un profesional.
 
 ## Hablar con Volta desde el iPhone
 
