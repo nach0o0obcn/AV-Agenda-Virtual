@@ -5,12 +5,23 @@ Guía del piloto 5.0.0-alpha.5 para Windows. La ruta es distinta para cada perso
 ## Un primer recorrido
 
 1. **Ajustes → Mi ruta.** Elige la primera pantalla, la luz, la moneda y los hábitos que te interesan. Las cuatro tarjetas iniciales y las referencias de bienestar son ejemplos configurables. Puedes archivar un hábito vaciando su nombre y guardando.
-2. **Metas.** Escribe una intención anual en tus propias palabras. Divide el resultado en cuatro hitos observables. Marca cada hito cuando lo consigas. Puedes empezar por el trimestre actual y dejar el resto en blanco.
+2. **Metas.** Escribe una intención anual en tus propias palabras. Divide el resultado en cuatro hitos observables. Marca cada hito cuando lo consigas. Puedes empezar por el trimestre actual y dejar el resto en blanco. En «Se cumple con» puedes enlazar un hito con una meta, o con todas, y entonces se marca solo.
 3. **Vision board.** Crea una meta con Don Sol. Elige la imagen, la zona, el motivo, un obstáculo y un paso pequeño. Usa «Ponerle día y hora» para revisar la propuesta en el calendario y pulsa «Agendar» para confirmarla.
 4. **Hoy.** Marca tus hábitos con un toque. Los siete círculos de una tarjeta muestran los últimos siete días, incluido hoy. Pulsa «¿Qué hago ahora?» para buscar una tarea compatible con el tiempo y la energía disponibles.
 5. **Salud y Finanzas.** Registra lo que decidas medir. Elige otra fecha para corregir un día de salud. Edita o elimina un movimiento desde la lista. Son registros manuales.
 6. **Año en puntos.** Filtra por actividad, tareas, hábitos, salud o ahorro. Al pulsar una fecha se abre la agenda de ese día.
-7. **Cierre mensual.** Haz balance, escribe qué quieres conservar o dejar atrás y elige una prioridad. Solo se añade a los objetivos del mes siguiente si marcas la casilla. Una prioridad idéntica no se duplica.
+7. **Cierre mensual.** Haz balance, escribe qué quieres conservar o dejar atrás y elige una prioridad. Solo se añade a los objetivos del mes siguiente si marcas la casilla. Una prioridad idéntica no se duplica. Arriba ves los objetivos del mes, puedes marcarlos y pasar los pendientes al mes siguiente.
+
+## El plan del año
+
+En **Metas**, debajo de los hitos, cada meta tiene un objetivo al mes para el año que estés viendo. Con las flechas preparas el año siguiente. Puedes escribirlos, repartirlos sin IA o pedir una propuesta a Volta si has conectado una IA.
+
+- El avance se anota una sola vez. Marcar un objetivo del mes marca su paso en la meta, su tarea y el trimestre enlazado. También funciona al revés.
+- En las metas con cifras el reparto se calcula. Si marcas «Llegar a 400 €», la meta pasa a 400 €. Si lo desmarcas, vuelve a la cifra anterior. Los meses se marcan solos al cambiar la cifra en Vision board.
+- Si cambias la cifra o la fecha límite de una meta, su reparto calculado se rehace. Lo cumplido y los meses pasados se conservan.
+- Un objetivo que pasas a otro mes sigue siendo el mismo. Al cumplirlo también cuenta en su trimestre original.
+- La propuesta de Volta puede añadir pasos a tus metas. Se deshace en Hoy, en «Lo que ha hecho Volta».
+- Un plan traído de Agenda 2027 aparece aquí tal como estaba.
 
 Ejemplo ficticio. Una persona quiere recuperar tiempo para la música. Su intención es tocar en casa con regularidad. Los hitos pueden ser elegir repertorio, practicar cuatro piezas, grabar una prueba y compartir una canción. La imagen puede ser su instrumento. La tarea de hoy puede ser buscar una partitura durante quince minutos. Al cerrar el mes decide si mantiene el hábito o reduce la frecuencia.
 
@@ -39,11 +50,11 @@ Se revisaron fotogramas de dos grabaciones verticales de 384 × 832. Las marcas 
 | Hoy | Today | Hábitos, tema, viñetas inferiores y orden del panel original con Cambiar tamaños |
 | Calendario | Calendar | Fecha, tareas, duración, energía, repetición y cuenta de Calendar autorizada |
 | Salud | Health | Agua, sueño, pasos, ánimo, actividad y referencias personales |
-| Metas | Goals | Año, intención, hitos por trimestre, metas y objetivos del día, semana o mes actual |
+| Metas | Goals | Año, intención, hitos por trimestre, plan mensual de cada meta, metas y objetivos del día, semana o mes actual |
 | Finanzas | Finance | Moneda, periodo, ingresos, gastos, ahorro, límites y categorías libres |
 | Vision board | Vision board | Imágenes, nueve zonas o distribución libre, metas, pasos, guía y carta natal |
 | Año en puntos | Year in dots | Año y filtro de actividad. Cuenta 365 o 366 días según corresponda |
-| Cierre mensual | Monthly reset | Mes, reflexiones y prioridad del siguiente periodo |
+| Cierre mensual | Monthly reset | Mes, objetivos cumplidos y pendientes, reflexiones y prioridad del siguiente periodo |
 | Ajustes | Settings | Sección inicial, preferencias, apariencia, IA, cuentas, secretario y copias |
 
 La opción de idioma cambia los títulos del menú. El resto del piloto está en español. En ventanas medianas la barra se reduce a iconos con etiquetas accesibles. En ventanas estrechas se abre con el botón de tres líneas.
@@ -55,7 +66,7 @@ La opción de idioma cambia los títulos del menú. El resto del piloto está en
 - Los importes se registran en centésimas. Disponible es el ingreso del mes menos el gasto y el ahorro reservado. El ahorro mensual se calcula a partir de movimientos de tipo Ahorro. Cambiar de divisa muestra un registro separado. No se conectan bancos ni se aplican tipos de cambio.
 - Un día sin movimientos podría estar sin registrar. Solo cuenta como día sin gasto si lo confirmas. Al registrar un gasto para esa fecha y divisa se quita la marca.
 - La vista anual cuenta días distintos. Actividad incluye tareas completadas, hábitos marcados, salud o ahorro. La vista de ahorro señala fechas con movimientos de ahorro en cualquier divisa. Los importes del cierre sí se limitan a la divisa elegida.
-- El cierre mensual conserva los textos por mes. Cambiar de pantalla sin guardar un formulario puede descartar su borrador. Al pasar una prioridad a la agenda, se añade como objetivo de mes y puede formar parte del contexto de las funciones de IA que actives.
+- El cierre mensual conserva los textos por mes. Cambiar de pantalla sin guardar un formulario puede descartar su borrador. Al pasar una prioridad a la agenda, se añade como objetivo de mes y puede formar parte del contexto de las funciones de IA que actives. Los objetivos del mes que estén en tu plan van en cada mensaje a Volta con IA. Al pedir una propuesta de año también se envían tu intención, tus hitos y tus metas por pasos.
 - El perfil de AV se guarda en la cuenta del sistema operativo. Descargar AV en otro ordenador no transfiere los datos. No hay perfiles independientes dentro de la misma sesión de Windows. La agenda y las copias con registros de salud y finanzas no están cifradas. Guarda las exportaciones en privado.
 - Las cuentas de Gmail se conectan por separado en Ajustes → Conexiones. Calendar requiere su propio permiso. El acceso de la IA al correo se cambia en Secretario. Consulta [Conexiones](CONEXIONES.md) y [Don Sol](DON-SOL.md).
 
@@ -65,7 +76,7 @@ La opción de idioma cambia los títulos del menú. El resto del piloto está en
 | --- | --- | --- |
 | 1 · Piloto actual | Nueve accesos, portada, hábitos, ruta anual, salud, registro financiero, puntos y cierre mensual | Crear una meta, guardar registros, reabrir el programa y comprobar el cambio de año |
 | 2 · Personalización | Reordenar y ocultar apartados, elegir icono y días de cada hábito, guardar borradores y exportar por sección | Cambiar de vista y recuperar un borrador. Ocultar finanzas sin borrar movimientos |
-| 3 · Relaciones entre áreas | Vincular un hito trimestral con una meta, un hábito y sus tareas. Relacionar una hucha con un objetivo de ahorro | Registrar una sola vez y ver cómo avanza la misma meta desde tres pantallas |
+| 3 · Relaciones entre áreas | Hecho: vincular un hito trimestral con una meta, sus objetivos mensuales y sus tareas. Pendiente: los hábitos. Relacionar una hucha con un objetivo de ahorro | Registrar una sola vez y ver cómo avanza la misma meta desde tres pantallas |
 | 4 · Diario y tablero | Adhesivos opcionales, notas de imagen, tendencias de ánimo con autorización y diario lunar simbólico | Poder desactivar cada función y borrar sus datos independientemente |
 | 5 · Conectores y distribución | Evaluar Outlook y calendarios compartidos, perfiles locales independientes, protección de datos, firma y canal estable | Probar permisos mínimos y revocación por cuenta. Verificar instalación y actualización sin pérdida de datos |
 

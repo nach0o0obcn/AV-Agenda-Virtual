@@ -4,7 +4,7 @@
 
 ## Mi ruta personal
 
-[Guía de las nueve secciones y hoja de ruta](docs/MI-RUTA.md). Configura hábitos, divisa, referencias de salud, luz del paisaje y pantalla inicial en **Ajustes → Mi ruta**. Los registros de salud y finanzas son manuales y forman parte de la agenda local y sus copias sin cifrar.
+[Guía de las nueve secciones y hoja de ruta](docs/MI-RUTA.md). Configura hábitos, divisa, referencias de salud, luz del paisaje y pantalla inicial en **Ajustes → Mi ruta**. Los registros de salud y finanzas son manuales y forman parte de la agenda local y sus copias sin cifrar. En **Metas** cada meta tiene un objetivo al mes, enlazado con los hitos de cada trimestre.
 
 ## Gmail y conexiones
 

@@ -13,15 +13,17 @@ const daysTo = d => Math.round((date(d) - date(now)) / 864e5), idle = g => g.mv 
 const catOf = g => ({ gym: 2, playa: 3, ventas: 1, europa: 1 }[g?.a] ?? 0);
 
 /* Al cumplir algo en un sitio, avanza en los demás */
-function setStep(g, s, on) { s[1] = +on; if (on) g.mv = now; for (const t of S.tasks) if (t.p === s[2] && !t.r) t.done = on ? [t.d] : []; for (const [p] of PER) for (const o of goalsOf(p)) if (o[3]?.p && o[3].p === s[2]) o[1] = +on; }
+function setStep(g, s, on) { s[1] = +on; if (on) g.mv = now; for (const t of S.tasks) if (t.p === s[2] && !t.r) t.done = on ? [t.d] : []; for (const [p] of PER) for (const o of goalsOf(p)) if (o[3]?.p && o[3].p === s[2]) o[1] = +on;
+  for (const l of Object.values(S.month)) for (const o of l) if (o[3]?.pl || o[3]?.de) { if (o[3].p === s[2]) o[1] = +on; else if (o[3].ps?.includes(s[2])) o[1] = +g.s.filter(x => o[3].ps.includes(x[2])).every(x => x[1]); } }
 function setDone(t, k, on) {
   if (t.done.includes(k) === on) return; t.done = t.done.filter(d => d !== k); if (on) t.done.push(k);
   for (const [p] of PER) for (const o of S[p][perKey(p, k)] || []) if (o[3]?.task === t.id || (t.p && o[3]?.p === t.p && o[3]?.m === t.m)) o[1] = +on;
   const g = goal(t.m), s = g?.s?.find(s => t.p && s[2] === t.p); if (!g) return; if (on) g.mv = now; if (s) return setStep(g, s, on);
-  if (g.k === 'meses' && g.u !== '€') { const i = +k.slice(5, 7) - 1; const months = monthsFor(g,k); months[i] = Math.max(0, (+months[i] || 0) + (on ? 1 : -1)); }
+  if (g.k === 'meses' && g.u !== '€') { const i = +k.slice(5, 7) - 1; const months = monthsFor(g,k); months[i] = Math.max(0, (+months[i] || 0) + (on ? 1 : -1)); syncYear(g); }
 }
 function setObj(o, on) {
-  o[1] = +on; const g = goal(o[3]?.m); if (!g) return; const s = g.s?.find(s => o[3].p && s[2] === o[3].p); if (s) return setStep(g, s, on);
+  o[1] = +on; const g = goal(o[3]?.m); if (!g) return; const l = (g.s || []).filter(s => (o[3].p && s[2] === o[3].p) || o[3].ps?.includes(s[2])); if (l.length) return l.forEach(s => setStep(g, s, on));
+  if (yearDone(o, g, on)) return; sameGoal(o, on);
   const t = S.tasks.find(t => !t.r && t.m === g.id && t.id === o[3]?.task); if (t) setDone(t, t.d, on); else if (on) g.mv = now;
 }
 const upcoming = (g, p) => { for (let n = 0; n < 45; n++) { const k = NEXT(n), t = on(k).find(t => t.m === g.id && (!p || t.p === p) && !t.done.includes(k)); if (t) return { t, k }; } return null; };
@@ -144,7 +146,7 @@ async function thinkWeek(r) {
   const st = weekStats(r.w), start = r.next > now ? r.next : now, end = addDays(r.next, 6), free = {}; for (let k = start; k <= end; k = addDays(k, 1)) free[k] = busyIntervals(k, 0, 1440).map(b => b.map(m => hm(Math.min(m, 1439))).join('-'));
   $('revmsg').textContent = 'Volta está pensando la propuesta…';
   try {
-    const a = await api.week(main(), { hoy: now, semana: { desde: start, hasta: end }, horario: [S.me.from, S.me.to], ocupado: free, persona: person().trim(), resultado: { tareas: `${st.ok} de ${st.all}`, objetivos: (S.week[r.w] || []).map(o => ({ texto: o[0], cumplido: !!o[1] })), aplazadas: st.moved }, metas: S.goals.filter(g => !finished(g)).map(g => ({ id: g.id, nombre: g.n, por_que: g.x, progreso: progress(g)[1], fecha_limite: g.f || '', dias_sin_avanzar: idle(g), obstaculo: g.si || '', pasos_pendientes: g.s.filter(s => !s[1]).map(s => s[0]) })) });
+    const a = await api.week(main(), { hoy: now, semana: { desde: start, hasta: end }, horario: [S.me.from, S.me.to], ocupado: free, persona: person().trim(), resultado: { tareas: `${st.ok} de ${st.all}`, objetivos: (S.week[r.w] || []).map(o => ({ texto: o[0], cumplido: !!o[1] })), aplazadas: st.moved }, metas: S.goals.filter(g => !finished(g)).map(g => ({ id: g.id, nombre: g.n, por_que: g.x, progreso: progress(g)[1], fecha_limite: g.f || '', dias_sin_avanzar: idle(g), obstaculo: g.si || '', objetivo_del_mes: ofGoal(g, r.next.slice(0, 7))?.[0] || '', pasos_pendientes: g.s.filter(s => !s[1]).map(s => s[0]) })) });
     if (review !== r) return; r.msg = String(a.mensaje || '').slice(0, 900);
     const busy = {}, l = (Array.isArray(a.objetivos) ? a.objetivos : []).filter(o => goal(o.meta) && typeof o.texto === 'string' && o.texto.trim()).slice(0, 3).map(o => { const g = goal(o.meta), x = o.texto.trim().slice(0, 120), d = isDate(o.dia || '') && o.dia >= start && o.dia <= end ? o.dia : start, m = isHour(o.hora || '') ? mins(o.hora) : -1, free = m >= mins(S.me.from) && m + 60 <= mins(S.me.to) && ![...busyIntervals(d, 0, 1440), ...(busy[d] || [])].some(b => m < b[1] && m + 60 > b[0]), h = free ? o.hora : slot(d, 60, busy[d]); if (h) (busy[d] ||= []).push([mins(h), mins(h) + 60]); return { m: g.id, x, p: g.s.find(s => !s[1] && norm(s[0]) === norm(x))?.[2] || '', d, h }; });
     if (l.length && !r.touched) r.l = l; drawReview();

@@ -16,7 +16,7 @@ const steps = a => a.map(t => [t, 0, uid()]); // texto, hecho, identificador
 const PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>';
 
 const PER = [['day', 'Día'], ['week', 'Semana'], ['month', 'Mes']];
-const fresh = () => ({ v: 4, reg: [], onb: false, name: 'Agenda Virtual', skin: 'calido', ac: '#a5563b', bg: '', sel: 0, tasks: [], day: {}, week: {}, month: {}, goals: [], lay: null, ai: 'no', fotos: false, me: { name: '', from: '09:00', to: '20:00', auto: 'poco', mom: { m: true, c: true, s: true }, yo: {}, sabe: [], nac: null, carta: null, cartaIA: false }, sec: { hour: '08:00', topics: '', read: false, sug: [], seen: [], brief: null } });
+const fresh = () => ({ v: 4, reg: [], onb: false, name: 'Agenda Virtual', skin: 'calido', ac: '#a5563b', bg: '', sel: 0, tasks: [], day: {}, week: {}, month: {}, goals: [], lay: null, ai: 'no', fotos: false, me: { name: '', from: '09:00', to: '20:00', auto: 'poco', mom: { m: true, c: true, s: true, a: true }, yo: {}, sabe: [], nac: null, carta: null, cartaIA: false }, sec: { hour: '08:00', topics: '', read: false, sug: [], seen: [], brief: null } });
 function upgrade(s) { // abre los datos de la versión anterior sin perder nada
   if (!s) return fresh();
   if (s.name === 'Agenda 2027') { s.name = 'Agenda Virtual'; if (s.v > 3) s.llegada ||= 1; }
@@ -28,6 +28,7 @@ function upgrade(s) { // abre los datos de la versión anterior sin perder nada
   }
   // Agenda 2027 venía con la autonomía total y la carta compartida ya marcadas. Aquí se vuelve a preguntar.
   if (s.llegada === 1) { s.llegada = 2; s.prudente = +(s.me.auto === 'todo'); if (s.prudente) s.me.auto = 'poco'; s.me.cartaIA = false; }
+  s.me.mom.a ??= true;
   if (!SKINS.some(k => k[0] === s.skin)) s.skin = f.skin;
   for (const g of s.goals) { g.s ||= []; for (const p of g.s) p[2] ||= uid(); g.mv ||= key(new Date()); }
   if (s.goals.some(g => !g.w)) sizeTiles(s.goals); return s;
@@ -95,10 +96,10 @@ function drawGoals() {
   $('per').innerHTML = PER.map(([p, t]) => { const x = goalsOf(p); return `<button data-per="${p}" aria-pressed="${p === per}">${t}${x.length ? ` ${Math.round(rate(x) * 100)} %` : ''}</button>`; }).join('');
   $('goals').innerHTML = l.map((g, i) => `<li>${box('g', i, g[0], g[1], goal(g[3]?.m)?.n)}<button class="x" data-gx="${i}" aria-label="Borrar objetivo">×</button></li>`).join('') || `<li class="no">${{ day: '¿Qué tres cosas harían que hoy valiera la pena?', week: '¿Qué quieres haber conseguido el domingo?', month: '¿Qué tiene que pasar este mes para acercarte a tus metas?' }[per]}</li>`;
   $('gt').placeholder = { day: 'Nuevo objetivo para hoy', week: 'Nuevo objetivo de la semana', month: 'Nuevo objetivo del mes' }[per];
-  $('review').hidden = per !== 'week' || !S.goals.length; const prev = pending(); $('carry').hidden = !prev; if (prev) $('carry').textContent = `Traer ${prev[1].length} sin terminar de antes`;
+  $('review').hidden = per !== 'week' || !S.goals.length; $('seeplan').hidden = per !== 'month' || !S.goals.length; const prev = pending(); $('carry').hidden = !prev; if (prev) $('carry').textContent = `Traer ${prev[1].length} sin terminar de antes`;
   $('hist').innerHTML = [6, 5, 4, 3, 2, 1, 0].map(n => { const k = back(per, n), r = rate(S[per][k]); return `<div title="${Math.round(r * 100)} % cumplido"><span><i style="height:${r * 100}%"></i></span>${per === 'day' ? 'DLMXJVS'[date(k).getDay()] : per === 'week' ? date(k).getDate() + '/' + (date(k).getMonth() + 1) : MON[+k.slice(5) - 1]}</div>`; }).join('');
 }
-function pending() { const o = S[per], c = perKey(per), k = Object.keys(o).filter(k => k < c && o[k].length).sort().pop(), l = k ? o[k].filter(g => !g[1] && !g[2]) : []; return l.length ? [k, l] : null; }
+function pending() { const o = S[per], c = perKey(per), k = Object.keys(o).filter(k => k < c && o[k].length).sort().pop(), l = k ? o[k].filter(g => !g[1] && !g[2] && !calculated(g)) : []; return l.length ? [k, l] : null; }
 const evOn = k => { const mine = new Set(S.tasks.flatMap(t => t.g ? [eventKey(t.g)] : [])); return events.filter(e => e.d <= k && k <= e.e && !mine.has(eventKey(e))); };
 const evColor = e => ['#4a8ba6', '#8a6bb0', '#c06a8a', '#5c8a68', '#b98a2c'][Math.max(0, accounts.indexOf(e.a)) % 5];
 function drawCal() {
@@ -190,11 +191,11 @@ function kind() { const p = $('d4').value === 'pasos'; $('dn2').hidden = p; $('d
 
 const acts = {
   newgoal: () => openGoal(null), editgoal: () => openGoal(S.goals[S.sel]), dc: () => $('dlg').close(),
-  dd: () => { const b = JSON.stringify(S); S.goals.splice(S.goals.indexOf(goalEdit), 1); S.sel = Math.max(0, S.sel - 1); $('dlg').close(); drawBoard(); removed('Meta borrada', b); },
+  dd: () => { const b = JSON.stringify(S); forget(goalEdit); S.goals.splice(S.goals.indexOf(goalEdit), 1); S.sel = Math.max(0, S.sel - 1); $('dlg').close(); drawBoard(); drawGoals(); drawPlan(); removed('Meta borrada', b); },
   addphoto: () => openPhotos(S.goals[S.sel]), realph: () => fillPhotos(), credit: () => api.photoWeb(S.goals[S.sel].pc.u), rmphoto: () => { S.goals[S.sel].p = ''; delete S.goals[S.sel].pc; save(); drawBoard(); },
   addbg: () => pick('bg'), rmbg: () => { S.bg = ''; save(); drawLook(); drawPane(); },
   sizes: () => sizing(!document.body.classList.contains('sizing')), resetlay: () => { setLay(LAY); S.lay = null; sizeTiles(S.goals); save(); drawBoard(); }, push: () => pushDay(),
-  carry: () => { const p = pending(), k = perKey(per); S[per][k] = [...(S[per][k] || []), ...p[1].map(g => [g[0], 0, 0, g[3]])]; p[1].forEach(g => { g[2] = 1; }); save(); drawGoals(); },
+  carry: () => { const p = pending(), k = perKey(per); if (per === 'month') bringMonth(p[0], k); else S[per][k] = [...(S[per][k] || []), ...p[1].map(g => [g[0], 0, 0, g[3]])]; p[1].forEach(g => { g[2] = 1; }); save(); drawGoals(); drawPlan(); },
   pr: () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); drawCal(); }, nx: () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); drawCal(); },
   today: () => goTo(now), tcancel: () => resetTask(),
   undo: () => { if (!undoState) return; S = JSON.parse(undoState); save(); draw(); },
@@ -212,7 +213,7 @@ document.addEventListener('click', e => {
   else if (d.d) { goTo(d.d); document.querySelector(`#cal [data-d="${d.d}"]`).focus(); }
   else if (d.s) { S.skin = d.s; save(); drawLook(); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }
   else if (d.c) { S.ac = d.c; save(); drawLook(); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }
-  else if (d.gx) { const o = JSON.stringify(S); goalsOf(per).splice(+d.gx, 1); drawGoals(); removed('Objetivo borrado', o); }
+  else if (d.gx) { const o = JSON.stringify(S); goalsOf(per).splice(+d.gx, 1); drawGoals(); tickPlan(); removed('Objetivo borrado', o); }
   else if (d.stepx) { const o = JSON.stringify(S); S.goals[S.sel].s.splice(+d.stepx, 1); drawBoard(); removed('Paso borrado', o); }
   else if (d.tx) {
     const o = JSON.stringify(S), t = S.tasks.find(t => t.id === d.tx); if (t.r) t.skip.push(day); else S.tasks.splice(S.tasks.indexOf(t), 1);
@@ -244,8 +245,8 @@ document.addEventListener('change', async e => {
 document.addEventListener('input', e => {
   const el = e.target, g = S.goals[S.sel];
   if (el.id === 'nm') { S.name = el.value.trim(); $('hi').textContent = S.name || 'Agenda Virtual'; save(); }
-  else if (el.id === 'cur') { g.c = Math.max(0, +el.value || 0); g.mv = now; save(); drawProgress(); }
-  else if (el.dataset.mes) { const v = el.value === '' ? '' : Math.max(0, +el.value); monthsFor(g)[+el.dataset.mes] = v; g.mv = now; el.parentNode.className = v !== '' && v >= g.t ? 'ok' : ''; save(); drawProgress(); }
+  else if (el.id === 'cur') { g.c = Math.max(0, +el.value || 0); g.mv = now; syncYear(g); save(); drawProgress(); drawGoals(); }
+  else if (el.dataset.mes) { const v = el.value === '' ? '' : Math.max(0, +el.value); monthsFor(g)[+el.dataset.mes] = v; g.mv = now; el.parentNode.className = v !== '' && v >= g.t ? 'ok' : ''; syncYear(g); save(); drawProgress(); drawGoals(); }
 });
 document.addEventListener('submit', e => {
   e.preventDefault(); const id = e.target.id;
@@ -260,9 +261,9 @@ document.addEventListener('submit', e => {
   } else if (id === 'df') {
     const n = { n: $('d1').value.trim(), x: $('d2').value.trim(), a: $('d3').value, k: $('d4').value, f: $('d7').value, si: $('d8').value.trim(), haz: $('d9').value.trim() }; if (!n.n) return;
     if (n.k !== 'pasos') { n.t = +$('d5').value; n.u = $('d6').value.trim(); }
-    const g = goalEdit || { id: uid() }; Object.assign(g, n); g.mv ||= now; g.s ||= []; g.m ||= Array(12).fill(''); g.c ||= 0;
+    const g = goalEdit || { id: uid() }, was = { ...g }; Object.assign(g, n); g.mv ||= now; g.s ||= []; g.m ||= Array(12).fill(''); g.c ||= 0;
     g.w ||= 2; g.h ||= 1;
-    const nueva = !goalEdit; if (nueva) { S.goals.push(g); S.sel = S.goals.length - 1; } save(); $('dlg').close(); drawBoard(); if (nueva && S.fotos) fillPhotos([g]);
+    const nueva = !goalEdit; if (nueva) { S.goals.push(g); S.sel = S.goals.length - 1; } else replan(g, was); save(); $('dlg').close(); drawBoard(); drawGoals(); drawPlan(); if (nueva && S.fotos) fillPhotos([g]);
   }
 });
 

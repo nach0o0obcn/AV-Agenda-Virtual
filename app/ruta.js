@@ -174,18 +174,43 @@ const Ruta = (() => {
   }
   function goals(){
     const plan=data().years[year]||{}, steps=plan.steps||[];
+    if(!planning)planMsg='';
     return `${title('Mi ruta personal',yearNav())}
     <article class="rRoad">${title('¿Qué quiero conseguir en '+year+'?')}
     <form id="roadForm">
     ${edit('Mi intención del año','rWish',plan.focus,'text','maxlength="130" placeholder="Lo que me importa de verdad"')}
     <div class="quarters">${['Ene – Mar','Abr – Jun','Jul – Sep','Oct – Dic'].map((q,i)=>`<div class="hue${i}">
-    ${edit(q,'quarter'+i,steps[i]?.text,'text','maxlength="95" placeholder="Un hito posible"')}<label><input id="hit${i}" type="checkbox" ${steps[i]?.done?'checked':''}> Conseguido</label></div>`).join('')}</div>
-    <button class="go">Guardar mi ruta</button><span class="note">${steps.filter(s=>s.done).length} de 4 hitos</span></form></article>
-    <div class="rGrid"><article>${title('Metas activas',link('vision','Vision board'))}
+    ${edit(q,'quarter'+i,steps[i]?.text,'text','maxlength="95" placeholder="Un hito posible"')}<label class="rField">Se cumple con<select id="link${i}">${options([['','Lo marco yo'],...(S.goals.length?[['*','Todas mis metas']]:[]),...S.goals.map(g=>[g.id,g.n])],linkedHit(steps[i])?steps[i].m:'')}</select></label><label><input id="hit${i}" type="checkbox" ${hitDone(steps[i],year,i)?'checked':''}> <span id="hs${i}">Conseguido</span></label></div>`).join('')}</div>
+    <button class="go">Guardar mi ruta</button><span class="note" id="hitCount"></span></form></article>
+    <article id="yearPlan" data-y="${year}"></article>
+    <div class="rGrid" id="goalCards"></div>`;
+  }
+  function goalCards(){
+    const last=data().months[monthShift(now.slice(0,7),-1)]?.priority,list=monthPlan(now.slice(0,7));
+    $('goalCards').innerHTML=`<article>${title('Metas activas',link('vision','Vision board'))}
     ${S.goals.map((g,i)=>`<button class="roadGoal" data-rgoal="${i}"><strong>${esc(g.n)} ↗</strong>${bar(progress(g)[0],1)}<small>${esc(progress(g)[1])} · ${esc(nextOf(g)?.x||'Ver meta')}</small></button>`).join('')||'<p>Define una meta con Don Sol y conviértela en pasos.</p>'}
     ${action('create','Crear con Don Sol')}</article>
-    <article>${title('Este mes',link('reset','Revisar'))}<p>${esc(data().months[now.slice(0,7)]?.priority||'Elige qué te gustaría cambiar en tu próxima revisión.')}</p>
-    <p>Divide el año en cuatro hitos. Usa los objetivos de abajo para elegir qué harás esta semana.</p>${action('writeGoal','Escribir un objetivo')}</article></div>`;
+    <article>${title('Este mes',link('reset','Revisar'))}<p>${last?'<b>Mi prioridad:</b> '+esc(last):'Elige qué te gustaría cambiar en tu próxima revisión.'}</p>
+    ${list.length?`<ul id="nowPlan">${list.map(([g,o])=>`<li><div class="rGrow">${esc(o[0])}${o[1]?' ✓':''}<small>${esc(g.n)}</small></div></li>`).join('')}</ul>`:'<p>Tu plan no tiene objetivos para este mes. Repártelo arriba o escribe uno abajo.</p>'}${action('writeGoal','Escribir un objetivo')}</article>`;
+  }
+  function hits(){ // estado de cada hito, también con lo que aún no se ha guardado
+    if(page!=='goals'||!$('roadForm'))return;
+    let n=0;
+    for(let i=0;i<4;i++){
+      const m=$('link'+i).value,box=$('hit'+i),list=m?quarterGoals(m,year,i):[];
+      if(m)box.checked=hitDone({m},year,i);
+      box.disabled=!!m;if(box.checked)n++;
+      $('hs'+i).textContent=!m?'Conseguido':list.length?list.filter(o=>o[1]).length+' de '+list.length+(list.length===1?' objetivo':' objetivos'):'Aún sin objetivos en el plan';
+    }
+    $('hitCount').textContent=n+' de 4 hitos';goalCards();
+  }
+  function monthGoals(){
+    const next=monthShift(period,1),list=S.month[period]||[],then=S.month[next]||[],left=next>=now.slice(0,7)&&period<=now.slice(0,7)?leftOf(period).length:0;
+    const line=(o,b='')=>`<li>${b}<div class="rGrow">${esc(o[0])}<small>${esc(goal(o[3]?.m)?.n||'Objetivo propio')}${o[2]&&!o[1]?' · pasado al mes siguiente':''}</small></div></li>`;
+    $('monthGoals').innerHTML=`<article>${title('Objetivos de '+monthName(period).toLowerCase(),`<span class="note">${list.filter(o=>o[1]).length} de ${list.length}</span>`)}
+    <ul>${list.map((o,i)=>line(o,`<input type="checkbox" data-rmonth="${i}" ${o[1]?'checked':''} ${o[3]?.q&&period>now.slice(0,7)?'disabled':''} aria-label="Cumplido: ${esc(o[0])}">`)).join('')||'<li class="no">No había objetivos este mes.</li>'}</ul>
+    ${left?action('bring',`Pasar ${left===1?'el pendiente':'los '+left+' pendientes'} a ${monthName(next).toLowerCase()}`):''}</article>
+    <article>${title('Ya previsto para '+monthName(next).toLowerCase(),link('goals','Ver plan'))}<ul>${then.map(o=>line(o)).join('')||'<li class="no">Todavía nada.</li>'}</ul></article>`;
   }
   function yearDots(){
     const r=data(), today=now, selection=[['all','Actividad'],['tasks','Tareas'],['habits','Hábitos'],['health','Salud'],['cash','Ahorro']];
@@ -214,6 +239,7 @@ const Ruta = (() => {
     const {saved}=cash(period);
     return `${title('Una pausa para revisar',monthNav())}
     ${stats([metric('Tareas hechas',tasks),metric('Hábitos marcados',entries.reduce((n,[,x])=>n+(x.done?.length||0),0)),metric('Días con entrenamiento',entries.filter(([,x])=>x.workout).length),metric('Ahorro · '+data().unit,money(saved))])}
+    <div class="rGrid" id="monthGoals"></div>
     <article>${title('Mi revisión')}<form id="rReset" class="rForm">
     ${[['wins','¿Qué salió bien?'],['letgo','¿Qué quiero dejar atrás?'],['keep','¿Qué me dio energía?'],['priority','Mi prioridad para '+monthName(next)]].map(([k,t])=>`<label class="rField">${t}<textarea id="reset-${k}" rows="3" maxlength="${k==='priority'?120:600}">${esc(m[k]||'')}</textarea></label>`).join('')}
     <label class="rToggle"><input type="checkbox" id="toMonth">Añadir la prioridad a los objetivos de ${monthName(next)}</label>
@@ -253,6 +279,8 @@ const Ruta = (() => {
     data();navigation();document.body.dataset.page=page;
     $('routeBody').innerHTML=({home,health,calendar,goals,finance:finances,vision,dots:yearDots,reset})[page]();
     if(page==='home'){habits();pulse();}
+    if(page==='goals')drawPlan();
+    if(page==='reset'){S.goals.forEach(syncYear);monthGoals();}
     $('grid').hidden=!['home','calendar','vision','goals'].includes(page);
     if(page==='vision'||page==='home')requestAnimationFrame(sizeBoard);
   }
@@ -261,6 +289,8 @@ const Ruta = (() => {
     clearTimeout(timer);
     timer=setTimeout(()=>{
       if(page==='home')pulse();
+      if(page==='goals')tickPlan();
+      if(page==='reset')monthGoals();
       if(page==='calendar'&&calMode==='week')$('routeBody').innerHTML=calendar();
     },50);
   }
@@ -269,7 +299,7 @@ const Ruta = (() => {
     if(document.body.classList.contains('sizing'))sizing(false);
     if($('bot').classList.contains('open'))openBot(false);
     document.body.classList.remove('showSide');
-    page=id;year=routeNow();healthDay=now;period=now.slice(0,7);
+    page=id;year=routeNow();healthDay=now;period=(id==='reset'&&k||now).slice(0,7);
     if(!editing&&(page==='calendar'||page==='home'))goTo(k||now);
     render();window.scrollTo(0,0);
   }
@@ -318,7 +348,8 @@ const Ruta = (() => {
     }
     if(id==='roadForm'){
       r.years[year]={focus:$('rWish').value.trim(),steps:Array.from({length:4},(_,i)=>{
-        const text=$('quarter'+i).value.trim();return {text,done:!!text&&$('hit'+i).checked};
+        const m=$('link'+i).value,plan=m&&m!=='*'?quarterGoals(m,year,i).at(-1)?.[0]:'';
+        const text=$('quarter'+i).value.trim()||(plan||'').slice(0,95);return {text,done:(!!text||!!m)&&$('hit'+i).checked,...(m&&{m})};
       })};return remember('Ruta guardada');
     }
     if(id==='rReset'){
@@ -327,7 +358,7 @@ const Ruta = (() => {
       let added=false;
       if($('toMonth').checked && m.priority){
         const list=S.month[monthShift(period,1)] ||= [];
-        if(!list.some(x=>x[0]===m.priority)){list.push([m.priority,0]);added=true;drawGoals();}
+        if(!list.some(x=>norm(x[0])===norm(m.priority))){list.push([m.priority,0]);added=true;drawGoals();}
       }
       remember(added?'Revisión guardada y objetivo añadido':'Revisión guardada');
     }
@@ -375,6 +406,7 @@ const Ruta = (() => {
         return remember('Registro de hoy actualizado');
       }
       case 'cancelCash':return render();
+      case 'bring':{const before=JSON.stringify(S),to=monthShift(period,1);bringMonth(period,to);drawGoals();monthGoals();return removed('Pasado a '+monthName(to).toLowerCase(),before);}
       case 'chart':return openChart(false);
       case 'create':return startOnb(S.goals.length?'mas':'');
       case 'writeGoal':$('gt').focus();return;
@@ -394,6 +426,8 @@ const Ruta = (() => {
     document.addEventListener('click',click);
     document.addEventListener('submit',submit);
     document.addEventListener('change',e=>{
+      if(/^link\d$/.test(e.target.id))return hits();
+      if(e.target.dataset.rmonth!=null){const i=e.target.dataset.rmonth;setObj(S.month[period][+i],e.target.checked);paint();monthGoals();document.querySelector(`[data-rmonth="${i}"]`)?.focus();return;}
       if(e.target.id==='healthDate'&&e.target.checkValidity()){healthDay=e.target.value;render();}
     });
     document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('showSide');});
@@ -404,5 +438,5 @@ const Ruta = (() => {
     let stamp=now+clock().slice(0,2);
     setInterval(()=>{const next=now+clock().slice(0,2);if(next!==stamp){stamp=next;navigation();if(page==='home')render();}},30000);
   }
-  return {init,preferences,refresh,visit,render};
+  return {init,preferences,refresh,visit,render,hits};
 })();

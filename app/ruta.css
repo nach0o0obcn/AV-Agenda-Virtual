@@ -173,3 +173,29 @@ dialog::backdrop{background:#101b343f;backdrop-filter:blur(5px)}
 @media(max-height:740px){#sideAV{padding-top:12px;padding-bottom:6px}#sideAV .yearBrand{font-size:36px}#sideAV #hi{padding-bottom:12px}#sideAV button{min-height:39px}#rLinks{gap:2px;padding-bottom:5px}#sideAV #whoAV{padding:7px;margin-top:3px}.summit{min-height:clamp(210px,19vw,285px)}.habit{min-height:128px;padding:13px 15px;gap:9px}#habitCards>.rTitle:first-child{margin:16px 0 12px}}
 @media(max-width:1090px){#sideAV .yearBrand{font-size:22px}}
 @media(max-width:740px){.history28 button:nth-child(even) small{display:none}.history28{gap:2px}body.showSide #sideAV button>span{overflow:visible}}
+
+#yearPlan{margin-bottom:16px}
+#yearPlan .rTitle .row{display:flex;gap:8px;flex-wrap:wrap}
+#yearPlan .rTitle .go{font-size:14px;min-height:34px}
+#yearPlan #ymsg:empty{display:none}
+.yr{background:var(--soft);border-radius:18px;padding:8px 15px;margin-top:9px}
+.yr summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:38px}
+.yr summary::before{content:'›';font-size:20px;line-height:1;transition:rotate .15s}
+.yr[open] summary::before{rotate:90deg}
+.yr summary b{flex:1}
+.yr summary small{color:var(--sub);text-align:right;font-size:14px}
+.yQ{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0}
+.yQ>div{background:linear-gradient(142deg,var(--hA),var(--hB));color:#182438;border-radius:17px;padding:12px 14px}
+.yQ>div>b{font-size:14px}
+.yRow{display:grid;grid-template-columns:auto 32px minmax(0,1fr);gap:8px;align-items:center;margin-top:7px;font-size:14px}
+.yRow input[type=text]{width:100%;background:#ffffffa1;color:#19273e;font-size:14px;padding:7px 10px;min-height:36px}
+.yRow input[type=text]::placeholder{color:#485467}
+.quarters select{background:#ffffffa1;color:#19273e;width:100%;margin-bottom:12px}
+.quarters option{background:#fff;color:#19273e}
+.quarters small{color:inherit}
+#monthGoals{margin-bottom:16px}
+#monthGoals li input{flex:none}
+#nowPlan{margin:0}
+body[data-page=goals] #seeplan{display:none}
+@media(max-width:850px){.yQ{grid-template-columns:1fr}}
+.yQ,.quarters{color-scheme:light}
