@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        prueba: [inicio, agenda, conexiones, cuenta, semana, enlaces, seguridad, anual, entrevista, movil, mando]
+        prueba: [inicio, agenda, conexiones, cuenta, semana, enlaces, seguridad, anual, entrevista, movil, mando, finanzas]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6

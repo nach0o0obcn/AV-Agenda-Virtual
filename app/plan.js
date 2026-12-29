@@ -40,7 +40,7 @@ const drawMetas = () => { const v = $('tmeta').value; $('tmeta').innerHTML = '<o
 /* Registro: cada cambio de Volta guarda cómo estaba antes, y se puede deshacer uno a uno */
 let turn = [], count = 0, gop = null, snap0 = null, chain = Promise.resolve();
 const pack = l => Object.fromEntries(l.map(x => [x.id, JSON.stringify(x)]));
-const snapshot = () => ({ tasks: pack(S.tasks), goals: pack(S.goals), ...Object.fromEntries(PER.map(([p]) => [p, Object.fromEntries(Object.entries(S[p]).map(([k, l]) => [k, JSON.stringify(l)]))])), sabe: { x: JSON.stringify(S.me.sabe) } });
+const snapshot = () => ({ tasks: pack(S.tasks), goals: pack(S.goals), ...Object.fromEntries(PER.map(([p]) => [p, Object.fromEntries(Object.entries(S[p]).map(([k, l]) => [k, JSON.stringify(l)]))])), sabe: { x: JSON.stringify(S.me.sabe) }, mov: pack(S.fin.mov), pres: Object.fromEntries(Object.entries(S.fin.pres).map(([k, v]) => [k, JSON.stringify(v)])) });
 function record(x, a, g = null) {
   const b = snapshot(), u = []; for (const c of Object.keys(b)) for (const k of new Set([...Object.keys(a[c]), ...Object.keys(b[c])])) if (a[c][k] !== b[c][k]) u.push([c, k, a[c][k] ?? null, b[c][k] ?? null]);
   if (!u.length && !g) return null; const e = { id: uid(), t: Date.now(), x, u, ...(g && { g }) }; S.reg = [...S.reg, e].slice(-60); return e;
@@ -49,7 +49,8 @@ async function undoEntry(e) {
   const c = snapshot(); if (e.u.some(([k, id, , n]) => (c[k][id] ?? null) !== n)) throw new Error(`«${e.x}» ha cambiado después, así que no lo toco.`);
   if (e.g) { if (e.g.old) await api.writeEvent(e.g.a, e.g.id, times(e.g.old.x, e.g.old.d, e.g.old.h, e.g.old.min)); else await api.delEvent(e.g.a, e.g.id); }
   for (const [k, id, o] of e.u) { const v = o && JSON.parse(o);
-    if (k === 'tasks' || k === 'goals') { const i = S[k].findIndex(x => x.id === id); if (!v) S[k].splice(i, 1); else if (i < 0) S[k].push(v); else S[k][i] = v; }
+    if (k === 'tasks' || k === 'goals' || k === 'mov') { const l = k === 'mov' ? S.fin.mov : S[k], i = l.findIndex(x => x.id === id); if (!v) l.splice(i, 1); else if (i < 0) l.push(v); else l[i] = v; }
+    else if (k === 'pres') { if (v) S.fin.pres[id] = v; else delete S.fin.pres[id]; }
     else if (k === 'sabe') S.me.sabe = v; else if (v) S[k][id] = v; else delete S[k][id]; }
   S.reg = S.reg.filter(r => r.id !== e.id); await loadPics(); paint(); if (e.g) await sync(true);
 }
