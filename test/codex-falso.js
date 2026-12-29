@@ -8,8 +8,9 @@ let q = ''; process.stdin.on('data', d => { q += d; }).on('end', async () => {
   const say = text => { fs.appendFileSync(process.env.HOME + '/codex-falso.log', JSON.stringify(rec) + '\n'); console.log(JSON.stringify({ type: 'item.completed', item: { type: 'agent_message', text } })); };
   if (a.includes('--output-schema')) { const s = JSON.parse(fs.readFileSync(a[a.indexOf('--output-schema') + 1], 'utf8')); return say(JSON.stringify(s.properties.objetivos ? { mensaje: 'Buena semana.', objetivos: [] } : { resumen: 'Buen día.', tareas: [] })); }
   if (!conf.url) return say('Segunda opinión.');
-  if (/espera mucho/.test(q)) return setTimeout(() => say('tarde'), 6e4);
+  const current = q.split('</contexto>').at(-1);
+  if (/espera mucho/.test(current)) return setTimeout(() => say('tarde'), 6e4);
   const call = async (name, args) => { const r = (await (await fetch(conf.url, { method: 'POST', headers: { authorization: 'Bearer ' + process.env[conf.bearer_token_env_var], 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) })).json()).result; rec.res.push([name, !!r.isError, r.content[0].text]); };
-  const n = +(/crea (\d+) objetivos/.exec(q)?.[1] || 0); for (let i = 1; i <= n; i++) await call('crear_objetivo', { periodo: 'dia', texto: 'Objetivo ' + i });
+  const n = +(/crea (\d+) objetivos/.exec(current)?.[1] || 0); for (let i = 1; i <= n; i++) await call('crear_objetivo', { periodo: 'dia', texto: 'Objetivo ' + i });
   say(n ? 'Objetivos creados.' : 'Hola desde ChatGPT.');
 });

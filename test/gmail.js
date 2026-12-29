@@ -1,0 +1,93 @@
+const { open,dir,out,run }=require('./comun');
+const assert=require('node:assert/strict'),http=require('node:http'),path=require('node:path'),fs=require('node:fs');
+run('Gmail · bienvenida, permisos, varias cuentas y reconexión',async()=>{
+  const d=dir(), scopes=[], calls=[];
+  let who='uno', mode='ok', lastScope='';
+  const server=http.createServer(async(req,res)=>{
+    const u=new URL(req.url,'http://127.0.0.1');
+    const json=data=>{res.setHeader('content-type','application/json'); res.end(JSON.stringify(data));};
+    let body=''; for await(const part of req) body+=part;
+    if(u.pathname==='/auth'){
+      lastScope=u.searchParams.get('scope'); scopes.push(lastScope);
+      if(mode==='wait')return json({});
+      const dest=new URL(u.searchParams.get('redirect_uri'));
+      dest.searchParams.set('state',u.searchParams.get('state'));
+      if(mode==='deny')dest.searchParams.set('error','access_denied');
+      else dest.searchParams.set('code',who);
+      res.writeHead(302,{location:dest.href});return res.end();
+    }
+    if(u.pathname==='/token'){
+      const data=new URLSearchParams(body);
+      const id=data.get('code')||data.get('refresh_token').slice(6);
+      return json({scope:mode==='partial'?lastScope.split(' ')[0]:lastScope,access_token:id,refresh_token:'clave-'+id,expires_in:3600});
+    }
+    if(u.pathname==='/revoke')return json({});
+    const account=req.headers.authorization?.slice(7);
+    calls.push([account,u.pathname]);
+    if(u.pathname.endsWith('/profile'))return json({emailAddress:account+'@example.com'});
+    if(u.pathname.endsWith('/events'))return json({items:[]});
+    if(u.pathname.endsWith('/messages'))return json({messages:[{id:'mismo'}]});
+    if(u.pathname.endsWith('/messages/mismo'))return json({id:'mismo',internalDate:Date.now(),payload:{headers:[{name:'Subject',value:'Factura de '+account}]}});
+    res.writeHead(404);res.end();
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const env={PRUEBA_GOOGLE:'http://127.0.0.1:'+server.address().port,HOME:d};
+  const exe=process.argv[2] && path.resolve(process.argv[2]);
+  let a,p;
+  try {
+    [a,p]=await open(d,env,exe);
+    const file=path.join(d,'local.json');
+    await a.evaluate(({dialog},f)=>{dialog.showOpenDialog=async()=>({canceled:false,filePaths:[f]});},file);
+    await p.fill('#o-name','Ana');
+    await p.locator('#of').screenshot({path:path.join(out,'gmail-inicio.png'),scale:'css'});
+    await p.click('#startGmail');
+    fs.writeFileSync(file,JSON.stringify({web:{}}));
+    await p.click('#gfile'); await p.waitForSelector('#pane .err');
+    fs.writeFileSync(file,JSON.stringify({installed:{client_id:'id-prueba',client_secret:'secreto-local'}}));
+    await p.click('#gfile');await p.waitForSelector('#gadd');
+    assert.equal(await p.isChecked('#gCalendar'),false);
+    mode='wait'; await p.click('#gadd'); await p.waitForSelector('#gCancel');
+    await p.click('#gCancel');await p.waitForSelector('#pane .err');
+    mode='deny';await p.click('#gadd');await p.waitForFunction(()=>$('pane').innerText.includes('No has dado permiso'));
+    mode='ok';await p.click('#gadd');await p.waitForSelector('[data-gcheck="uno@example.com"]');
+    assert.equal(scopes.at(-1),'https://www.googleapis.com/auth/gmail.readonly');
+    await p.click('[data-gcheck]');await p.waitForFunction(()=>$('pane').innerText.includes('Gmail responde'));
+    const blocked=await p.evaluate(()=>api.writeEvent('uno@example.com','',{summary:'Prueba'}).then(()=>false,e=>/solo tiene Gmail/.test(e.message)));
+    assert.equal(blocked,true);
+    await p.click('#setclose');
+    assert.equal(await p.inputValue('#o-name'),'Ana');
+    assert.match(await p.innerText('#gmailCount'),/1 cuenta/);
+    await p.click('#o-skip');await p.evaluate(()=>{openBot(false);S.noai=true;S.me.mom={};save();});
+    await p.waitForFunction(()=>!reading && S.sec.sug.length===1);
+    await p.click('#settings');await p.click('[data-tab="google"]');
+    who='dos';mode='partial';
+    await p.check('#gCalendar');await p.click('#gadd');
+    await p.waitForFunction(()=>$('pane').innerText.includes('Faltan permisos'));
+    assert.equal(await p.locator('[data-gcheck]').count(),1);
+    mode='ok';await p.click('#gadd');await p.waitForSelector('[data-gcheck="dos@example.com"]');
+    assert.match(scopes.at(-1),/calendar.events/);
+    await p.waitForFunction(()=>!reading && S.sec.sug.length===2);
+    assert.deepEqual(await p.evaluate(()=>accounts),['dos@example.com']);
+    assert.equal(calls.some(([id,u])=>id==='uno' && u.includes('/calendar/')),false);
+    await p.click('[data-gcheck="dos@example.com"]');await p.waitForFunction(()=>$('pane').innerText.includes('Calendar responden'));
+    await p.locator('#set').screenshot({path:path.join(out,'gmail-cuentas.png'),scale:'css'});
+    who='otro';await p.click('[data-grenew="uno@example.com"]');
+    await p.waitForFunction(()=>$('pane').innerText.includes('Has elegido otra cuenta'));
+    who='uno';await p.click('[data-gupgrade="uno@example.com"]');await p.waitForFunction(()=>accounts.length===2&&!reading);
+    await p.click('#gProviders');await p.waitForSelector('#k-openai');
+    await p.click('[data-tab="google"]');
+    await p.click('[data-gdel="dos@example.com"]');await p.click('#gKeep');
+    assert.equal(await p.locator('[data-gcheck]').count(),2);
+    await p.click('[data-gdel="dos@example.com"]');await p.click('[data-gremove]');
+    await p.waitForFunction(()=>conf.google.accounts.length===1 && !reading);
+    await p.click('#setclose');
+    assert.equal(await p.evaluate(()=>S.sec.read),false);
+    const raw=fs.readFileSync(path.join(d,'conexiones.bin')).toString('latin1')+fs.readFileSync(path.join(d,'agenda.json'),'utf8');
+    assert(!/clave-uno|secreto-local/.test(raw));
+    await a.close();a=null;
+    [a,p]=await open(d,env,exe);
+    await p.waitForFunction(()=>conf.google.accounts.length===1);
+    assert.deepEqual(await p.evaluate(()=>conf.google.accounts),['uno@example.com']);
+    assert.equal(await p.isVisible('#startGmail'),false);
+  } finally { if(a) await a.close(); server.close(); }
+});

@@ -1,8 +1,8 @@
-# Pasa las pruebas y, en la rama main, construye los instaladores en un Mac y un Windows reales, comprueba que se abren y los publica en Releases.
+# Pasa las pruebas en cada cambio y, en la rama main, construye los instaladores en un Mac y un Windows reales, comprueba que se abren y los publica en Releases.
 name: Instaladores
 on:
   push:
-    branches: [main]
+    branches: [main, 'desarrollo/**']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -12,22 +12,22 @@ concurrency:
   cancel-in-progress: true
 jobs:
   pruebas:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     timeout-minutes: 15
     strategy:
-      fail-fast: false
+      fail-fast: false # un fallo no oculta los demás
       matrix:
-        prueba: [inicio, agenda, conexiones, cuenta, semana, enlaces, seguridad, anual, entrevista, movil, mando]
+        prueba: [inicio, agenda, conexiones, cuenta, semana, copias, anterior, enlaces, seguridad, piloto, capacidad, sol, gmail, ruta, anual, mando, movil, afinar]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: xvfb-run -a -s "-screen 0 1500x1000x24" node test/${{ matrix.prueba }}.js
-        env: { TZ: Europe/Madrid }
+      - run: tzutil /s "Romance Standard Time" # la hora de España, como en el uso real
+      - run: node test/${{ matrix.prueba }}.js
   mac:
     needs: pruebas
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -38,9 +38,9 @@ jobs:
       - run: npx electron-builder --mac dmg zip --arm64 --x64 --publish never
       - name: Comprobar la firma y abrir la aplicación
         run: |
-          codesign --verify --deep --strict "dist/mac-arm64/Agenda 2027.app"
-          codesign --verify --deep --strict "dist/mac/Agenda 2027.app"
-          node test/empaquetada.js "dist/mac-arm64/Agenda 2027.app/Contents/MacOS/Agenda 2027"
+          codesign --verify --deep --strict "dist/mac-arm64/AV - Agenda Virtual.app"
+          codesign --verify --deep --strict "dist/mac/AV - Agenda Virtual.app"
+          node test/empaquetada.js "dist/mac-arm64/AV - Agenda Virtual.app/Contents/MacOS/AV - Agenda Virtual"
       - uses: actions/upload-artifact@v7
         with:
           name: mac
@@ -50,7 +50,7 @@ jobs:
           if-no-files-found: error
   windows:
     needs: pruebas
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -59,13 +59,14 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run dist
-      - run: node test/empaquetada.js "dist/win-unpacked/Agenda 2027.exe"
+      - run: node test/empaquetada.js "dist/win-unpacked/AV - Agenda Virtual.exe"
       - uses: actions/upload-artifact@v7
         with:
           name: windows
           path: dist/*.exe
           if-no-files-found: error
   publicar:
+    if: github.ref == 'refs/heads/main'
     needs: [mac, windows]
     runs-on: ubuntu-latest
     permissions:
@@ -82,5 +83,5 @@ jobs:
           if gh release view "$v" >/dev/null 2>&1; then
             gh release upload "$v" salida/* --clobber
           else
-            gh release create "$v" salida/* --target "$GITHUB_SHA" --title "Agenda 2027 $v" --notes "Mac con chip Apple (M1 o posterior): archivo Mac-arm64.dmg. Mac con Intel: Mac-x64.dmg. Windows: Instalador.exe."
+            gh release create "$v" salida/* --target "$GITHUB_SHA" --title "AV - Agenda Virtual $v" --notes "Mac con chip Apple (M1 o posterior): archivo Mac-arm64.dmg. Mac con Intel: Mac-x64.dmg. Windows: Instalador.exe. AV se instala aparte de Agenda 2027: al abrirla por primera vez puedes traer tus metas, tareas y fotos, y tus datos anteriores no se tocan."
           fi

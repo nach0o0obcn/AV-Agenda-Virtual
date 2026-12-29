@@ -49,8 +49,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'signo') openChart(); else if (b.id === 'cclose') $('cartad').close(); else if (b.id === 'b-find') findPlace(); else if (b.id === 'b-edit') drawChart(true);
   else if (b.dataset.bp) { birth.lugar = $('b-list').list[b.dataset.bp]; $('b-place').value = birth.lugar.n; $('b-list').innerHTML = ''; for (const i of ['o-err', 'b-err']) if ($(i)) $(i).textContent = ''; }
-  else if (b.id === 'b-del') { S.me.nac = S.me.carta = null; save(); drawSign(); birth = {}; drawChart(true); }
+  else if (b.id === 'b-del') { S.me.nac = S.me.carta = null; save(); drawSign(); drawSol(true); birth = {}; drawChart(true); }
   else if (b.id === 'b-ask') { $('cartad').close(); openBot(); const c = S.me.carta; if (who() === 'no' || !S.me.cartaIA) say(`Sol en ${signs(c.planetas[0])}: ${ZOD[c.planetas[0].s][2]}\n\nLuna en ${signs(c.planetas[1])}: ${ZOD[c.planetas[1].s][3]}${c.asc ? `\n\nAscendente en ${c.asc.s}: ${ZOD[c.asc.s][4]}` : ''}\n\n${ELEM[element(c)]}`); else talk('Explícame mi carta natal: mis energías, mi forma de ser y cómo organizarme mejor este año según mis metas.'); }
 });
 document.addEventListener('change', e => { if (e.target.id === 'b-ia') { S.me.cartaIA = e.target.checked; save(); } });
-document.addEventListener('submit', async e => { if (e.target.id !== 'bf') return; const m = await computeBirth(); if (!$('b-err')) return; if (m) { $('b-err').textContent = m; return; } useBirth(); save(); drawSign(); drawChart(); });
+document.addEventListener('submit', async e => { if (e.target.id !== 'bf') return; const m = await computeBirth(); if (!$('b-err')) return; if (m) { $('b-err').textContent = m; return; } useBirth(); save(); drawSign(); drawSol(true); drawChart(); });

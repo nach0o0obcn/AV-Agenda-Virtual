@@ -9,3 +9,13 @@ conexiones.bin*
 /fotos/
 /copias/
 client_secret*.json
+/privado/
+/volta/
+.env
+.env.*
+credentials*.json
+*.sqlite*
+*.db
+/agenda-*.json
+/AV - Diario de 14 dias.md
+/AV - Pruebas para Claude.md

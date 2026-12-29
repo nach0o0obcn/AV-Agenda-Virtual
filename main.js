@@ -7,18 +7,25 @@ const cuenta = require('./lib/cuenta');
 const fotos = require('./lib/fotos');
 const carta = require('./lib/carta');
 const copias = require('./lib/copias');
+const anterior = require('./lib/anterior');
+const version = require('./lib/version');
 const movil = require('./lib/movil');
 
 app.commandLine.appendSwitch('lang', 'es');
 if (process.env.AGENDA_DATOS) app.setPath('userData', process.env.AGENDA_DATOS); // solo para pruebas
 
 const WEBS = {
-  tailscale: 'https://tailscale.com/download',
-  version: 'https://github.com/nach0o0obcn/AV-Agenda-Virtual/releases/latest', chatgpt: 'https://chatgpt.com/', claude: 'https://claude.ai/', ollama: 'https://ollama.com/download',
+  chatgpt: 'https://chatgpt.com/', claude: 'https://claude.ai/', ollama: 'https://ollama.com/download', tailscale: 'https://tailscale.com/download',
   claveClaude: 'https://platform.claude.com/settings/keys', claveOpenai: 'https://platform.openai.com/api-keys',
   gProyecto: 'https://console.cloud.google.com/projectcreate', gGmail: 'https://console.cloud.google.com/apis/library/gmail.googleapis.com', gCalendar: 'https://console.cloud.google.com/apis/library/calendar-json.googleapis.com',
   gPermiso: 'https://console.cloud.google.com/auth/overview', gPublicar: 'https://console.cloud.google.com/auth/audience', gCliente: 'https://console.cloud.google.com/auth/clients', codex: 'https://developers.openai.com/codex/cli'
 };
+// El piloto mantiene su propio perfil, separado de Agenda 2027 y del repositorio.
+if (!process.env.AGENDA_DATOS) {
+  const profile = path.join(app.getPath('appData'), 'AV - Agenda Virtual');
+  fs.mkdirSync(profile, { recursive: true });
+  app.setPath('userData', profile);
+}
 const dir = () => app.getPath('userData');
 const file = () => path.join(dir(), 'agenda.json');
 const photos = () => path.join(dir(), 'fotos');
@@ -34,7 +41,7 @@ function load() {
     if (!fs.existsSync(f)) continue;
     try {
       const data = JSON.parse(fs.readFileSync(f, 'utf8'));
-      if (f === file()) fs.copyFileSync(f, file() + '.copia');
+      if (f === file()) { try { fs.copyFileSync(f, file() + '.copia'); } catch { win?.webContents.send('backup:error'); } }
       return data;
     } catch {
       fs.copyFileSync(f, `${f}.danado-${Date.now()}`); // se conserva por si se puede recuperar
@@ -43,7 +50,7 @@ function load() {
   return null;
 }
 
-ipcMain.handle('load', () => { const d = load(); try { copias.hacer(dir(), file()); } catch { } return d; });
+ipcMain.handle('load', () => { const d = load(); try { copias.hacer(dir(), file()); } catch { win?.webContents.send('backup:error'); } return d; });
 ipcMain.on('save', (e, text) => {
   try { JSON.parse(text); write(file(), text); e.returnValue = true; } catch { e.returnValue = false; }
 });
@@ -64,38 +71,45 @@ ipcMain.handle('open', (_e, name) => Object.hasOwn(WEBS, name) && shell.openExte
 const safe = (name, fn) => ipcMain.handle(name, async (_e, ...a) => { try { return { ok: await fn(...a) ?? null }; } catch (e) { return { error: e.message }; } });
 let toolId = 0; const waiting = new Map();
 ipcMain.on('tool:done', (_e, id, r) => { waiting.get(id)?.(r); waiting.delete(id); });
-const pedir = canal => (name, input) => new Promise((res, rej) => { // las acciones las valida y ejecuta la ventana
-  if (!win || win.isDestroyed()) return rej(new Error('La aplicación se está cerrando.')); const id = ++toolId; waiting.set(id, r => r.error ? rej(new Error(r.error)) : res(r.ok)); win.webContents.send(canal, id, name, input);
-}), runTool = pedir('tool:run'), pideMovil = pedir('movil:pide');
+const pedir = (canal, tope) => (name, input) => new Promise((res, rej) => { // las acciones las valida y ejecuta la ventana
+  if (!win || win.isDestroyed()) return rej(new Error('La aplicación se está cerrando.'));
+  const id = ++toolId; let t; if (tope) t = setTimeout(() => { waiting.delete(id); rej(new Error('La agenda no responde. Mira el ordenador.')); }, tope);
+  waiting.set(id, r => { clearTimeout(t); if (r.error) rej(new Error(r.error)); else res(r.ok); }); win.webContents.send(canal, id, name, input);
+}), runTool = pedir('tool:run'), pideMovil = pedir('movil:pide', 7000);
 let despierto = null;
 function ritmo() { // con el iPhone activado, la ventana sigue atenta aunque esté tapada o minimizada
-  const m = movil.status(); win.webContents.setBackgroundThrottling(!m.on); const quiere = m.on && m.despierto; if (quiere && despierto === null) despierto = powerSaveBlocker.start('prevent-app-suspension'); else if (!quiere && despierto !== null) { powerSaveBlocker.stop(despierto); despierto = null; }
+  const m = movil.status(), quiere = m.on && m.despierto; win.webContents.setBackgroundThrottling(!m.on);
+  if (quiere && despierto === null) despierto = powerSaveBlocker.start('prevent-app-suspension'); else if (!quiere && despierto !== null) { powerSaveBlocker.stop(despierto); despierto = null; }
 }
 safe('movil:poner', async (k, v) => { await movil.poner(k, v); ritmo(); });
 safe('movil:emparejar', () => movil.emparejar());
 safe('movil:quitar', id => movil.quitar(String(id)));
 safe('ai:semana', (p, info) => ai.semana(p, info));
-safe('ai:entrevista', (p, info) => ai.entrevista(p, info));
-safe('ai:tablero', (p, info) => ai.tablero(p, info));
-safe('ai:elegir', (p, metas) => ai.elegir(p, metas));
 safe('ai:anual', (p, info) => ai.anual(p, info));
-safe('ai:nueva', () => ai.nueva());
-safe('version', require('./lib/version'));
+safe('ai:preguntas', (p, info) => ai.preguntas(p, info));
+safe('ai:afinar', (p, info) => ai.afinar(p, info));
+safe('ai:elegir', (p, metas) => ai.elegir(p, metas));
 safe('ai:stop', () => ai.stop());
+safe('ai:nueva', () => ai.nueva());
 // Copias de los datos personales. Viven en este ordenador, nunca en el repositorio.
 safe('copias', () => copias.lista(dir()));
 safe('copias:hacer', m => copias.hacer(dir(), file(), /^[a-z-]{1,30}$/.test(m) ? m : 'a-mano'));
+safe('copias:faltan', () => copias.faltan(file(), photos()));
 safe('copias:volver', n => copias.restaurar(dir(), file(), String(n)));
+safe('anterior', () => anterior.ver());
+safe('anterior:traer', () => anterior.traer(dir(), file(), photos()));
+safe('version', () => version.mirar());
+safe('version:abrir', v => shell.openExternal(version.pagina(String(v))));
 safe('recargar', () => { setTimeout(() => win.reload(), 50); return true; });
-safe('copias:guardar', async () => { const r = await dialog.showSaveDialog(win, { title: 'Guardar mis datos', defaultPath: `Mi Agenda 2027 ${new Date().toLocaleDateString('sv')}.agenda`, filters: [{ name: 'Copia de Agenda 2027', extensions: ['agenda'] }] }); if (r.canceled) return false; fs.writeFileSync(r.filePath, copias.empaquetar(file(), photos())); return true; });
-safe('copias:abrir', async () => { const r = await dialog.showOpenDialog(win, { title: 'Abrir una copia', filters: [{ name: 'Copia de Agenda 2027', extensions: ['agenda'] }], properties: ['openFile'] }); if (r.canceled) return false; copias.abrir(dir(), file(), photos(), fs.readFileSync(r.filePaths[0], 'utf8')); return true; });
+safe('copias:guardar', async () => { const r = await dialog.showSaveDialog(win, { title: 'Guardar mis datos', defaultPath: `Mi AV - Agenda Virtual ${new Date().toLocaleDateString('sv')}.agenda`, filters: [{ name: 'Copia de AV - Agenda Virtual', extensions: ['agenda'] }] }); if (r.canceled) return false; fs.writeFileSync(r.filePath, copias.empaquetar(file(), photos())); return true; });
+safe('copias:abrir', async () => { const r = await dialog.showOpenDialog(win, { title: 'Abrir una copia', filters: [{ name: 'Copia de AV - Agenda Virtual', extensions: ['agenda'] }], properties: ['openFile'] }); if (r.canceled) return false; copias.abrir(dir(), file(), photos(), fs.readFileSync(r.filePaths[0], 'utf8')); return true; });
 safe('ai:check', () => cuenta.check());
 safe('ai:login', async p => { const f = cuenta.login(p === 'codex' ? 'codex' : 'claude'); if (process.env.AGENDA_DATOS) return true; const e = await shell.openPath(f); if (e) throw new Error('No he podido abrir la ventana para entrar en tu cuenta.'); return true; });
 safe('ai:use', p => ai.use(p));
 safe('ai:plan', (p, metas) => ai.plan(p, metas));
 // Fotos: la ventana solo maneja identificadores; las direcciones se quedan aquí.
 const found = new Map();
-safe('fotos:buscar', async (q, ver) => { const l = await fotos.buscar(q); if (found.size > 4000) found.clear(); l.forEach(f => found.set(f.id, f)); return (ver ? await fotos.minis(l.slice(0, 12)) : l).map(({ url, mini, ...f }) => f); });
+safe('fotos:buscar', async (q, ver) => { const l = await fotos.buscar(q); if (found.size > 3000) found.clear(); l.forEach(f => found.set(f.id, f)); return (ver ? await fotos.minis(l.slice(0, 12)) : l).map(({ url, mini, ...f }) => f); });
 safe('fotos:bajar', id => { const f = found.get(id); if (!f) throw new Error('Vuelve a buscar esa foto.'); return fotos.bajar(f.url, f.mini); });
 safe('fotos:web', u => { if (fotos.webOk(u)) shell.openExternal(u); });
 safe('fotos:google', q => googleImages(String(q)));
@@ -111,13 +125,15 @@ safe('g:client', async () => {
   const r = await dialog.showOpenDialog(win, { title: 'Elige el archivo JSON de Google', filters: [{ name: 'JSON', extensions: ['json'] }], properties: ['openFile'] });
   if (r.canceled) return false; google.setClient(fs.readFileSync(r.filePaths[0], 'utf8')); return true;
 });
-safe('g:add', async () => { const a = await google.add(u => process.env.PRUEBA_GOOGLE && process.env.AGENDA_DATOS ? fetch(u) : shell.openExternal(u)); win.focus(); return a; });
+safe('g:cancel', () => google.cancel());
+safe('g:check', a => google.check(a));
+safe('g:add', async (calendar, expected) => { const a = await google.add(u => process.env.PRUEBA_GOOGLE && process.env.AGENDA_DATOS ? fetch(u) : shell.openExternal(u), calendar === true, expected); win?.focus(); return a; });
 safe('g:remove', a => google.remove(a));
 safe('g:mails', (q, n) => google.mails(String(q), n));
 safe('g:read', (a, id) => google.read(a, String(id)));
 safe('g:events', (a, b) => google.events(a, b));
-safe('g:write', (a, id, ev) => google.write(a, id, ev));
-safe('g:del', (a, id) => google.del(a, String(id)));
+safe('g:write', (a, id, ev, tag) => google.write(a, id, ev, tag));
+safe('g:del', (a, id, tag) => google.del(a, String(id), tag));
 
 // Google Imágenes en una ventana aparte: la persona elige la foto con el botón derecho.
 let gwin = null;
@@ -139,7 +155,7 @@ function googleImages(q) {
 function create() {
   cuenta.setup(dir(), require('./lib/tools'), runTool);
   win = new BrowserWindow({
-    width: 1440, height: 900, minWidth: 420, minHeight: 560, title: 'Agenda 2027',
+    width: 1440, height: 900, minWidth: 420, minHeight: 560, title: 'AV - Agenda Virtual',
     backgroundColor: '#f8e6d6', show: false,
     icon: path.join(__dirname, 'app', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false }
@@ -147,13 +163,19 @@ function create() {
   win.once('ready-to-show', () => win.show());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', e => e.preventDefault());
+  win.loadFile(path.join(__dirname, 'app', 'index.html'), {hash: process.argv.includes('--av-gmail') ? 'gmail' : ''});
   movil.setup({ pide: pideMovil, foto: id => { const f = path.join(photos(), `${id}.jpg`); return okId(id) && fs.existsSync(f) ? fs.readFileSync(f) : null; }, cambia: () => pideMovil('emparejado').catch(() => { }) }); ritmo();
-  win.loadFile(path.join(__dirname, 'app', 'index.html'));
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-  app.whenReady().then(() => { Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate(require('./menu-mac')) : null); create(); });
+  app.on('second-instance', (_event, argv) => { if (win) { if (argv.includes('--av-gmail')) win.webContents.send('gmail:setup'); if (win.isMinimized()) win.restore(); win.focus(); } });
+  app.whenReady().then(() => {
+    const daily = setInterval(() => {
+      try { copias.hacer(dir(), file()); }
+      catch { win?.webContents.send('backup:error'); }
+    }, 30 * 60 * 1000);
+    daily.unref();
+     Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate(require('./menu-mac')) : null); create(); });
   app.on('window-all-closed', () => app.quit()); app.on('will-quit', () => { movil.cierra(); cuenta.stop(); });
 }
