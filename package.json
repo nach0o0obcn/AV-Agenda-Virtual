@@ -1,7 +1,7 @@
 {
   "name": "av-agenda-virtual",
   "productName": "AV - Agenda Virtual",
-  "version": "5.0.0-alpha.5",
+  "version": "7.0.0",
   "description": "Panel personal con vision board, objetivos del dia y agenda personal",
   "author": "AV - Agenda Virtual",
   "private": true,

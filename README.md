@@ -1,6 +1,6 @@
 # AV · Agenda Virtual
 
-**5.0.0-alpha.5 · Piloto de escritorio en español para Windows y macOS.** El tablero de fotos conecta cada meta con un próximo paso. Volta ayuda a elegir qué hacer, ordenar el día y revisar la semana.
+**7.0.0 · Aplicación de escritorio en español para Windows y macOS.** El tablero de fotos conecta cada meta con un próximo paso. Volta ayuda a elegir qué hacer, ordenar el día y revisar la semana.
 
 ## Mi ruta personal
 

@@ -1,5 +1,5 @@
-// Datos de Agenda 2027 5.2.0: abrir sus copias, traer su carpeta y no confundir sus versiones con las de AV.
-// agenda-5.2.0.json lo generó la propia versión 5.2.0 con una agenda ficticia.
+// Datos de Agenda 2027 5.2.0 y 6.0.0: abrir sus copias, traer su carpeta y no confundir sus versiones con las de AV.
+// Cada agenda-X.json lo generó la propia versión X con una agenda ficticia.
 const { open, dir, run, out } = require('./comun'), assert = require('assert'), fs = require('fs'), path = require('path'), http = require('http');
 const copias = require('../lib/copias'), { elegir, newer, pagina } = require('../lib/version');
 const texto = fs.readFileSync(path.join(__dirname, 'agenda-5.2.0.json'), 'utf8'), v5 = () => JSON.parse(texto), read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -40,6 +40,11 @@ run('Datos de Agenda 2027 y versión', async () => {
   // Un archivo .agenda de la 5.2.0 también se abre desde Mis datos
   await p.evaluate(() => { S.goals = []; save(); $('log').innerHTML = ''; }); const f = path.join(dir(), 'mia.agenda'); fs.writeFileSync(f, texto); await a.evaluate(({ dialog }, f) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [f] }); }, f);
   await datos(); await p.click('#copen'); await llega(); assert.equal(await p.evaluate(() => S.goals.length), 3); assert.equal(await p.evaluate(() => S.me.auto), 'poco'); await a.close();
+
+  // La 6.0.0 trae además el centro de mando y el plan del año
+  const seis = JSON.parse(fs.readFileSync(path.join(__dirname, 'agenda-6.0.0.json'), 'utf8')), o6b = seis.datos, de6 = carpeta(dir(), seis), h6 = huella(de6); [a, p] = await open(dir(), { PRUEBA_ANTERIOR: de6 }); await p.click('[data-old="1"]'); await llega();
+  const t = await p.evaluate(() => S); for (const k of ['goals', 'tasks', 'month', 'plan', 'reg']) assert.deepEqual(t[k], o6b[k], k); assert.equal(o6b.mando.seg.length, 2); assert.deepEqual(t.mando.seg.map(({ id, ...x }) => x), o6b.mando.seg); assert.equal(new Set(t.mando.seg.map(x => x.id).filter(Boolean)).size, 2); assert.deepEqual([t.mando.av, t.mando.calla], [o6b.mando.av, o6b.mando.calla]);
+  assert.equal(t.me.auto, 'poco'); assert(await p.evaluate(() => !!pics.fotoviaje)); assert.equal(huella(de6), h6); await a.close();
 
   // Datos ilegibles o carpeta vacía: sin oferta en la bienvenida, y con explicación en Mis datos
   fs.writeFileSync(path.join(origen, 'agenda.json'), '{roto'); [a, p] = await open(dir(), env); assert.equal(await p.locator('[data-old]').count(), 0); await p.click('#o-skip'); await datos(); assert.match(await p.innerText('#pane'), /no puedo leer sus datos/); await a.close(); web.close();

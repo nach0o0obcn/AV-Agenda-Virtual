@@ -28,7 +28,7 @@ function upgrade(s) { // abre los datos de la versión anterior sin perder nada
   }
   // Agenda 2027 venía con la autonomía total y la carta compartida ya marcadas. Aquí se vuelve a preguntar.
   if (s.llegada === 1) { s.llegada = 2; s.prudente = +(s.me.auto === 'todo'); if (s.prudente) s.me.auto = 'poco'; s.me.cartaIA = false; }
-  s.me.mom.a ??= true; s.me.mom.g ??= true; s.mando = { ...f.mando, ...s.mando };
+  s.me.mom.a ??= true; s.me.mom.g ??= true; s.mando = { ...f.mando, ...s.mando }; for (const x of s.mando.seg) x.id ||= uid(); // en Agenda 2027 no lo llevaban
   if (!SKINS.some(k => k[0] === s.skin)) s.skin = f.skin;
   for (const g of s.goals) { g.s ||= []; for (const p of g.s) p[2] ||= uid(); g.mv ||= key(new Date()); }
   if (s.goals.some(g => !g.w)) sizeTiles(s.goals); return s;
