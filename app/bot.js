@@ -53,7 +53,7 @@ function parseWhen(text) { // saca fecha y hora de una frase y devuelve el resto
   t = cifras(t); const H = HABLA, dia = (n, mo, año) => { n = +n; mo = +mo; let y = +año || base.getFullYear(), x = new Date(y, mo, n); if (x.getMonth() !== mo) return false; if (!año && key(x) < now) x = new Date(y + 1, mo, n); d = key(x); };
   cut(H.hora[0], m => { let [a, b, suelta] = H.hora[1](m); if (suelta && a >= 1 && a <= 6) a += 12; /* «a las 2» suele ser por la tarde */ if (a > 23 || b > 59) return false; h = pad(a) + ':' + pad(b); });
   cut(H.pasado, () => { d = add(2); }) || cut(H.manana, () => { d = add(1); }) || cut(H.hoy, () => { d = now; })
-  || H.fechas.some(([re, fn]) => cut(re, m => dia(...fn(m)))) || cut(/\b(?:el )?(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\b/, m => /^(zh|ja|ko)$/.test(IDIOMA.cod) ? dia(m[2], m[1] - 1, m[3]) : dia(m[1], m[2] - 1, m[3]))
+  || H.fechas.some(([re, fn]) => cut(re, m => dia(...fn(m)))) || cut(/\b(?:el )?(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\b/, m => /^(zh|zh-TW|ja|ko)$/.test(IDIOMA.cod) ? dia(m[2], m[1] - 1, m[3]) : dia(m[1], m[2] - 1, m[3]))
   || cut(H.semana[0], m => { d = add((H.semana[1](m) - base.getDay() + 7) % 7 || 7); });
   const x = t.replace(/\s+/g, ' ').replace(/^[\s,.:;、,。،।]+|[\s,.:;、,。،।]+$/g, '').replace(H.quita, '');
   return { d, h, x: (H.limpia || []).reduce((x, [re, por]) => x.replace(re, por), x) }; // «aramayı» se apunta «aramak»

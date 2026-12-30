@@ -9,7 +9,7 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win nsis --x64 --publish never",
-    "test": "node test/inicio.js && node test/agenda.js && node test/conexiones.js && node test/cuenta.js && node test/semana.js && node test/copias.js && node test/anterior.js && node test/enlaces.js && node test/seguridad.js && node test/piloto.js && node test/capacidad.js && node test/sol.js && node test/gmail.js && node test/ruta.js && node test/anual.js && node test/mando.js && node test/movil.js && node test/afinar.js && node test/maestro.js && node test/idiomas.js && node test/idiomas2.js && node test/idiomas3.js",
+    "test": "node test/inicio.js && node test/agenda.js && node test/conexiones.js && node test/cuenta.js && node test/semana.js && node test/copias.js && node test/anterior.js && node test/enlaces.js && node test/seguridad.js && node test/piloto.js && node test/capacidad.js && node test/sol.js && node test/gmail.js && node test/ruta.js && node test/anual.js && node test/mando.js && node test/movil.js && node test/afinar.js && node test/maestro.js && node test/idiomas.js && node test/idiomas2.js && node test/idiomas3.js && node test/idiomas4.js",
     "dist:mac": "electron-builder --mac --publish never"
   },
   "build": {
@@ -54,7 +54,16 @@
       "cs",
       "ro",
       "uk",
-      "el"
+      "el",
+      "hu",
+      "bg",
+      "hr",
+      "sr",
+      "sk",
+      "ca",
+      "th",
+      "zh-TW",
+      "zh_TW"
     ],
     "win": {
       "target": "nsis",
