@@ -189,6 +189,7 @@ dialog::backdrop{background:#101b343f;backdrop-filter:blur(5px)}
 .yQ>div{background:linear-gradient(142deg,var(--hA),var(--hB));color:#182438;border-radius:17px;padding:12px 14px}
 .yQ>div>b{font-size:14px}
 .yRow{display:grid;grid-template-columns:auto 32px minmax(0,1fr);gap:8px;align-items:center;margin-top:7px;font-size:14px}
+:root:lang(vi) :is(.summitText h2,#detail h3){font-family:Cambria,'Times New Roman',serif}/* Georgia descoloca los acentos dobles del vietnamita */:root:lang(hi) :is(h1,h2,h3){letter-spacing:normal}/* la raya del hindi va unida */
 :root:not(:lang(es)) .yRow{grid-template-columns:auto 40px minmax(0,1fr)}:root[dir=rtl] .yRow{grid-template-columns:auto 54px minmax(0,1fr)}
 .yRow input[type=text]{width:100%;background:#ffffffa1;color:#19273e;font-size:14px;padding:7px 10px;min-height:36px}
 .yRow input[type=text]::placeholder{color:#485467}

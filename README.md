@@ -37,7 +37,7 @@ Pulsa **Crear con Don Sol** en el tablero para empezar la entrevista con el guí
 
 ## Idiomas
 
-En **Ajustes → Idiomas** eliges español, inglés, francés, alemán, italiano, portugués, chino simplificado, japonés o árabe. También puedes elegirlo en la primera pantalla de la bienvenida. Las traducciones van dentro de la aplicación, así que funcionan sin internet ni IA, y también cambian la página del iPhone, las fechas y las órdenes que entiende Volta. Lo que hayas escrito tú no se traduce.
+En **Ajustes → Idiomas** eliges español, inglés, francés, alemán, italiano, portugués, chino simplificado, japonés, árabe, neerlandés, polaco, ruso, turco, coreano, hindi, indonesio o vietnamita. También puedes elegirlo en la primera pantalla de la bienvenida. Las traducciones van dentro de la aplicación, así que funcionan sin internet ni IA, y también cambian la página del iPhone, las fechas y las órdenes que entiende Volta. Lo que hayas escrito tú no se traduce.
 
 La voz de Don Sol depende de las voces instaladas en el ordenador para cada idioma. Cómo añadir un idioma: [Idiomas](docs/IDIOMAS.md).
 

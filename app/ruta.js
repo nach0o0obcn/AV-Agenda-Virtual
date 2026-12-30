@@ -207,10 +207,10 @@ const Ruta = (() => {
   function monthGoals(){
     const next=monthShift(period,1),list=S.month[period]||[],then=S.month[next]||[],left=next>=now.slice(0,7)&&period<=now.slice(0,7)?leftOf(period).length:0;
     const line=(o,b='')=>`<li>${b}<div class="rGrow">${esc(o[0])}<small>${esc(goal(o[3]?.m)?.n||tr('Objetivo propio'))}${o[2]&&!o[1]?tr(' · pasado al mes siguiente'):''}</small></div></li>`;
-    $('monthGoals').innerHTML=`<article>${title(tr`Objetivos de ${baja(monthName(period))}`,tr`<span class="note">${list.filter(o=>o[1]).length} de ${list.length}</span>`)}
+    $('monthGoals').innerHTML=`<article>${title(tr`Objetivos de ${bajaFecha(monthName(period))}`,tr`<span class="note">${list.filter(o=>o[1]).length} de ${list.length}</span>`)}
     <ul>${list.map((o,i)=>line(o,tr`<input type="checkbox" data-rmonth="${i}" ${o[1]?'checked':''} ${o[3]?.q&&period>now.slice(0,7)?'disabled':''} aria-label="Cumplido: ${esc(o[0])}">`)).join('')||tr('<li class="no">No había objetivos este mes.</li>')}</ul>
-    ${left?action('bring',tr`Pasar ${left===1?tr('el pendiente'):tr`los ${left} pendientes`} a ${baja(monthName(next))}`):''}</article>
-    <article>${title(tr`Ya previsto para ${baja(monthName(next))}`,link('goals',tr('Ver plan')))}<ul>${then.map(o=>line(o)).join('')||tr('<li class="no">Todavía nada.</li>')}</ul></article>`;
+    ${left?action('bring',tr`Pasar ${left===1?tr('el pendiente'):tr`los ${left} pendientes`} a ${bajaFecha(monthName(next))}`):''}</article>
+    <article>${title(tr`Ya previsto para ${bajaFecha(monthName(next))}`,link('goals',tr('Ver plan')))}<ul>${then.map(o=>line(o)).join('')||tr('<li class="no">Todavía nada.</li>')}</ul></article>`;
   }
   function yearDots(){
     const r=data(), today=now, selection=[['all',tr('Actividad')],['tasks',tr('Tareas')],['habits',tr('Hábitos')],['health',tr('Salud')],['cash',tr('Ahorro')]];

@@ -9,7 +9,7 @@ const main = () => who() === 'ambas' ? isC() : who();
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase();
 const isDate = d => /^\d{4}-\d\d-\d\d$/.test(d) && key(date(d)) === d, isHour = h => /^([01]\d|2[0-3]):[0-5]\d$/.test(h);
 const mins = h => +h.slice(0, 2) * 60 + +h.slice(3), hm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
-const nice = k => k === now ? tr('hoy') : baja(fmt(date(k), LONG));
+const nice = k => k === now ? tr('hoy') : bajaFecha(fmt(date(k), LONG));
 
 /* Robot */
 function place() {
@@ -50,12 +50,13 @@ function parseWhen(text) { // saca fecha y hora de una frase y devuelve el resto
   let t = ' ' + text + ' ', d = null, h = ''; const base = date(now), add = n => { const x = new Date(base); x.setDate(x.getDate() + n); return key(x); };
   const cut = (re, fn) => { const m = re.exec(norm(t)); if (!m || norm(t).length !== t.length) return false; const r = fn(m); if (r === false) return false; t = t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length); return true; };
   t = t.normalize('NFC');
-  t = t.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632); const H = HABLA, dia = (n, mo, año) => { n = +n; mo = +mo; let y = +año || base.getFullYear(), x = new Date(y, mo, n); if (x.getMonth() !== mo) return false; if (!año && key(x) < now) x = new Date(y + 1, mo, n); d = key(x); };
+  t = cifras(t); const H = HABLA, dia = (n, mo, año) => { n = +n; mo = +mo; let y = +año || base.getFullYear(), x = new Date(y, mo, n); if (x.getMonth() !== mo) return false; if (!año && key(x) < now) x = new Date(y + 1, mo, n); d = key(x); };
   cut(H.hora[0], m => { let [a, b, suelta] = H.hora[1](m); if (suelta && a >= 1 && a <= 6) a += 12; /* «a las 2» suele ser por la tarde */ if (a > 23 || b > 59) return false; h = pad(a) + ':' + pad(b); });
   cut(H.pasado, () => { d = add(2); }) || cut(H.manana, () => { d = add(1); }) || cut(H.hoy, () => { d = now; })
-  || H.fechas.some(([re, fn]) => cut(re, m => dia(...fn(m)))) || cut(/\b(?:el )?(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\b/, m => /^(zh|ja)$/.test(IDIOMA.cod) ? dia(m[2], m[1] - 1, m[3]) : dia(m[1], m[2] - 1, m[3]))
+  || H.fechas.some(([re, fn]) => cut(re, m => dia(...fn(m)))) || cut(/\b(?:el )?(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\b/, m => /^(zh|ja|ko)$/.test(IDIOMA.cod) ? dia(m[2], m[1] - 1, m[3]) : dia(m[1], m[2] - 1, m[3]))
   || cut(H.semana[0], m => { d = add((H.semana[1](m) - base.getDay() + 7) % 7 || 7); });
-  return { d, h, x: t.replace(/\s+/g, ' ').replace(/^[\s,.:;、,。،]+|[\s,.:;、,。،]+$/g, '').replace(H.quita, '') };
+  const x = t.replace(/\s+/g, ' ').replace(/^[\s,.:;、,。،।]+|[\s,.:;、,。،।]+$/g, '').replace(H.quita, '');
+  return { d, h, x: (H.limpia || []).reduce((x, [re, por]) => x.replace(re, por), x) }; // «aramayı» se apunta «aramak»
 }
 function addTask(x, d, h = '', c = 0, r = '', from, link) { const t = { id: uid(), x: x.slice(0, 160), d, h, c, r, done: [], skip: [], ...(from && { from }), ...link }; S.tasks.push(t); return t; }
 const overdue = () => S.tasks.filter(t => !t.r && t.d < now && !t.done.length);
@@ -119,7 +120,7 @@ function local(text) {
   else if (rapida === 1 || H.organiza.test(t)) return planDay();
   else if (rapida === 2 || H.pendiente.test(t)) { const o = overdue(), g = PER.flatMap(([p, n]) => goalsOf(p).filter(g => !g[1]).map(g => `${n}: ${g[0]}`)); return say([o.length ? tr`Atrasado:\n${o.map(t => t.x).join('\n')}` : tr('No tienes tareas atrasadas.'), g.length ? tr`Objetivos abiertos:\n${g.join('\n')}` : ''].filter(Boolean).join('\n\n'), lateButtons()); }
   if (o && (!H.objetivoPide || H.objetivoPide.test(o[0]))) { const p = H.periodo[o[1]], x = text.slice(o[0].length).trim(); (S[p][perKey(p)] ||= []).push([x, 0]); per = p; paint(); return say(tr`Objetivo añadido: ${x}.`); }
-  if (m || fin) { const w = parseWhen(m ? text.normalize('NFC').slice(m[0].length) : text.normalize('NFC').slice(0, fin.index)); if (!w.x) return say(tr('¿Qué quieres que apunte?')); const k = w.d || now; const s = addTask(w.x[0].toUpperCase() + w.x.slice(1), k, w.h); paint(); goTo(k); return say(tr`Apuntado para ${nice(k)}${w.h ? tr` a las ${w.h}` : ''}: ${s.x}.`, [[tr('Quitar'), () => { S.tasks = S.tasks.filter(t => t.id !== s.id); paint(); say(tr('Quitado.')); }]]); }
+  if (m || fin) { const w = parseWhen(m ? text.normalize('NFC').slice(m[0].length) : text.normalize('NFC').slice(0, fin.index)); if (!w.x) return say(tr('¿Qué quieres que apunte?')); const k = w.d || now; const s = addTask(w.x[0].toLocaleUpperCase(IDIOMA.loc) + w.x.slice(1), k, w.h); paint(); goTo(k); return say(tr`Apuntado para ${nice(k)}${w.h ? tr` a las ${w.h}` : ''}: ${s.x}.`, [[tr('Quitar'), () => { S.tasks = S.tasks.filter(t => t.id !== s.id); paint(); say(tr('Quitado.')); }]]); }
   say(tr('Sin una IA conectada entiendo órdenes sencillas:\n«Recuérdame llamar al banco mañana a las 10»\n«Objetivo de la semana: entrenar tres veces»\n«Resumen de hoy» u «Organiza mi día»\n\nPara hablar con normalidad, conecta ChatGPT o Claude.'), [[tr('Conectar una IA'), () => { tab = 'ia'; openSettings(); }]]);
 }
 

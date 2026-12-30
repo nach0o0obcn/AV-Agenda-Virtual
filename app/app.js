@@ -4,7 +4,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const pad = n => String(n).padStart(2, '0');
 const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const date = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
-const fmt = (d, o) => { const s = d.toLocaleDateString(IDIOMA.loc, o); return s[0].toUpperCase() + s.slice(1); };
+const fmt = (d, o) => { const s = d.toLocaleDateString(IDIOMA.loc, o); return s[0].toLocaleUpperCase(IDIOMA.loc) + s.slice(1); };
 const num = n => Number(n).toLocaleString(IDIOMA.loc, { useGrouping: 'always' });
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const LONG = { weekday: 'long', day: 'numeric', month: 'long' };

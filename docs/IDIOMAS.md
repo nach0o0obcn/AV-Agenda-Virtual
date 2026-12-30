@@ -2,16 +2,18 @@
 
 El español está escrito en el código. Los demás idiomas viven en `idiomas/<código>.json`, un archivo por idioma con el texto en español como clave y su traducción como valor. `{0}`, `{1}` marcan los datos que pone la aplicación y deben aparecer en la traducción.
 
-Incluidos: inglés (`en`), francés (`fr`), alemán (`de`), italiano (`it`), portugués (`pt`), chino simplificado (`zh`), japonés (`ja`) y árabe (`ar`, de derecha a izquierda). Las traducciones las ha hecho una IA y no las ha revisado una persona nativa.
+Incluidos: inglés (`en`), francés (`fr`), alemán (`de`), italiano (`it`), portugués (`pt`), chino simplificado (`zh`), japonés (`ja`), árabe (`ar`, de derecha a izquierda), neerlandés (`nl`), polaco (`pl`), ruso (`ru`), turco (`tr`), coreano (`ko`), hindi (`hi`), indonesio (`id`) y vietnamita (`vi`). Las traducciones las ha hecho una IA y no las ha revisado una persona nativa.
 
 ## Añadir un idioma
 
 1. Crea `idiomas/<código>.json` con las mismas claves que `idiomas/en.json`. No uses comillas dobles rectas, `<` ni `>` en las traducciones.
 2. Añádelo a `LISTA` en `app/idioma.js` y a `electronLanguages` en `package.json`.
 3. Escribe en `app/ordenes.js` cómo se dicen en ese idioma las órdenes de Volta: recordar, objetivo, resumen, fechas y horas. Incluye las frases de peligro que hacen que Don Sol deje la astrología y oriente hacia ayuda.
-4. Añade sus casos a `test/idiomas.js` y ejecuta `node test/idiomas.js`. Con `IDIOMAS=en,de` prueba solo esos.
+4. Añade sus casos a `test/idiomas.js` y ejecuta `node test/idiomas.js` y `node test/idiomas2.js` (la segunda mitad). Con `IDIOMAS=en,de` prueba solo esos.
 
 La prueba falla si falta o sobra un texto, si queda español en alguna pantalla, si un botón se corta o si una orden no se entiende. Si en el uso real faltara una traducción, se enseña el texto en español.
+
+Detalles por idioma: en polaco y ruso las cantidades se escriben «tareas: 5», porque el nombre cambia según el número. En turco, coreano, hindi y japonés el verbo va al final y la orden se reconoce por cómo termina la frase (`fin`). El vietnamita se compara sin tonos, salvo las frases de peligro que se confundirían con otras (`peligroExacto`).
 
 ## Lo que no se traduce
 
