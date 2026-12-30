@@ -6,7 +6,7 @@
 :root[data-light=day][data-skin=amanecer]{--wall:linear-gradient(140deg,#f8d3b8,#f5e1dc,#fcefd6)}
 :root[data-light=day][data-skin=oceano]{--wall:linear-gradient(130deg,#d3e2f5,#dfebf7,#dcf0e9)}
 :root[data-light=night]{color-scheme:dark;--glass:#28283dc9;--ink:#f7f4ff;--top:var(--ink);--sub:#c0bed2;--card:#26283df2;--line:#ece5ff22;--soft:#a5abed1e;--elev:0 16px 38px -20px #000b,inset 0 1px #ffffff18;--wall:radial-gradient(ellipse at 70% 105%,#834a4d,transparent 62%),linear-gradient(158deg,#111728,#36213c);--sky:#182448;--horizon:#876c99;--mist:#9286ab;--water:#433f73;--veil:#1b2441;--far:#5d5d89;--rock:#72749e;--shadowrock:#383e6a;--ice:#e1dcf3;--ridge:#434770;--forest:#282e59;--pine:#121f3e;--grass:#55517c;--meadow:#484d79}
-body{padding:18px var(--gutter) 0 calc(var(--side) + 2 * var(--gutter));font:15px/1.45 Figtree,"Segoe UI",sans-serif}
+body{padding:18px 0 0;padding-inline:calc(var(--side) + 2 * var(--gutter)) var(--gutter);font:15px/1.45 Figtree,"Segoe UI",sans-serif}
 .hills{display:none}
 button{transition:background .16s,box-shadow .16s,transform .15s}
 button:hover:not(:disabled){filter:brightness(.97)}
@@ -16,14 +16,14 @@ section,dialog,#sideAV,.summit,.habit,.rMetric,#routeBody article,.rWeek{border-
 [data-light=night] :is(.txt,.gtag){color:#e1d8ff}
 [data-light=night] .cal .now{box-shadow:inset 0 0 0 2px #c6b3f4}
 [data-light=night] option{background:#24263d;color:white}
-#sideAV{position:fixed;left:var(--gutter);top:20px;bottom:20px;width:var(--side);padding:22px 13px 12px;z-index:15;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin;background:var(--glass);backdrop-filter:blur(28px) saturate(135%)}
+#sideAV{position:fixed;inset-inline-start:var(--gutter);top:20px;bottom:20px;width:var(--side);padding:22px 13px 12px;z-index:15;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin;background:var(--glass);backdrop-filter:blur(28px) saturate(135%)}
 #sideAV .yearBrand{font:normal 42px/1.05 Georgia,serif;letter-spacing:-2px;padding:3px 12px 5px}
 #sideAV #hi{font:700 12px/1.4 Figtree,sans-serif;letter-spacing:.8px;color:var(--sub);padding:0 12px 24px;overflow-wrap:anywhere;background:none}
 #rLinks{display:grid;gap:4px;padding-bottom:16px}
-#sideAV button{display:flex;align-items:center;gap:12px;padding:0 13px;min-height:44px;text-align:left;border-radius:14px;font-weight:600;width:100%;font-size:15px}
+#sideAV button{display:flex;align-items:center;gap:12px;padding:0 13px;min-height:44px;text-align:start;border-radius:14px;font-weight:600;width:100%;font-size:15px}
 #sideAV button:hover{background:var(--soft)}
 #sideAV [aria-current=page]{background:var(--card);box-shadow:0 4px 14px #23344b14,0 1px 3px #3447710d}
-#sideAV button[aria-current=page]::after{content:'';margin-left:auto;background:var(--ac);width:6px;height:6px;flex-shrink:0;border-radius:50%}
+#sideAV button[aria-current=page]::after{content:'';margin-inline-start:auto;background:var(--ac);width:6px;height:6px;flex-shrink:0;border-radius:50%}
 #sideAV svg,#routeBody button svg,header svg{width:20px;height:20px;flex:none}
 #settings{margin-top:auto}
 #sideAV #whoAV{margin-top:10px;padding:11px 6px;border-top:1px solid var(--line);border-radius:0}
@@ -46,11 +46,11 @@ body:not([data-page=home]) #routeBody{padding-bottom:18px}
 .avValley{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 [data-light=day] .nightStars{display:none}
 [data-light=night] .avClouds{opacity:.12}
-.summitText{width:49%;max-width:550px}
+.summitText{width:49%;max-width:550px}[dir=rtl] .avValley{transform:scaleX(-1)}
 .summitText>small{font-size:11px;font-weight:750;letter-spacing:2px;opacity:.76}
 .summitText h2{font:normal clamp(38px,4.1vw,76px)/1.01 Georgia,serif;letter-spacing:-.043em;margin:12px 0 21px}
-.summitText button,.skyPill{border-radius:22px;display:flex;align-items:center;gap:7px;background:var(--glass);padding:9px 16px;box-shadow:0 2px 8px #2a293815;text-align:left;font-weight:650;font-size:14px;backdrop-filter:blur(14px);max-width:100%;white-space:normal}
-.skyPill{position:absolute;top:18px;right:18px}
+.summitText button,.skyPill{border-radius:22px;display:flex;align-items:center;gap:7px;background:var(--glass);padding:9px 16px;box-shadow:0 2px 8px #2a293815;text-align:start;font-weight:650;font-size:14px;backdrop-filter:blur(14px);max-width:100%;white-space:normal}
+.skyPill{position:absolute;top:18px;inset-inline-end:18px}
 .rTitle{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .rTitle h2{font-weight:720;font-size:21px;letter-spacing:-.55px;margin:0}
 #routeBody>.rTitle,#habitCards>.rTitle:first-child{margin:14px 0 15px}
@@ -65,7 +65,7 @@ body:not([data-page=home]) #routeBody{padding-bottom:18px}
 .hue1{--hA:#ffedb9;--hB:#ffcf80}
 .hue2{--hA:#d4f4d8;--hB:#99dfc4}
 .hue3{--hA:#daebff;--hB:#a8c9fa}
-.habit,.quarters>div{background:linear-gradient(142deg,var(--hA),var(--hB));color:#182438;text-align:left;overflow:hidden}
+.habit,.quarters>div{background:linear-gradient(142deg,var(--hA),var(--hB));color:#182438;text-align:start;overflow:hidden}
 .habit{min-height:143px;display:grid;gap:13px;grid-template-rows:auto 1fr auto;padding:16px 18px;font-size:17px}
 .habit>span,.habit small{display:flex;align-items:center;justify-content:space-between}
 .habit>span>svg:first-child{box-sizing:content-box;padding:7px;background:#ffffffa8;border-radius:13px}
@@ -97,7 +97,7 @@ body:not([data-page=home]) #routeBody{padding-bottom:18px}
 .rTitle input[type=date]{min-height:34px}
 .rRingBlock,.savings{display:flex;align-items:center;gap:8%;flex-wrap:wrap}
 .rRingBlock svg{width:47%;max-width:245px}
-.rDot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.rDot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:4px}
 .weekBars{display:flex;gap:6px}
 .weekBars button{flex:1;font-size:12px;padding:0}
 .weekBars span{height:117px;display:flex;align-items:end;gap:3px;border-bottom:1px solid var(--line);margin-bottom:6px}
@@ -110,7 +110,7 @@ body:not([data-page=home]) #routeBody{padding-bottom:18px}
 .quarters>div{padding:15px;border-radius:17px}
 .quarters input[type=text]{background:#ffffffa1;margin-bottom:12px;color:#19273e}
 .quarters input::placeholder{color:#485467}
-.roadGoal{display:block;width:100%;text-align:left;padding:13px 0;border-top:1px solid var(--line)}
+.roadGoal{display:block;width:100%;text-align:start;padding:13px 0;border-top:1px solid var(--line)}
 .dotsGrid{margin:26px 0 12px;gap:27px}
 .rDotMonth>div{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:10px}
 .rDotMonth button,.rDotMonth span{font-size:11px;padding:0}
@@ -142,6 +142,7 @@ body.sizing #sideAV{display:none}
 body.sizing header{padding-bottom:0}
 body.sizing #grid{margin-top:0}
 #tabs{flex-wrap:wrap}
+#tabs button{flex:1 1 auto;padding:0 10px;white-space:nowrap}
 #rPreferences .rField{display:grid}
 #rPreferences input:not([type=checkbox]){width:100%}
 #rPreferences .rFull{margin-top:8px}
@@ -183,11 +184,12 @@ dialog::backdrop{background:#101b343f;backdrop-filter:blur(5px)}
 .yr summary::before{content:'›';font-size:20px;line-height:1;transition:rotate .15s}
 .yr[open] summary::before{rotate:90deg}
 .yr summary b{flex:1}
-.yr summary small{color:var(--sub);text-align:right;font-size:14px}
+.yr summary small{color:var(--sub);text-align:end;font-size:14px}
 .yQ{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0}
 .yQ>div{background:linear-gradient(142deg,var(--hA),var(--hB));color:#182438;border-radius:17px;padding:12px 14px}
 .yQ>div>b{font-size:14px}
 .yRow{display:grid;grid-template-columns:auto 32px minmax(0,1fr);gap:8px;align-items:center;margin-top:7px;font-size:14px}
+:root:not(:lang(es)) .yRow{grid-template-columns:auto 40px minmax(0,1fr)}:root[dir=rtl] .yRow{grid-template-columns:auto 54px minmax(0,1fr)}
 .yRow input[type=text]{width:100%;background:#ffffffa1;color:#19273e;font-size:14px;padding:7px 10px;min-height:36px}
 .yRow input[type=text]::placeholder{color:#485467}
 .quarters select{background:#ffffffa1;color:#19273e;width:100%;margin-bottom:12px}

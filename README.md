@@ -33,6 +33,14 @@ En el instalador de Windows puedes marcar **Configurar Gmail al abrir AV**. Tamb
 
 Pulsa **Crear con Don Sol** en el tablero para empezar la entrevista con el guía animado. Las preguntas enlazan imágenes, metas, carta natal opcional y pasos de 15 minutos. Toca la escena de cristal para leer el mensaje del día. **Mi semana** abre una reflexión local voluntaria. Si tienes una IA conectada, Don Sol puede hacerte unas preguntas más y proponerte pasos y fotos, que revisas antes de crear nada. Es opcional. [Guía, fuentes y privacidad](docs/DON-SOL.md).
 
+**Hablar con Don Sol** abre un chat con una enseñanza de astrología al día según tu signo, un seguimiento semanal y un botón para escuchar cada mensaje suyo con voz de hombre mayor. Funciona sin IA; con ella, conversa con libertad.
+
+## Idiomas
+
+En **Ajustes → Idiomas** eliges español, inglés, francés, alemán, italiano, portugués, chino simplificado, japonés o árabe. También puedes elegirlo en la primera pantalla de la bienvenida. Las traducciones van dentro de la aplicación, así que funcionan sin internet ni IA, y también cambian la página del iPhone, las fechas y las órdenes que entiende Volta. Lo que hayas escrito tú no se traduce.
+
+La voz de Don Sol depende de las voces instaladas en el ordenador para cada idioma. Cómo añadir un idioma: [Idiomas](docs/IDIOMAS.md).
+
 ## Empezar
 
 En Windows abre el acceso directo «AV» si ya tienes el piloto local. Si trabajas con el código, sigue los comandos de desarrollo de abajo.

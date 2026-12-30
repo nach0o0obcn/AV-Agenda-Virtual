@@ -7,8 +7,8 @@
     const free = gaps.reduce((sum,[a,b]) => sum + b - a, 0);
     const longest = gaps.reduce((max,[a,b]) => Math.max(max, b - a), 0);
     const work = tasks.reduce((sum,t) => sum + taskMinutes(t), 0);
-    $('freeTime').textContent = free + ' min libres';
-    $('workTime').textContent = work + ' min sin asignar';
+    $('freeTime').textContent = tr`${free} min libres`;
+    $('workTime').textContent = tr`${work} min sin asignar`;
     $('dayTrack').replaceChildren(...gaps.map(([a,b]) => {
       const bar = document.createElement('i');
       bar.style.left = (a - from) * 100 / (end - from) + '%';
@@ -16,14 +16,14 @@
       bar.title = hm(a) + ' – ' + hm(b);
       return bar;
     }));
-    const missing = work > free ? 'Te faltan al menos ' + (work - free) + ' min.' :
-      tasks.some(t => taskMinutes(t) > longest) ? 'Hay tareas que necesitan más tiempo seguido.' : '';
-    $('balance').textContent = [missing, longest ? 'Mayor hueco de hoy · ' + longest + ' min' :
-      'Sin huecos dentro de tu horario.'].filter(Boolean).join(' ');
-    const notes = ['Cálculo local hasta las ' + S.me.to + ' con los datos de AV.'];
-    if (tasks.some(t => !t.duration && !t.g?.min)) notes.push('Sin duración se estiman 45 min.');
-    if (events.some(e => e.all && e.d <= now && now <= e.e)) notes.push('Los eventos de todo el día no reservan horas.');
-    if (accounts.length && (syncing || secErr)) notes.push('Las citas podrían estar incompletas.');
+    const missing = work > free ? tr`Te faltan al menos ${work - free} min.` :
+      tasks.some(t => taskMinutes(t) > longest) ? tr('Hay tareas que necesitan más tiempo seguido.') : '';
+    $('balance').textContent = [missing, longest ? tr`Mayor hueco de hoy · ${longest} min` :
+      tr('Sin huecos dentro de tu horario.')].filter(Boolean).join(' ');
+    const notes = [tr`Cálculo local hasta las ${S.me.to} con los datos de AV.`];
+    if (tasks.some(t => !t.duration && !t.g?.min)) notes.push(tr('Sin duración se estiman 45 min.'));
+    if (events.some(e => e.all && e.d <= now && now <= e.e)) notes.push(tr('Los eventos de todo el día no reservan horas.'));
+    if (accounts.length && (syncing || secErr)) notes.push(tr('Las citas podrían estar incompletas.'));
     $('focusNote').textContent = notes.join(' ');
   }
 
@@ -56,25 +56,25 @@
     selectedDay = now;
     $('focusOther').hidden = options.length < 2;
     $('focusDone').hidden = !selected && !!open.length;
-    $('focusDone').textContent = selected ? 'Marcar como hecha' : 'Añadir tarea';
+    $('focusDone').textContent = selected ? tr('Marcar como hecha') : tr('Añadir tarea');
     const title = document.createElement('h3'), why = document.createElement('p');
     if (selected) {
       const g = goal(selected.m);
       title.textContent = selected.x;
-      why.textContent = [taskMinutes(selected) + ' min', selected.h ? 'En curso desde las ' + selected.h : 'Cabe en tu hueco actual',
-        g && 'Avanza en «' + g.n + '»', g?.f && g.f <= now && 'Plazo alcanzado'].filter(Boolean).join(' · ');
+      why.textContent = [taskMinutes(selected) + ' min', selected.h ? tr`En curso desde las ${selected.h}` : tr('Cabe en tu hueco actual'),
+        g && tr`Avanza en «${g.n}»`, g?.f && g.f <= now && tr('Plazo alcanzado')].filter(Boolean).join(' · ');
     } else {
-      title.textContent = !open.length ? 'Sin tareas pendientes para hoy' : 'Ahora no hay una tarea que encaje';
+      title.textContent = !open.length ? tr('Sin tareas pendientes para hoy') : tr('Ahora no hay una tarea que encaje');
       if (choices.length) {
         const { t, start } = choices[0];
-        why.textContent = 'Próximo hueco · ' + hm(start) + ' – ' + hm(start + taskMinutes(t)) + ' · ' + t.x;
+        why.textContent = tr`Próximo hueco · ${hm(start)} – ${hm(start + taskMinutes(t))} · ${t.x}`;
       } else {
-        why.textContent = !open.length ? 'Añade un paso pequeño para una de tus metas.' :
-          at >= end ? 'Tu horario de hoy ha terminado.' : !gaps.length ? 'Tu agenda está ocupada.' :
-          !flexible.length ? 'Revisa las tareas con hora en la agenda.' :
-          low && !flexible.some(t => t.energy === 'low') ? 'Prueba a quitar el filtro de energía.' :
+        why.textContent = !open.length ? tr('Añade un paso pequeño para una de tus metas.') :
+          at >= end ? tr('Tu horario de hoy ha terminado.') : !gaps.length ? tr('Tu agenda está ocupada.') :
+          !flexible.length ? tr('Revisa las tareas con hora en la agenda.') :
+          low && !flexible.some(t => t.energy === 'low') ? tr('Prueba a quitar el filtro de energía.') :
           flexible.some(t => (!low || t.energy === 'low') && gaps.some(([a,b]) => b - a >= taskMinutes(t))) ?
-            'Prueba con más minutos.' : 'Divide una tarea en pasos más cortos o déjala para otro día.';
+            tr('Prueba con más minutos.') : tr('Divide una tarea en pasos más cortos o déjala para otro día.');
       }
     }
     $('focusChoice').replaceChildren(title, why);
@@ -97,7 +97,7 @@
     const before = JSON.stringify(S);
     setDone(selected, now, true);
     paint();
-    if (savedLocally) removed('Tarea completada', before);
+    if (savedLocally) removed(tr('Tarea completada'), before);
   };
-  api.onBackupError(() => message('No se pudo guardar la copia del día. Revisa el espacio disponible.'));
+  api.onBackupError(() => message(tr('No se pudo guardar la copia del día. Revisa el espacio disponible.')));
 })();

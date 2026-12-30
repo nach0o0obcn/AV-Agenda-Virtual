@@ -10,8 +10,8 @@ const copias = require('./lib/copias');
 const anterior = require('./lib/anterior');
 const version = require('./lib/version');
 const movil = require('./lib/movil');
+const idioma = require('./lib/idioma'), { tr } = idioma, { LISTA } = require('./app/idioma');
 
-app.commandLine.appendSwitch('lang', 'es');
 if (process.env.AGENDA_DATOS) app.setPath('userData', process.env.AGENDA_DATOS); // solo para pruebas
 
 const WEBS = {
@@ -26,6 +26,7 @@ if (!process.env.AGENDA_DATOS) {
   fs.mkdirSync(profile, { recursive: true });
   app.setPath('userData', profile);
 }
+app.commandLine.appendSwitch('lang', (c => c === 'es' ? c : LISTA.find(l => l[0] === c)[2].split('-u-')[0])(idioma.abre(app.getPath('userData')))); // también para los controles de fecha
 const dir = () => app.getPath('userData');
 const file = () => path.join(dir(), 'agenda.json');
 const photos = () => path.join(dir(), 'fotos');
@@ -65,6 +66,7 @@ ipcMain.handle('photo:set', (_e, id, url) => {
   fs.writeFileSync(path.join(photos(), `${id}.jpg`), Buffer.from(url.slice(head.length), 'base64'));
   return true;
 });
+ipcMain.on('idioma', e => { e.returnValue = idioma.idioma(); });
 ipcMain.handle('open', (_e, name) => Object.hasOwn(WEBS, name) && shell.openExternal(WEBS[name]));
 
 // Conexiones. Cada respuesta es { ok } o { error } con un texto que se puede enseñar tal cual.
@@ -72,8 +74,8 @@ const safe = (name, fn) => ipcMain.handle(name, async (_e, ...a) => { try { retu
 let toolId = 0; const waiting = new Map();
 ipcMain.on('tool:done', (_e, id, r) => { waiting.get(id)?.(r); waiting.delete(id); });
 const pedir = (canal, tope) => (name, input) => new Promise((res, rej) => { // las acciones las valida y ejecuta la ventana
-  if (!win || win.isDestroyed()) return rej(new Error('La aplicación se está cerrando.'));
-  const id = ++toolId; let t; if (tope) t = setTimeout(() => { waiting.delete(id); rej(new Error('La agenda no responde. Mira el ordenador.')); }, tope);
+  if (!win || win.isDestroyed()) return rej(new Error(tr('La aplicación se está cerrando.')));
+  const id = ++toolId; let t; if (tope) t = setTimeout(() => { waiting.delete(id); rej(new Error(tr('La agenda no responde. Mira el ordenador.'))); }, tope);
   waiting.set(id, r => { clearTimeout(t); if (r.error) rej(new Error(r.error)); else res(r.ok); }); win.webContents.send(canal, id, name, input);
 }), runTool = pedir('tool:run'), pideMovil = pedir('movil:pide', 7000);
 let despierto = null;
@@ -89,6 +91,7 @@ safe('ai:anual', (p, info) => ai.anual(p, info));
 safe('ai:preguntas', (p, info) => ai.preguntas(p, info));
 safe('ai:afinar', (p, info) => ai.afinar(p, info));
 safe('ai:elegir', (p, metas) => ai.elegir(p, metas));
+safe('ai:sol', (p, info) => ai.sol(p, info));
 safe('ai:stop', () => ai.stop());
 safe('ai:nueva', () => ai.nueva());
 // Copias de los datos personales. Viven en este ordenador, nunca en el repositorio.
@@ -100,17 +103,18 @@ safe('anterior', () => anterior.ver());
 safe('anterior:traer', () => anterior.traer(dir(), file(), photos()));
 safe('version', () => version.mirar());
 safe('version:abrir', v => shell.openExternal(version.pagina(String(v))));
+safe('idioma:elegir', cod => { idioma.elige(cod); menu(); setTimeout(() => win.reload(), 50); return true; });
 safe('recargar', () => { setTimeout(() => win.reload(), 50); return true; });
-safe('copias:guardar', async () => { const r = await dialog.showSaveDialog(win, { title: 'Guardar mis datos', defaultPath: `Mi AV - Agenda Virtual ${new Date().toLocaleDateString('sv')}.agenda`, filters: [{ name: 'Copia de AV - Agenda Virtual', extensions: ['agenda'] }] }); if (r.canceled) return false; fs.writeFileSync(r.filePath, copias.empaquetar(file(), photos())); return true; });
-safe('copias:abrir', async () => { const r = await dialog.showOpenDialog(win, { title: 'Abrir una copia', filters: [{ name: 'Copia de AV - Agenda Virtual', extensions: ['agenda'] }], properties: ['openFile'] }); if (r.canceled) return false; copias.abrir(dir(), file(), photos(), fs.readFileSync(r.filePaths[0], 'utf8')); return true; });
+safe('copias:guardar', async () => { const r = await dialog.showSaveDialog(win, { title: tr('Guardar mis datos'), defaultPath: tr`Mi AV - Agenda Virtual ${new Date().toLocaleDateString('sv')}.agenda`, filters: [{ name: tr('Copia de AV - Agenda Virtual'), extensions: ['agenda'] }] }); if (r.canceled) return false; fs.writeFileSync(r.filePath, copias.empaquetar(file(), photos())); return true; });
+safe('copias:abrir', async () => { const r = await dialog.showOpenDialog(win, { title: tr('Abrir una copia'), filters: [{ name: tr('Copia de AV - Agenda Virtual'), extensions: ['agenda'] }], properties: ['openFile'] }); if (r.canceled) return false; copias.abrir(dir(), file(), photos(), fs.readFileSync(r.filePaths[0], 'utf8')); return true; });
 safe('ai:check', () => cuenta.check());
-safe('ai:login', async p => { const f = cuenta.login(p === 'codex' ? 'codex' : 'claude'); if (process.env.AGENDA_DATOS) return true; const e = await shell.openPath(f); if (e) throw new Error('No he podido abrir la ventana para entrar en tu cuenta.'); return true; });
+safe('ai:login', async p => { const f = cuenta.login(p === 'codex' ? 'codex' : 'claude'); if (process.env.AGENDA_DATOS) return true; const e = await shell.openPath(f); if (e) throw new Error(tr('No he podido abrir la ventana para entrar en tu cuenta.')); return true; });
 safe('ai:use', p => ai.use(p));
 safe('ai:plan', (p, metas) => ai.plan(p, metas));
 // Fotos: la ventana solo maneja identificadores; las direcciones se quedan aquí.
 const found = new Map();
 safe('fotos:buscar', async (q, ver) => { const l = await fotos.buscar(q); if (found.size > 3000) found.clear(); l.forEach(f => found.set(f.id, f)); return (ver ? await fotos.minis(l.slice(0, 12)) : l).map(({ url, mini, ...f }) => f); });
-safe('fotos:bajar', id => { const f = found.get(id); if (!f) throw new Error('Vuelve a buscar esa foto.'); return fotos.bajar(f.url, f.mini); });
+safe('fotos:bajar', id => { const f = found.get(id); if (!f) throw new Error(tr('Vuelve a buscar esa foto.')); return fotos.bajar(f.url, f.mini); });
 safe('fotos:web', u => { if (fotos.webOk(u)) shell.openExternal(u); });
 safe('fotos:google', q => googleImages(String(q)));
 safe('carta', d => carta.calcular(d));
@@ -122,7 +126,7 @@ safe('ai:remove', p => ai.remove(p));
 safe('ai:chat', (p, text, tools) => ai.chat(p, text, tools, runTool));
 safe('ai:brief', (p, info) => ai.brief(p, info));
 safe('g:client', async () => {
-  const r = await dialog.showOpenDialog(win, { title: 'Elige el archivo JSON de Google', filters: [{ name: 'JSON', extensions: ['json'] }], properties: ['openFile'] });
+  const r = await dialog.showOpenDialog(win, { title: tr('Elige el archivo JSON de Google'), filters: [{ name: 'JSON', extensions: ['json'] }], properties: ['openFile'] });
   if (r.canceled) return false; google.setClient(fs.readFileSync(r.filePaths[0], 'utf8')); return true;
 });
 safe('g:cancel', () => google.cancel());
@@ -141,17 +145,18 @@ function googleImages(q) {
   gwin?.close();
   return new Promise(done => {
     const ses = session.fromPartition('persist:google-imagenes'); ses.setPermissionRequestHandler((_w, _p, cb) => cb(false));
-    const title = 'Botón derecho sobre una foto → Poner en mi vision board', w = gwin = new BrowserWindow({ parent: win, width: 1100, height: 780, title, icon: path.join(__dirname, 'app', 'icon.png'), webPreferences: { session: ses, sandbox: true, contextIsolation: true, nodeIntegration: false } });
+    const title = tr('Botón derecho sobre una foto → Poner en mi vision board'), w = gwin = new BrowserWindow({ parent: win, width: 1100, height: 780, title, icon: path.join(__dirname, 'app', 'icon.png'), webPreferences: { session: ses, sandbox: true, contextIsolation: true, nodeIntegration: false } });
     let out = null; w.on('page-title-updated', e => e.preventDefault());
     w.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); w.webContents.on('will-navigate', (e, u) => { if (!/^https:\/\/([a-z]+\.)*google\.[a-z.]+\//.test(u)) e.preventDefault(); });
-    w.webContents.on('context-menu', (_e, m) => { if (m.mediaType !== 'image') return; Menu.buildFromTemplate([{ label: 'Poner en mi vision board', click: async () => {
-      try { out = /^data:image\/(jpeg|png|webp|gif);base64,/.test(m.srcURL) ? m.srcURL : await fotos.read(await ses.fetch(fotos.safe(m.srcURL))); w.close(); } catch { dialog.showMessageBox(w, { message: 'Esa foto no se deja copiar. Prueba con otra.' }); }
+    w.webContents.on('context-menu', (_e, m) => { if (m.mediaType !== 'image') return; Menu.buildFromTemplate([{ label: tr('Poner en mi vision board'), click: async () => {
+      try { out = /^data:image\/(jpeg|png|webp|gif);base64,/.test(m.srcURL) ? m.srcURL : await fotos.read(await ses.fetch(fotos.safe(m.srcURL))); w.close(); } catch { dialog.showMessageBox(w, { message: tr('Esa foto no se deja copiar. Prueba con otra.') }); }
     } }]).popup({ window: w }); });
     w.on('closed', () => { if (gwin === w) gwin = null; done(out); });
-    w.loadURL('https://www.google.com/search?' + new URLSearchParams({ udm: '2', hl: 'es', q })).catch(() => { });
+    w.loadURL('https://www.google.com/search?' + new URLSearchParams({ udm: '2', hl: idioma.idioma().cod, q })).catch(() => { });
   });
 }
 
+const menu = () => Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate(require('./menu-mac')()) : null);
 function create() {
   cuenta.setup(dir(), require('./lib/tools'), runTool);
   win = new BrowserWindow({
@@ -176,6 +181,6 @@ else {
       catch { win?.webContents.send('backup:error'); }
     }, 30 * 60 * 1000);
     daily.unref();
-     Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate(require('./menu-mac')) : null); create(); });
+     menu(); create(); });
   app.on('window-all-closed', () => app.quit()); app.on('will-quit', () => { movil.cierra(); cuenta.stop(); });
 }

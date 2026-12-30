@@ -29,7 +29,7 @@ function setObj(o, on) {
 const upcoming = (g, p) => { for (let n = 0; n < 45; n++) { const k = NEXT(n), t = on(k).find(t => t.m === g.id && (!p || t.p === p) && !t.done.includes(k)); if (t) return { t, k }; } return null; };
 function nextOf(g) { // el siguiente paso real de una meta
   if (finished(g)) return null; if (g.k === 'pasos') { const s = g.s.find(s => !s[1]); return s ? { x: s[0], p: s[2] } : null; }
-  return { x: g.k === 'euros' ? `Apartar dinero: ${g.n}` : g.u === '€' ? `Dedicar una hora a: ${g.n}` : g.n, p: '' };
+  return { x: g.k === 'euros' ? tr`Apartar dinero: ${g.n}` : g.u === '€' ? tr`Dedicar una hora a: ${g.n}` : g.n, p: '' };
 }
 function slot(k, len = 60, extra = []) { // primer hueco libre, a la hora en que la persona rinde mejor si se puede
   const from = mins(S.me.from), to = mins(S.me.to), n = new Date(), min = k === now ? Math.max(from, Math.ceil((n.getHours() * 60 + n.getMinutes() + 15) / 15) * 15) : from, used = [...busyIntervals(k, 0, 1440), ...extra];
@@ -37,15 +37,15 @@ function slot(k, len = 60, extra = []) { // primer hueco libre, a la hora en que
 }
 function drawNext(g) {
   const n = nextOf(g), u = n && upcoming(g, n.p), w = goalsOf('week').some(o => n && o[3]?.m === g.id && (o[3].p || '') === n.p), d = g.f ? daysTo(g.f) : null;
-  $('gnext').innerHTML = (n ? `<p><small>Próximo paso</small><b>${esc(n.x)}</b>${u ? `<span class="okk">${esc(fmt(date(u.k), LONG))}${u.t.h ? ', ' + u.t.h : ''}</span>` : ''}</p><div class="row">${u ? '' : '<button class="go" id="gplan">Ponerle día y hora</button>'}${w ? '' : '<button class="soft" id="gweek">Objetivo de esta semana</button>'}</div>` : `<p><b>${finished(g) ? '¡Meta cumplida!' : 'Añade el próximo paso en «Ver seguimiento».'}</b></p>`)
-    + (g.f || g.si ? `<p class="note">${g.f ? `Fecha límite: ${fmt(date(g.f), { day: 'numeric', month: 'long', year: 'numeric' }).toLowerCase()}${finished(g) ? '' : d < 0 ? ` (pasó hace ${-d} días)` : d === 0 ? ' (hoy)' : ` (faltan ${d} días)`}. ` : ''}${g.si ? `Si ${esc(g.si)}, haré esto: ${esc(g.haz)}.` : ''}</p>` : '<button class="txt" id="gfull">Añadir fecha límite y plan</button>');
+  $('gnext').innerHTML = (n ? tr`<p><small>Próximo paso</small><b>${esc(n.x)}</b>${u ? `<span class="okk">${esc(fmt(date(u.k), LONG))}${u.t.h ? ', ' + u.t.h : ''}</span>` : ''}</p><div class="row">${u ? '' : tr('<button class="go" id="gplan">Ponerle día y hora</button>')}${w ? '' : tr('<button class="soft" id="gweek">Objetivo de esta semana</button>')}</div>` : `<p><b>${finished(g) ? tr('¡Meta cumplida!') : tr('Añade el próximo paso en «Ver seguimiento».')}</b></p>`)
+    + (g.f || g.si ? `<p class="note">${g.f ? tr`Fecha límite: ${baja(fmt(date(g.f), { day: 'numeric', month: 'long', year: 'numeric' }))}${finished(g) ? '' : d < 0 ? tr` (pasó hace ${-d} días)` : d === 0 ? tr(' (hoy)') : tr` (faltan ${d} días)`}. ` : ''}${g.si ? tr`Si ${esc(g.si)}, haré esto: ${esc(g.haz)}.` : ''}</p>` : tr('<button class="txt" id="gfull">Añadir fecha límite y plan</button>'));
 }
 function planGoal(g) {
   if (document.body.dataset.page==='vision') Ruta.visit('calendar');
   const n = nextOf(g); if (!n) return; let k = now, h = ''; for (let i = 0; i < 7 && !h; i++) { k = NEXT(i); h = slot(k); }
-  resetTask(); goTo(k); $('tt').value = n.x; $('td').value = k; $('th').value = h; $('tc').value = catOf(g); $('tmeta').value = g.id; $('tmeta').dataset.p = n.p; $('tt').scrollIntoView({ block: 'center' }); $('tgo').focus(); message('Te propongo este hueco. Cámbialo si quieres y pulsa «Agendar».');
+  resetTask(); goTo(k); $('tt').value = n.x; $('td').value = k; $('th').value = h; $('tc').value = catOf(g); $('tmeta').value = g.id; $('tmeta').dataset.p = n.p; $('tt').scrollIntoView({ block: 'center' }); $('tgo').focus(); message(tr('Te propongo este hueco. Cámbialo si quieres y pulsa «Agendar».'));
 }
-const drawMetas = () => { const v = $('tmeta').value; $('tmeta').innerHTML = '<option value="">Sin meta</option>' + S.goals.map(g => `<option value="${esc(g.id)}">Meta: ${esc(g.n)}</option>`).join(''); $('tmeta').value = goal(v) ? v : ''; };
+const drawMetas = () => { const v = $('tmeta').value; $('tmeta').innerHTML = tr`<option value="">Sin meta</option>${S.goals.map(g => tr`<option value="${esc(g.id)}">Meta: ${esc(g.n)}</option>`).join('')}`; $('tmeta').value = goal(v) ? v : ''; };
 
 /* Registro: cada cambio de Volta guarda cómo estaba antes, y se puede deshacer uno a uno */
 let turn = [], count = 0, gop = null, snap0 = null, chain = Promise.resolve();
@@ -67,7 +67,7 @@ async function undoEntry(e) {
     delete t.g; delete expected.g;
     return JSON.stringify(t) !== JSON.stringify(expected);
   });
-  if (changed) throw new Error(`«${e.x}» ha cambiado después, así que no lo toco.`);
+  if (changed) throw new Error(tr`«${e.x}» ha cambiado después, así que no lo toco.`);
   if (e.g) {
     if (e.g.old) {
       const result = await api.writeEvent(e.g.a, e.g.id, times(e.g.old.x, e.g.old.d, e.g.old.h, e.g.old.min), e.g.tag);
@@ -81,9 +81,9 @@ async function undoEntry(e) {
     else if (k === 'sabe') S.me.sabe = v; else if (v) S[k][id] = v; else delete S[k][id]; }
   S.reg = S.reg.filter(r => r.id !== e.id); await loadPics(); paint(); if (e.g || linked.size) await sync(true);
 }
-async function undoTurn(l) { const bad = []; for (const e of [...l].reverse()) try { await undoEntry(e); } catch (x) { bad.push(x.message); } say(bad.length ? bad.join('\n') : 'Deshecho.'); }
+async function undoTurn(l) { const bad = []; for (const e of [...l].reverse()) try { await undoEntry(e); } catch (x) { bad.push(x.message); } say(bad.length ? bad.join('\n') : tr('Deshecho.')); }
 const loadPics = () => Promise.all(S.goals.map(g => g.p).filter(p => p && !pics[p]).map(async p => { pics[p] = await api.photo(p); }));
-function drawReg() { const l = [...S.reg].reverse().slice(0, 20); $('reg').hidden = !l.length; $('regl').innerHTML = l.map(e => `<li><p>${esc(e.x)}<small>${new Date(e.t).toLocaleString('es-ES', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}${e.g ? ' · Google' : ''}</small></p><button class="soft" data-un="${e.id}">Deshacer</button></li>`).join(''); }
+function drawReg() { const l = [...S.reg].reverse().slice(0, 20); $('reg').hidden = !l.length; $('regl').innerHTML = l.map(e => tr`<li><p>${esc(e.x)}<small>${new Date(e.t).toLocaleString(IDIOMA.loc, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}${e.g ? tr(' · Google') : ''}</small></p><button class="soft" data-un="${e.id}">Deshacer</button></li>`).join(''); }
 
 /* Tareas enlazadas con Google: el cambio viaja en los dos sentidos */
 const linkDiff = t => t.g?.d && (t.x !== t.g.x || t.d !== t.g.d || t.h !== t.g.h || (t.h && t.duration && t.duration !== t.g.min));
@@ -96,7 +96,7 @@ function pushLinks() {
       try {
         if (!savedLocally) break;
         const r = await api.writeEvent(t.g.a, t.g.id, times(w.x, w.d, w.h, w.h ? w.min : 1), t.g.tag); const c = S.tasks.find(q => q.id === t.id); if (c?.g) Object.assign(c.g, w, { tag: r.tag, at: Date.now() }); pushWait = 0; }
-      catch (e) { pushWait = Date.now() + 3e5; secErr = `«${t.x}» aún no está al día en Google. ${e.message}`; drawSec(); } }
+      catch (e) { pushWait = Date.now() + 3e5; secErr = tr`«${t.x}» aún no está al día en Google. ${e.message}`; drawSec(); } }
     save(true);
   })().finally(() => { pushing = null; });
 }
@@ -108,23 +108,23 @@ function pullLinks(start, ok) { // cambios hechos en Google o en el móvil
     if (!g.d) { if (x === t.x && e.d === t.d && e.h === t.h) Object.assign(g, { x, d: e.d, h: e.h, min: e.min, tag: e.tag, at: 1 }); else delete t.g; continue; }
     if (linkDiff(t)) {
       if (!g.tag && x === g.x && e.d === g.d && e.h === g.h && e.min === g.min) g.tag = e.tag;
-      if (g.tag && e.tag && g.tag !== e.tag) secErr = 'Conflicto en «' + t.x + '». AV propone ' + t.d + ' ' + t.h + '. Google conserva ' + e.d + ' ' + e.h + '. No se ha sobrescrito la cita.';
+      if (g.tag && e.tag && g.tag !== e.tag) secErr = tr`Conflicto en «${t.x}». AV propone ${t.d} ${t.h}. Google conserva ${e.d} ${e.h}. No se ha sobrescrito la cita.`;
       continue;
     }
     if (e.min) { g.min = e.min; if (t.duration) t.duration = e.min; }
     if (e.tag) g.tag = e.tag;
     if (x === g.x && e.d === g.d && e.h === g.h) continue;
-    if (!t.r && t.done.length) t.done = [e.d]; Object.assign(t, { x, d: e.d, h: e.h }); Object.assign(g, { x, d: e.d, h: e.h }); moved.push(`${x}: ${nice(e.d)}${e.h ? ' a las ' + e.h : ''}`); }
-  if (moved.length || gone.length) { save(true); say([moved.length && 'Has cambiado en Google, y ya está al día aquí:\n' + moved.join('\n'), gone.length && `Ya no está en Google, pero la conservo aquí: ${gone.join(', ')}.`].filter(Boolean).join('\n\n')); }
+    if (!t.r && t.done.length) t.done = [e.d]; Object.assign(t, { x, d: e.d, h: e.h }); Object.assign(g, { x, d: e.d, h: e.h }); moved.push(`${x}: ${nice(e.d)}${e.h ? tr` a las ${e.h}` : ''}`); }
+  if (moved.length || gone.length) { save(true); say([moved.length && tr`Has cambiado en Google, y ya está al día aquí:\n${moved.join('\n')}`, gone.length && tr`Ya no está en Google, pero la conservo aquí: ${gone.join(IDIOMA.coma)}.`].filter(Boolean).join('\n\n')); }
 }
 
 /* Cierre del día: se calcula sin IA */
 function closeDay(force) {
   const t = on(now), e = t.filter(t => !t.done.includes(now)), o = goalsOf('day'), left = e.filter(t => !t.r); if (!force && !t.length && !o.length) return;
-  const again = left.filter(t => t.apl >= 2), l = [`Cierre del día. ${t.length ? `Has hecho ${t.length - e.length} de ${t.length} tareas` : 'Hoy no tenías tareas'}${o.length ? ` y ${o.filter(g => g[1]).length} de ${o.length} objetivos` : ''}.`];
-  if (e.length) l.push('Queda: ' + e.map(t => t.x).join(', ') + '.'); else if (t.length) l.push('Todo hecho. Descansa, te lo has ganado.');
-  if (again.length) l.push(`«${again[0].x}» ya se ha movido ${again[0].apl} veces. Quizá ayude hacerla más pequeña.`);
-  speak(l.join('\n\n'), left.length ? [[`Pasar ${left.length === 1 ? 'la pendiente' : 'las pendientes'} a mañana`, () => { const k = NEXT(1), list = left.filter(t => S.tasks.includes(t) && t.d <= now && !t.done.length); for (const t of list) { (t.deferred ||= []).push(t.d); t.apl = (t.apl || 0) + 1; t.d = k; } paint(); say('Hecho. Mañana las tienes ahí.'); }], ['Dejarlo así', () => { }]] : []);
+  const again = left.filter(t => t.apl >= 2), l = [tr`Cierre del día. ${t.length ? tr`Has hecho ${t.length - e.length} de ${t.length} tareas` : tr('Hoy no tenías tareas')}${o.length ? tr` y ${o.filter(g => g[1]).length} de ${o.length} objetivos` : ''}.`];
+  if (e.length) l.push(tr`Queda: ${e.map(t => t.x).join(', ')}.`); else if (t.length) l.push(tr('Todo hecho. Descansa, te lo has ganado.'));
+  if (again.length) l.push(tr`«${again[0].x}» ya se ha movido ${again[0].apl} veces. Quizá ayude hacerla más pequeña.`);
+  speak(l.join('\n\n'), left.length ? [[tr`Pasar ${left.length === 1 ? tr('la pendiente') : tr('las pendientes')} a mañana`, () => { const k = NEXT(1), list = left.filter(t => S.tasks.includes(t) && t.d <= now && !t.done.length); for (const t of list) { (t.deferred ||= []).push(t.d); t.apl = (t.apl || 0) + 1; t.d = k; } paint(); say(tr('Hecho. Mañana las tienes ahí.')); }], [tr('Dejarlo así'), () => { }]] : []);
 }
 
 /* Revisión semanal: números sin IA, y una propuesta de tres objetivos */
@@ -145,17 +145,17 @@ function proposals(w) {
 function openReview() { const [w, next] = weekToReview(); review = { w, next, l: proposals(next), msg: '', touched: false }; S.sec.revn = now; save(true); drawReview(); if (!$('revd').open) $('revd').showModal(); if (main() !== 'no') thinkWeek(review); }
 async function thinkWeek(r) {
   const st = weekStats(r.w), start = r.next > now ? r.next : now, end = addDays(r.next, 6), free = {}; for (let k = start; k <= end; k = addDays(k, 1)) free[k] = busyIntervals(k, 0, 1440).map(b => b.map(m => hm(Math.min(m, 1439))).join('-'));
-  $('revmsg').textContent = 'Volta está pensando la propuesta…';
+  $('revmsg').textContent = tr('Volta está pensando la propuesta…');
   try {
-    const a = await api.week(main(), { hoy: now, semana: { desde: start, hasta: end }, horario: [S.me.from, S.me.to], ocupado: free, persona: person().trim(), resultado: { tareas: `${st.ok} de ${st.all}`, objetivos: (S.week[r.w] || []).map(o => ({ texto: o[0], cumplido: !!o[1] })), aplazadas: st.moved }, metas: S.goals.filter(g => !finished(g)).map(g => ({ id: g.id, nombre: g.n, por_que: g.x, progreso: progress(g)[1], fecha_limite: g.f || '', dias_sin_avanzar: idle(g), ultimo_seguimiento: ultimo(g) ? `${COMO[ultimo(g).r]}. ${ultimo(g).n}` : '', obstaculo: g.si || '', objetivo_del_mes: ofGoal(g, r.next.slice(0, 7))?.[0] || '', pasos_pendientes: g.s.filter(s => !s[1]).map(s => s[0]) })) });
+    const a = await api.week(main(), { hoy: now, semana: { desde: start, hasta: end }, horario: [S.me.from, S.me.to], ocupado: free, persona: person().trim(), resultado: { tareas: tr`${st.ok} de ${st.all}`, objetivos: (S.week[r.w] || []).map(o => ({ texto: o[0], cumplido: !!o[1] })), aplazadas: st.moved }, metas: S.goals.filter(g => !finished(g)).map(g => ({ id: g.id, nombre: g.n, por_que: g.x, progreso: progress(g)[1], fecha_limite: g.f || '', dias_sin_avanzar: idle(g), ultimo_seguimiento: ultimo(g) ? `${COMO[ultimo(g).r]}. ${ultimo(g).n}` : '', obstaculo: g.si || '', objetivo_del_mes: ofGoal(g, r.next.slice(0, 7))?.[0] || '', pasos_pendientes: g.s.filter(s => !s[1]).map(s => s[0]) })) });
     if (review !== r) return; r.msg = String(a.mensaje || '').slice(0, 900);
     const busy = {}, l = (Array.isArray(a.objetivos) ? a.objetivos : []).filter(o => goal(o.meta) && typeof o.texto === 'string' && o.texto.trim()).slice(0, 3).map(o => { const g = goal(o.meta), x = o.texto.trim().slice(0, 120), d = isDate(o.dia || '') && o.dia >= start && o.dia <= end ? o.dia : start, m = isHour(o.hora || '') ? mins(o.hora) : -1, free = m >= mins(S.me.from) && m + 60 <= mins(S.me.to) && ![...busyIntervals(d, 0, 1440), ...(busy[d] || [])].some(b => m < b[1] && m + 60 > b[0]), h = free ? o.hora : slot(d, 60, busy[d]); if (h) (busy[d] ||= []).push([mins(h), mins(h) + 60]); return { m: g.id, x, p: g.s.find(s => !s[1] && norm(s[0]) === norm(x))?.[2] || '', d, h }; });
     if (l.length && !r.touched) r.l = l; drawReview();
-  } catch (e) { if (review === r) $('revmsg').textContent = `${e.message} Te dejo una propuesta sencilla.`; }
+  } catch (e) { if (review === r) $('revmsg').textContent = tr`${e.message} Te dejo una propuesta sencilla.`; }
 }
 function drawReview() {
-  const r = review, s = weekStats(r.w), stop = S.goals.filter(g => !finished(g) && idle(g) >= 14), pct = (a, b) => b ? `${Math.round(a / b * 100)} %` : 'sin datos';
-  $('revbody').innerHTML = `<div class="nums"><div><b>${pct(s.oo, s.o)}</b>objetivos${s.o ? ` (${s.oo} de ${s.o})` : ''}</div><div><b>${pct(s.ok, s.all)}</b>tareas${s.all ? ` (${s.ok} de ${s.all})` : ''}</div></div>${stop.length ? `<p>Sin avanzar en dos semanas o más: ${stop.map(g => esc(g.n)).join(', ')}.</p>` : ''}${s.moved.length ? `<p>Aplazadas varias veces: ${s.moved.map(m => esc(m[0])).join(', ')}.</p>` : ''}<p id="revmsg" role="status">${esc(r.msg)}</p><h3>Objetivos para la semana del ${date(r.next).getDate()} de ${fmt(date(r.next), { month: 'long' }).toLowerCase()}</h3>${r.l.map((o, i) => `<div class="obj"><input type="checkbox" data-rc="${i}" checked aria-label="Aceptar este objetivo"><div><small>${esc(goal(o.m)?.n || '')}</small><input type="text" data-rx="${i}" maxlength="120" aria-label="Objetivo" value="${esc(o.x)}"><div class="two"><input type="date" data-rd="${i}" aria-label="Día" min="${now}" value="${o.d}" ${o.ya ? 'disabled' : ''}><input type="time" data-rh="${i}" aria-label="Hora" value="${o.h}" ${o.ya ? 'disabled' : ''}></div></div></div>`).join('') || '<p>Añade metas a tu vision board y te propondré los siguientes pasos.</p>'}${r.l.length && accounts.length ? `<label>Enviar también a Google Calendar<select id="revg"><option value="">No</option>${accounts.map((a, i) => `<option ${i ? '' : 'selected'}>${esc(a)}</option>`).join('')}</select></label>` : ''}<div class="row">${r.l.length ? '<button class="go" id="revok">Aceptar y agendar</button>' : ''}<button class="soft" id="revno">Ahora no</button></div>`;
+  const r = review, s = weekStats(r.w), stop = S.goals.filter(g => !finished(g) && idle(g) >= 14), pct = (a, b) => b ? `${Math.round(a / b * 100)} %` : tr('sin datos');
+  $('revbody').innerHTML = tr`<div class="nums"><div><b>${pct(s.oo, s.o)}</b>objetivos${s.o ? tr` (${s.oo} de ${s.o})` : ''}</div><div><b>${pct(s.ok, s.all)}</b>tareas${s.all ? tr` (${s.ok} de ${s.all})` : ''}</div></div>${stop.length ? tr`<p>Sin avanzar en dos semanas o más: ${stop.map(g => esc(g.n)).join(IDIOMA.coma)}.</p>` : ''}${s.moved.length ? tr`<p>Aplazadas varias veces: ${s.moved.map(m => esc(m[0])).join(', ')}.</p>` : ''}<p id="revmsg" role="status">${esc(r.msg)}</p><h3>Objetivos para la semana del ${date(r.next).getDate()} de ${fmt(date(r.next), { month: 'long' }).toLowerCase()}</h3>${r.l.map((o, i) => tr`<div class="obj"><input type="checkbox" data-rc="${i}" checked aria-label="Aceptar este objetivo"><div><small>${esc(goal(o.m)?.n || '')}</small><input type="text" data-rx="${i}" maxlength="120" aria-label="Objetivo" value="${esc(o.x)}"><div class="two"><input type="date" data-rd="${i}" aria-label="Día" min="${now}" value="${o.d}" ${o.ya ? 'disabled' : ''}><input type="time" data-rh="${i}" aria-label="Hora" value="${o.h}" ${o.ya ? 'disabled' : ''}></div></div></div>`).join('') || tr('<p>Añade metas a tu vision board y te propondré los siguientes pasos.</p>')}${r.l.length && accounts.length ? tr`<label>Enviar también a Google Calendar<select id="revg"><option value="">No</option>${accounts.map((a, i) => `<option ${i ? '' : 'selected'}>${esc(a)}</option>`).join('')}</select></label>` : ''}<div class="row">${r.l.length ? tr('<button class="go" id="revok">Aceptar y agendar</button>') : ''}<button class="soft" id="revno">Ahora no</button></div>`;
 }
 async function acceptReview() {
   const r = review, before = JSON.stringify(S), a = $('revg')?.value || '', made = [];
@@ -166,49 +166,49 @@ async function acceptReview() {
     const match = w.find(g => g[3]?.m === o.m && (p ? g[3].p === p : g[0] === x));
     if (match) match[3].task = t.id;
     else w.push([x, 0, 0, { m: o.m, p, task: t.id }]); });
-  S.sec.rev = r.w; review = null; $('revd').close(); paint(); removed('Semana preparada', before);
-  if (a) { let n = 0; try { for (const t of made) if (t.h && S.tasks.includes(t)) { await pushTask(t, a); n++; } } catch (e) { say(`Tu semana está guardada aquí, pero solo ${n} de ${made.length} han llegado a Google. ${e.message}`); } sync(true); }
+  S.sec.rev = r.w; review = null; $('revd').close(); paint(); removed(tr('Semana preparada'), before);
+  if (a) { let n = 0; try { for (const t of made) if (t.h && S.tasks.includes(t)) { await pushTask(t, a); n++; } } catch (e) { say(tr`Tu semana está guardada aquí, pero solo ${n} de ${made.length} han llegado a Google. ${e.message}`); } sync(true); }
 }
 document.addEventListener('input', e => { if (e.target.closest?.('#revbody') && review) review.touched = true; });
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const g = S.goals[S.sel];
   if (b.id === 'gplan') planGoal(g); else if (b.id === 'gfull') openGoal(g); else if (b.id === 'gweek') { const n = nextOf(g); (S.week[perKey('week')] ||= []).push([n.x, 0, 0, { m: g.id, p: n.p }]); per = 'week'; paint(); }
   else if (b.id === 'review') openReview(); else if (b.id === 'revok') { b.disabled = true; acceptReview(); } else if (b.id === 'revno' || b.id === 'revclose') { review = null; $('revd').close(); }
-  else if (b.dataset.un) { const r = S.reg.find(x => x.id === b.dataset.un); b.disabled = true; if (r) undoEntry(r).then(() => message('Deshecho.')).catch(x => { b.disabled = false; message(x.message); }); }
+  else if (b.dataset.un) { const r = S.reg.find(x => x.id === b.dataset.un); b.disabled = true; if (r) undoEntry(r).then(() => message(tr('Deshecho.'))).catch(x => { b.disabled = false; message(x.message); }); }
 });
 
 /* Mis datos: copias */
-const WHY = { 'antes-de-rehacer': 'antes de rehacer las preguntas', 'antes-de-restaurar': 'antes de volver a otra copia', 'a-mano': 'hecha por ti' };
+const WHY = { 'antes-de-rehacer': tr('antes de rehacer las preguntas'), 'antes-de-restaurar': tr('antes de volver a otra copia'), 'a-mano': tr('hecha por ti') };
 let copies = [], missing = [];
-const missingText = () => { const l = [...S.goals.filter(g => missing.includes(g.p)).map(g => `«${g.n}»`), ...(missing.includes(S.bg) ? ['el fondo'] : [])]; return l.length ? `No encuentro la foto de ${l.join(', ')}. Las copias guardan todo lo demás. Elige otra foto o vuelve a una copia que la tenga.` : ''; };
+const missingText = () => { const l = [...S.goals.filter(g => missing.includes(g.p)).map(g => `«${g.n}»`), ...(missing.includes(S.bg) ? [tr('el fondo')] : [])]; return l.length ? tr`No encuentro la foto de ${l.join(IDIOMA.coma)}. Las copias guardan todo lo demás. Elige otra foto o vuelve a una copia que la tenga.` : ''; };
 async function checkPhotos() { missing = await api.copyMissing().catch(() => []); return missingText(); }
 /* Traer los datos de Agenda 2027, la aplicación anterior, si está en este ordenador */
 let old = null;
 async function checkOld() { old = await api.oldData().catch(() => null); }
-const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`, oldText = () => `${plural(old.metas, 'meta', 'metas')} y ${plural(old.tareas, 'tarea', 'tareas')}, con cambios hasta el ${fmt(date(old.dia), { day: 'numeric', month: 'long' }).toLowerCase()}`;
-const oldWelcome = () => S.onb || !old || old.mal ? '' : `<div class="gmailWelcome"><strong>¿Ya usabas Agenda 2027?</strong><p>He encontrado tus datos en este ordenador: ${oldText()}. Los copio aquí y tu agenda anterior se queda como está.</p><button type="button" class="soft" data-old="1">Traer mis datos</button><p class="err" id="oldErr" role="alert"></p></div>`;
-const oldPane = () => !old ? '' : `<h3>Agenda 2027</h3>${old.mal ? '<p>He encontrado Agenda 2027 en este ordenador, pero no puedo leer sus datos. Ábrela, guarda todo en un archivo desde Mis datos y ábrelo aquí.</p>' : `<p>${S.traida ? `Trajiste sus datos el ${fmt(date(S.traida), { day: 'numeric', month: 'long' }).toLowerCase()}. Allí hay ahora` : 'Hay datos en este ordenador:'} ${oldText()}. Si los traes, <b>sustituyen</b> a lo que tienes en AV. Antes guardo una copia, y Agenda 2027 se queda como está.</p><button class="soft" data-old="2">Traer sus datos</button>`}`;
+const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`, oldText = () => tr`${plural(old.metas, tr('meta'), tr('metas'))} y ${plural(old.tareas, tr('tarea'), tr('tareas'))}, con cambios hasta el ${fmt(date(old.dia), { day: 'numeric', month: 'long' }).toLowerCase()}`;
+const oldWelcome = () => S.onb || !old || old.mal ? '' : tr`<div class="gmailWelcome"><strong>¿Ya usabas Agenda 2027?</strong><p>He encontrado tus datos en este ordenador: ${oldText()}. Los copio aquí y tu agenda anterior se queda como está.</p><button type="button" class="soft" data-old="1">Traer mis datos</button><p class="err" id="oldErr" role="alert"></p></div>`;
+const oldPane = () => !old ? '' : `<h3>Agenda 2027</h3>${old.mal ? tr('<p>He encontrado Agenda 2027 en este ordenador, pero no puedo leer sus datos. Ábrela, guarda todo en un archivo desde Mis datos y ábrelo aquí.</p>') : tr`<p>${S.traida ? tr`Trajiste sus datos el ${baja(fmt(date(S.traida), { day: 'numeric', month: 'long' }))}. Allí hay ahora` : tr('Hay datos en este ordenador:')} ${oldText()}. Si los traes, <b>sustituyen</b> a lo que tienes en AV. Antes guardo una copia, y Agenda 2027 se queda como está.</p><button class="soft" data-old="2">Traer sus datos</button>`}`;
 function arrived() { // una sola vez, después de traer o abrir datos de Agenda 2027
   const pide = S.prudente; delete S.llegada; delete S.prudente; save(true); openBot();
-  say(`Ya tengo tus metas, tareas y fotos de Agenda 2027. ${pide ? 'Allí yo podía hacer cambios sin preguntar; aquí te pregunto antes de cada uno. ' : ''}${S.me.carta ? 'Tu carta natal no se comparte con la IA hasta que lo marques en ella. ' : ''}Las cuentas de Google y las claves de IA no se copian: conéctalas de nuevo. Usa solo una de las dos aplicaciones, porque no se sincronizan.`, [...(pide ? [['Cambiar mi autonomía', () => { tab = 'sec'; openSettings(); }]] : []), ['Conectar cuentas', () => { tab = 'google'; openSettings(); }], ['Entendido', () => { }]]);
+  say(tr`Ya tengo tus metas, tareas y fotos de Agenda 2027. ${pide ? tr('Allí yo podía hacer cambios sin preguntar; aquí te pregunto antes de cada uno. ') : ''}${S.me.carta ? tr('Tu carta natal no se comparte con la IA hasta que lo marques en ella. ') : ''}Las cuentas de Google y las claves de IA no se copian: conéctalas de nuevo. Usa solo una de las dos aplicaciones, porque no se sincronizan.`, [...(pide ? [[tr('Cambiar mi autonomía'), () => { tab = 'sec'; openSettings(); }]] : []), [tr('Conectar cuentas'), () => { tab = 'google'; openSettings(); }], [tr('Entendido'), () => { }]]);
 }
 
 /* Versión instalada y aviso de una nueva, una vez al día */
 let version = null;
-const versionPane = () => `<h3>Versión</h3><p>${version ? version.nueva ? `Tienes la ${esc(version.actual)} y ya está la ${esc(version.nueva)}. Se instala encima y tus datos se conservan.` : `Tienes la ${esc(version.actual)}. No hay ninguna más nueva.` : 'No he podido comprobar si hay una versión nueva.'}</p>${version?.nueva ? '<button class="go" id="vget">Descargar la versión nueva</button>' : ''}`;
+const versionPane = () => tr`<h3>Versión</h3><p>${version ? version.nueva ? tr`Tienes la ${esc(version.actual)} y ya está la ${esc(version.nueva)}. Se instala encima y tus datos se conservan.` : tr`Tienes la ${esc(version.actual)}. No hay ninguna más nueva.` : tr('No he podido comprobar si hay una versión nueva.')}</p>${version?.nueva ? tr('<button class="go" id="vget">Descargar la versión nueva</button>') : ''}`;
 async function checkVersion() { // sin internet no molesta; cada versión se anuncia una sola vez
   version = await api.version().catch(() => null); if (tab === 'datos' && $('set').open) drawPane();
   if (!version?.nueva || !S.onb || S.ver === version.nueva) return; S.ver = version.nueva; save(true); openBot();
-  say(`Hay una versión nueva de AV, la ${version.nueva}. Se instala encima y tus datos se conservan.`, [['Descargarla', () => api.openVersion(version.nueva)], ['Más tarde', () => { }]]);
+  say(tr`Hay una versión nueva de AV, la ${version.nueva}. Se instala encima y tus datos se conservan.`, [[tr('Descargarla'), () => api.openVersion(version.nueva)], [tr('Más tarde'), () => { }]]);
 }
-const dataPane = () => `${missingText() ? `<p class="err" role="alert">${esc(missingText())}</p>` : ''}<p>Tus metas, fotos, tareas y ajustes viven solo en este ordenador. El repositorio de GitHub guarda el programa, nunca tus datos. Guarda los archivos en privado porque no están cifrados.</p><div class="two"><button class="go" id="csave">Guardar todo en un archivo</button><button class="soft" id="copen">Abrir un archivo guardado</button></div><p class="note">Ese archivo sirve para llevar tu agenda a otro ordenador. No incluye claves ni cuentas: se conectan allí de nuevo. Guárdalo en un sitio privado.</p><h3>Copias automáticas</h3><ul>${copies.slice(0, 20).map(c => `<li><label>${fmt(date(c.dia), LONG)}${c.hora ? ', ' + c.hora : ''}<small class="gtag">${WHY[c.motivo] || 'copia del día'}</small></label><button class="soft" data-cb="${esc(c.n)}">Volver a esta</button></li>`).join('') || '<li class="no">La primera se hace al abrir la aplicación mañana.</li>'}</ul><button class="soft" id="cnow">Hacer una copia ahora</button>${oldPane()}${versionPane()}`;
+const dataPane = () => tr`${missingText() ? `<p class="err" role="alert">${esc(missingText())}</p>` : ''}<p>Tus metas, fotos, tareas y ajustes viven solo en este ordenador. El repositorio de GitHub guarda el programa, nunca tus datos. Guarda los archivos en privado porque no están cifrados.</p><div class="two"><button class="go" id="csave">Guardar todo en un archivo</button><button class="soft" id="copen">Abrir un archivo guardado</button></div><p class="note">Ese archivo sirve para llevar tu agenda a otro ordenador. No incluye claves ni cuentas: se conectan allí de nuevo. Guárdalo en un sitio privado.</p><h3>Copias automáticas</h3><ul>${copies.slice(0, 20).map(c => tr`<li><label>${fmt(date(c.dia), LONG)}${c.hora ? ', ' + c.hora : ''}<small class="gtag">${WHY[c.motivo] || tr('copia del día')}</small></label><button class="soft" data-cb="${esc(c.n)}">Volver a esta</button></li>`).join('') || tr('<li class="no">La primera se hace al abrir la aplicación mañana.</li>')}</ul><button class="soft" id="cnow">Hacer una copia ahora</button>${oldPane()}${versionPane()}`;
 async function loadCopies() { copies = await api.copies().catch(() => []); await checkPhotos(); await checkOld(); if (tab === 'datos') drawPane(); }
 const restart = () => { save = () => { }; api.reload(); }; // para no pisar lo recién recuperado
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const go = async f => { b.disabled = true; try { await f(); } catch (x) { paneMsg = x.message; drawPane(); } b.disabled = false; };
-  if (b.id === 'csave') go(async () => { if (await api.copySave()) { const t = await checkPhotos(); message(t ? 'Guardado. ' + t : 'Guardado.'); } }); else if (b.id === 'copen') go(async () => { if (await api.copyOpen()) restart(); }); else if (b.id === 'cnow') go(async () => { await api.copy('a-mano'); await loadCopies(); });
+  if (b.id === 'csave') go(async () => { if (await api.copySave()) { const t = await checkPhotos(); message(t ? tr`Guardado. ${t}` : tr('Guardado.')); } }); else if (b.id === 'copen') go(async () => { if (await api.copyOpen()) restart(); }); else if (b.id === 'cnow') go(async () => { await api.copy('a-mano'); await loadCopies(); });
   else if (b.id === 'vget') go(() => api.openVersion(version.nueva));
   else if (b.dataset.old === '1') { b.disabled = true; api.bringOld().then(restart, x => { b.disabled = false; $('oldErr').textContent = x.message; }); }
-  else if (b.dataset.old) { if (b.dataset.sure) go(async () => { await api.bringOld(); restart(); }); else { b.dataset.sure = 1; b.className = 'go'; b.textContent = 'Sí, sustituir lo que hay en AV'; } }
-  else if (b.dataset.cb) { if (b.dataset.sure) go(async () => { await api.copyBack(b.dataset.cb); restart(); }); else { b.dataset.sure = 1; b.className = 'go'; b.textContent = 'Sí, volver a este día'; } }
+  else if (b.dataset.old) { if (b.dataset.sure) go(async () => { await api.bringOld(); restart(); }); else { b.dataset.sure = 1; b.className = 'go'; b.textContent = tr('Sí, sustituir lo que hay en AV'); } }
+  else if (b.dataset.cb) { if (b.dataset.sure) go(async () => { await api.copyBack(b.dataset.cb); restart(); }); else { b.dataset.sure = 1; b.className = 'go'; b.textContent = tr('Sí, volver a este día'); } }
 });

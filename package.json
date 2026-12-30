@@ -9,7 +9,7 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win nsis --x64 --publish never",
-    "test": "node test/inicio.js && node test/agenda.js && node test/conexiones.js && node test/cuenta.js && node test/semana.js && node test/copias.js && node test/anterior.js && node test/enlaces.js && node test/seguridad.js && node test/piloto.js && node test/capacidad.js && node test/sol.js && node test/gmail.js && node test/ruta.js && node test/anual.js && node test/mando.js && node test/movil.js && node test/afinar.js",
+    "test": "node test/inicio.js && node test/agenda.js && node test/conexiones.js && node test/cuenta.js && node test/semana.js && node test/copias.js && node test/anterior.js && node test/enlaces.js && node test/seguridad.js && node test/piloto.js && node test/capacidad.js && node test/sol.js && node test/gmail.js && node test/ruta.js && node test/anual.js && node test/mando.js && node test/movil.js && node test/afinar.js && node test/maestro.js && node test/idiomas.js",
     "dist:mac": "electron-builder --mac --publish never"
   },
   "build": {
@@ -21,12 +21,24 @@
       "lib/**/*",
       "app/**/*",
       "movil/**/*",
+      "idiomas/**/*",
       "!node_modules/**/*.{map,ts,mts,cts,md}",
       "!node_modules/**/src/**"
     ],
     "electronLanguages": [
       "es",
-      "en-US"
+      "en-US",
+      "en-GB",
+      "en",
+      "fr",
+      "de",
+      "it",
+      "pt-PT",
+      "pt_PT",
+      "zh-CN",
+      "zh_CN",
+      "ja",
+      "ar"
     ],
     "win": {
       "target": "nsis",

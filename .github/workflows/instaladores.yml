@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false # un fallo no oculta los demás
       matrix:
-        prueba: [inicio, agenda, conexiones, cuenta, semana, copias, anterior, enlaces, seguridad, piloto, capacidad, sol, gmail, ruta, anual, mando, movil, afinar]
+        prueba: [inicio, agenda, conexiones, cuenta, semana, copias, anterior, enlaces, seguridad, piloto, capacidad, sol, gmail, ruta, anual, mando, movil, afinar, maestro, idiomas]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
