@@ -2,7 +2,7 @@
 // El plan del año: un objetivo al mes por meta. Vive en S.month, junto a los demás objetivos del mes, con la marca «pl» y enlazado con su meta.
 // n: cantidad acumulada · q: cuota del mes · p, ps: pasos de la meta · np: paso creado por el plan · de: mes del que se trajo
 const thisMonth = () => now.slice(0, 7);
-const monthName = ym => bajaFecha(fmt(new Date(+ym.slice(0, 4), ym.slice(5) - 1, 1), { month: 'long' }));
+const monthName = ym => bajaFecha(mesSolo(new Date(+ym.slice(0, 4), ym.slice(5) - 1, 1)));
 const ofGoal = (g, ym) => (S.month[ym] || []).find(o => o[3]?.pl && o[3].m === g.id);
 const monthOf = o => Object.keys(S.month).find(k => S.month[k].includes(o));
 const calculated = o => !!(o?.[3]?.pl && (o[3].n || o[3].q));

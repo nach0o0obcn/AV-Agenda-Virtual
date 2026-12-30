@@ -241,8 +241,8 @@ const Ruta = (() => {
     ${stats([metric(tr('Tareas hechas'),tasks),metric(tr('Hábitos marcados'),entries.reduce((n,[,x])=>n+(x.done?.length||0),0)),metric(tr('Días con entrenamiento'),entries.filter(([,x])=>x.workout).length),metric(tr`Ahorro · ${data().unit}`,money(saved))])}
     <div class="rGrid" id="monthGoals"></div>
     <article>${title(tr('Mi revisión'))}<form id="rReset" class="rForm">
-    ${[['wins',tr('¿Qué salió bien?')],['letgo',tr('¿Qué quiero dejar atrás?')],['keep',tr('¿Qué me dio energía?')],['priority',tr`Mi prioridad para ${monthName(next)}`]].map(([k,t])=>`<label class="rField">${t}<textarea id="reset-${k}" rows="3" maxlength="${k==='priority'?120:600}">${esc(m[k]||'')}</textarea></label>`).join('')}
-    <label class="rToggle"><input type="checkbox" id="toMonth">Añadir la prioridad a los objetivos de ${monthName(next)}</label>
+    ${[['wins',tr('¿Qué salió bien?')],['letgo',tr('¿Qué quiero dejar atrás?')],['keep',tr('¿Qué me dio energía?')],['priority',tr`Mi prioridad para ${bajaFecha(monthName(next))}`]].map(([k,t])=>`<label class="rField">${t}<textarea id="reset-${k}" rows="3" maxlength="${k==='priority'?120:600}">${esc(m[k]||'')}</textarea></label>`).join('')}
+    <label class="rToggle"><input type="checkbox" id="toMonth">Añadir la prioridad a los objetivos de ${bajaFecha(monthName(next))}</label>
     <button class="go">Guardar revisión</button></form><p class="note">Las revisiones anteriores se conservan. Puedes volver a ellas con las flechas del mes.</p></article>`;
   }
 
@@ -406,7 +406,7 @@ const Ruta = (() => {
         return remember(tr('Registro de hoy actualizado'));
       }
       case 'cancelCash':return render();
-      case 'bring':{const before=JSON.stringify(S),to=monthShift(period,1);bringMonth(period,to);drawGoals();monthGoals();return removed(tr`Pasado a ${monthName(to).toLowerCase()}`,before);}
+      case 'bring':{const before=JSON.stringify(S),to=monthShift(period,1);bringMonth(period,to);drawGoals();monthGoals();return removed(tr`Pasado a ${bajaFecha(monthName(to))}`,before);}
       case 'chart':return openChart(false);
       case 'maestro':return abreMaestro();
       case 'create':return startOnb(S.goals.length?'mas':'');

@@ -5,6 +5,7 @@ const pad = n => String(n).padStart(2, '0');
 const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const date = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
 const fmt = (d, o) => { const s = d.toLocaleDateString(IDIOMA.loc, o); return s[0].toLocaleUpperCase(IDIOMA.loc) + s.slice(1); };
+const mesSolo = d => IDIOMA.cod === 'el' ? fmt(d, { month: 'long', year: 'numeric' }).replace(/\s*\d.*/, '') : fmt(d, { month: 'long' }); // en griego, el mes suelto sale declinado si no lleva año
 const num = n => Number(n).toLocaleString(IDIOMA.loc, { useGrouping: 'always' });
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const LONG = { weekday: 'long', day: 'numeric', month: 'long' };
@@ -104,7 +105,7 @@ function pending() { const o = S[per], c = perKey(per), k = Object.keys(o).filte
 const evOn = k => { const mine = new Set(S.tasks.flatMap(t => t.g ? [eventKey(t.g)] : [])); return events.filter(e => e.d <= k && k <= e.e && !mine.has(eventKey(e))); };
 const evColor = e => ['#4a8ba6', '#8a6bb0', '#c06a8a', '#5c8a68', '#b98a2c'][Math.max(0, accounts.indexOf(e.a)) % 5];
 function drawCal() {
-  const y = view.getFullYear(), m = view.getMonth(); $('mn').textContent = `${fmt(view, { month: 'long' })} ${y}`;
+  const y = view.getFullYear(), m = view.getMonth(); $('mn').textContent = `${mesSolo(view)} ${y}`;
   let h = [1, 2, 3, 4, 5, 6, 0].map(d => `<i>${INICIAL(d)}</i>`).join('') + '<span></span>'.repeat((view.getDay() + 6) % 7);
   for (let d = 1, n = new Date(y, m + 1, 0).getDate(); d <= n; d++) {
     const k = key(new Date(y, m, d)), l = [...on(k).map(t => CATS[t.c][1]), ...evOn(k).map(evColor)];
