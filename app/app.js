@@ -18,7 +18,7 @@ const steps = a => a.map(t => [t, 0, uid()]); // texto, hecho, identificador
 const PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>';
 
 const PER = [['day', tr('Día')], ['week', tr('Semana')], ['month', tr('Mes')]];
-const fresh = () => ({ v: 4, reg: [], mando: { av: {}, seg: [], calla: {}, u: '' }, onb: false, name: 'Agenda Virtual', skin: 'calido', ac: '#a5563b', bg: '', sel: 0, tasks: [], day: {}, week: {}, month: {}, goals: [], lay: null, ai: 'no', fotos: false, me: { name: '', from: '09:00', to: '20:00', auto: 'poco', mom: { m: true, c: true, s: true, a: true, g: true }, yo: {}, sabe: [], nac: null, carta: null, cartaIA: false }, sec: { hour: '08:00', topics: '', read: false, sug: [], seen: [], brief: null } });
+const fresh = () => ({ v: 4, reg: [], mando: { av: {}, seg: [], calla: {}, u: '' }, onb: false, name: 'Agenda Virtual', skin: 'calido', ac: '#a5563b', bg: '', sel: 0, tasks: [], day: {}, week: {}, month: {}, goals: [], lay: null, ai: 'no', fotos: false, me: { name: '', from: '09:00', to: '20:00', auto: 'poco', mom: { m: true, c: true, s: true, a: true, g: true, d: true }, yo: {}, sabe: [], nac: null, carta: null, cartaIA: false }, sec: { hour: '08:00', topics: '', read: false, sug: [], seen: [], brief: null } });
 function upgrade(s) { // abre los datos de la versión anterior sin perder nada
   if (!s) return fresh();
   if (s.name === 'Agenda 2027') { s.name = 'Agenda Virtual'; if (s.v > 3) s.llegada ||= 1; }
@@ -30,7 +30,7 @@ function upgrade(s) { // abre los datos de la versión anterior sin perder nada
   }
   // Agenda 2027 venía con la autonomía total y la carta compartida ya marcadas. Aquí se vuelve a preguntar.
   if (s.llegada === 1) { s.llegada = 2; s.prudente = +(s.me.auto === 'todo'); if (s.prudente) s.me.auto = 'poco'; s.me.cartaIA = false; }
-  s.me.mom.a ??= true; s.me.mom.g ??= true; s.mando = { ...f.mando, ...s.mando }; for (const x of s.mando.seg) x.id ||= uid(); // en Agenda 2027 no lo llevaban
+  s.me.mom.a ??= true; s.me.mom.g ??= true; s.me.mom.d ??= true; s.mando = { ...f.mando, ...s.mando }; for (const x of s.mando.seg) x.id ||= uid(); // en Agenda 2027 no lo llevaban
   if (!SKINS.some(k => k[0] === s.skin)) s.skin = f.skin;
   for (const g of s.goals) { g.s ||= []; for (const p of g.s) p[2] ||= uid(); g.mv ||= key(new Date()); }
   if (s.goals.some(g => !g.w)) sizeTiles(s.goals); return s;
@@ -271,7 +271,7 @@ document.addEventListener('submit', e => {
 
 async function boot() {
   S = upgrade(await api.load());
-  await Promise.all([S.bg, ...S.goals.map(g => g.p)].filter(Boolean).map(async p => { pics[p] = await api.photo(p); }));
+  await Promise.all([S.bg, ...S.goals.map(g => g.p), ...(S.mural?.p || []).map(p => p.p)].filter(Boolean).map(async p => { pics[p] = await api.photo(p); }));
   $('tc').innerHTML = CATS.map((c, i) => `<option value="${i}">${c[0]}</option>`).join('');
   $('d3').innerHTML = Object.entries(ART).map(([k, a]) => `<option value="${k}">${a[0]}</option>`).join('');
   day = now; view = new Date(date(day).getFullYear(), date(day).getMonth(), 1); $('td').value = day;

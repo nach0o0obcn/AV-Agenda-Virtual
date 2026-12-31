@@ -56,7 +56,7 @@ function record(x, a, g = null) {
   if (!u.length && !g) return null; const e = { id: uid(), t: Date.now(), x, u, ...(g && { g }) }; S.reg = [...S.reg, e].slice(-60); return e;
 }
 async function undoEntry(e) {
-  const c = snapshot();
+  const c = { ...snapshot(), sug: pack(S.sec.sug) };
   const linked = new Map();
   const changed = e.u.some(([k, id, , n]) => {
     const current = c[k][id] ?? null;
@@ -78,11 +78,11 @@ async function undoEntry(e) {
   for (const [k, id, o] of e.u) { const v = o && JSON.parse(o); if (k === 'tasks' && v && linked.has(id)) v.g = linked.get(id);
     if (k === 'tasks' || k === 'goals') { const i = S[k].findIndex(x => x.id === id); if (!v) S[k].splice(i, 1); else if (i < 0) S[k].push(v); else S[k][i] = v; }
     else if (k === 'seg') { S.mando.seg = S.mando.seg.filter(x => x.id !== id); if (v) S.mando.seg.unshift(v); }
-    else if (k === 'sabe') S.me.sabe = v; else if (v) S[k][id] = v; else delete S[k][id]; }
+    else if (k === 'sabe') S.me.sabe = v; else if (k === 'sug') { S.sec.sug = S.sec.sug.filter(x => x.id !== id); if (v) S.sec.sug.push(v); } else if (v) S[k][id] = v; else delete S[k][id]; }
   S.reg = S.reg.filter(r => r.id !== e.id); await loadPics(); paint(); if (e.g || linked.size) await sync(true);
 }
 async function undoTurn(l) { const bad = []; for (const e of [...l].reverse()) try { await undoEntry(e); } catch (x) { bad.push(x.message); } say(bad.length ? bad.join('\n') : tr('Deshecho.')); }
-const loadPics = () => Promise.all(S.goals.map(g => g.p).filter(p => p && !pics[p]).map(async p => { pics[p] = await api.photo(p); }));
+const loadPics = () => Promise.all([...S.goals.map(g => g.p), ...Mural.fotos()].filter(p => p && !pics[p]).map(async p => { pics[p] = await api.photo(p); }));
 function drawReg() { const l = [...S.reg].reverse().slice(0, 20); $('reg').hidden = !l.length; $('regl').innerHTML = l.map(e => tr`<li><p>${esc(e.x)}<small>${new Date(e.t).toLocaleString(IDIOMA.loc, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}${e.g ? tr(' · Google') : ''}</small></p><button class="soft" data-un="${e.id}">Deshacer</button></li>`).join(''); }
 
 /* Tareas enlazadas con Google: el cambio viaja en los dos sentidos */
@@ -180,7 +180,7 @@ document.addEventListener('click', e => {
 /* Mis datos: copias */
 const WHY = { 'antes-de-rehacer': tr('antes de rehacer las preguntas'), 'antes-de-restaurar': tr('antes de volver a otra copia'), 'a-mano': tr('hecha por ti') };
 let copies = [], missing = [];
-const missingText = () => { const l = [...S.goals.filter(g => missing.includes(g.p)).map(g => `«${g.n}»`), ...(missing.includes(S.bg) ? [tr('el fondo')] : [])]; return l.length ? tr`No encuentro la foto de ${l.join(IDIOMA.coma)}. Las copias guardan todo lo demás. Elige otra foto o vuelve a una copia que la tenga.` : ''; };
+const missingText = () => { const l = [...S.goals.filter(g => missing.includes(g.p)).map(g => `«${g.n}»`), ...(missing.includes(S.bg) ? [tr('el fondo')] : []), ...(S.mural?.p || []).filter(p => missing.includes(p.p) && !S.goals.some(g => g.p === p.p)).map(p => `«${p.n || tr('Mi mural')}»`)]; return l.length ? tr`No encuentro la foto de ${l.join(IDIOMA.coma)}. Las copias guardan todo lo demás. Elige otra foto o vuelve a una copia que la tenga.` : ''; };
 async function checkPhotos() { missing = await api.copyMissing().catch(() => []); return missingText(); }
 /* Traer los datos de Agenda 2027, la aplicación anterior, si está en este ordenador */
 let old = null;

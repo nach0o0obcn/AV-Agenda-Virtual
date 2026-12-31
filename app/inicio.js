@@ -44,7 +44,7 @@ function build() {
   S.solMap=true; S.sol ||= {next:NEXT(7)};
   Object.assign(S.me, { name: A.name, from: A.from, to: A.to, auto: A.auto, yo: A.yo }); S.fotos = A.fotos; if (birth.carta) useBirth(); S.sec.hour = A.hour; const first = !S.onb; S.onb = true; finish(); if (had && A.modo !== 'mas') removed(tr('Vision board nuevo'), before); else save(); return first;
 }
-function finish() { if (conf.google.accounts.length) secretary(true); $('onb').hidden = true; $('onb').innerHTML = ''; $('bot').hidden = false; draw(); Ruta.render(); }
+function finish() { if (conf.google.accounts.length) secretary(true); $('onb').hidden = true; $('onb').innerHTML = ''; $('bot').hidden = false; S.sec.dia = now; draw(); Ruta.render(); }
 document.addEventListener('click', e => {
   const b = e.target.closest('#onb button'); if (!b) return; const d = b.dataset;
   if (d.pick) { const i = A.pick.indexOf(d.pick); if (i >= 0) A.pick.splice(i, 1); else if (A.pick.length < AREAS.length) A.pick.push(d.pick); if (!A.pick.includes(A.top)) A.top = ''; b.setAttribute('aria-pressed', A.pick.includes(d.pick)); $('o-err').textContent = ''; }

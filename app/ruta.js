@@ -34,7 +34,7 @@ const Ruta = (() => {
   const pct=(v,m)=>Math.round(frac(v,m)*100);
   const palette=['#ed795c','#6a9cdb','#409d88','#bf85b9'];
   const unitList=['EUR','USD','GBP','CHF','MXN','COP','ARS','PEN','BRL','CAD','AUD'];
-  let page='home', healthDay, year, period, lens='all',ready=false, timer, habitFilter='all', calMode='month';
+  let page='home', healthDay, year, period, lens='all',ready=false, timer, habitFilter='all', calMode='month', tablero='mural';
   const routeNow=()=>date(now).getFullYear();
   const monthName=m=>fmt(date(m+'-01'),{month:'long',year:'numeric'});
   const monthShift=(m,n)=>{const d=date(m+'-01'); d.setMonth(d.getMonth()+n);return key(d).slice(0,7);};
@@ -71,7 +71,7 @@ const Ruta = (() => {
     $('routeHeading').textContent=labels(tabs.find(t=>t[0]===page));
     $('rClock').textContent=fmt(date(now),{weekday:'long',day:'numeric',month:'long'});
     $('sizes').hidden=page!=='home';
-    $('focusNow').hidden=!['home','calendar'].includes(page);
+    $('focusNow').hidden=$('diago').hidden=!['home','calendar'].includes(page);
     appearance();
   }
   function home(){
@@ -247,8 +247,8 @@ const Ruta = (() => {
   }
 
   function vision(){
-    return tr`<div class="rTitle"><p class="note">Selecciona una imagen para ver su progreso y el siguiente paso.</p>
-    <div class="row">${action('maestro',tr('Hablar con Don Sol'))}${action('chart',tr('Carta natal'))}${action('create',tr('Crear con Don Sol'))}</div></div>`;
+    return tr`<div class="rTitle"><div class="rNav">${[['mural',tr('Mi mural')],['metas',tr('Metas')]].map(([k,t])=>`<button data-tablero="${k}" aria-pressed="${k===tablero}">${t}</button>`).join('')}</div>
+    <div class="row"><button type="button" class="soft" data-si="abre">${tr('Tu signo hoy')}</button>${action('maestro',tr('Hablar con Don Sol'))}${action('chart',tr('Carta natal'))}${action('create',tr('Crear con Don Sol'))}</div></div>${tablero==='metas'?tr('<p class="note">Selecciona una imagen para ver su progreso y el siguiente paso.</p>'):'<div id="mural"></div>'}`;
   }
   function calendar(){
     const dates=calMode==='week'?Array.from({length:7},(_,i)=>addDays(perKey('week',day),i)):[day];
@@ -281,7 +281,8 @@ const Ruta = (() => {
     if(page==='home'){habits();pulse();}
     if(page==='goals')drawPlan();
     if(page==='reset'){S.goals.forEach(syncYear);monthGoals();}
-    $('grid').hidden=!['home','calendar','vision','goals'].includes(page);
+    if(page==='vision'&&tablero==='mural')Mural.pinta();
+    $('grid').hidden=!['home','calendar','vision','goals'].includes(page)||page==='vision'&&tablero==='mural';
     if(page==='vision'||page==='home')requestAnimationFrame(sizeBoard);
   }
   function refresh(){
@@ -299,7 +300,7 @@ const Ruta = (() => {
     if(document.body.classList.contains('sizing'))sizing(false);
     if($('bot').classList.contains('open'))openBot(false);
     document.body.classList.remove('showSide');
-    page=id;year=routeNow();healthDay=now;period=(id==='reset'&&k||now).slice(0,7);
+    if(vozEn)callaVoz();if(id==='vision')tablero=k||'mural';page=id;year=routeNow();healthDay=now;period=(id==='reset'&&k||now).slice(0,7);
     if(!editing&&(page==='calendar'||page==='home'))goTo(k||now);
     render();window.scrollTo(0,0);
   }
@@ -392,8 +393,9 @@ const Ruta = (() => {
     }
     if(d.lens){lens=d.lens;return render();}
     if(d.rdate){if(page!=='calendar')return visit('calendar',d.rdate);goTo(d.rdate);return render();}
+    if(d.tablero)return visit('vision',d.tablero);
     if(d.calmode){calMode=d.calmode;return render();}
-    if(d.rgoal!=null){S.sel=+d.rgoal;drawBoard();save();return visit('vision');}
+    if(d.rgoal!=null){S.sel=+d.rgoal;drawBoard();save();return visit('vision','metas');}
     if(b.id==='undo')return render();
     if(b.id==='gweek'&&page==='vision')return visit('goals');
     if(!d.act)return;

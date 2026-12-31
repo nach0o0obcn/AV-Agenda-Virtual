@@ -6,7 +6,7 @@ Guía de AV 7.0.0 para Windows. La ruta es distinta para cada persona. Se puede 
 
 1. **Ajustes → Mi ruta.** Elige la primera pantalla, la luz, la moneda y los hábitos que te interesan. Las cuatro tarjetas iniciales y las referencias de bienestar son ejemplos configurables. Puedes archivar un hábito vaciando su nombre y guardando.
 2. **Metas.** Escribe una intención anual en tus propias palabras. Divide el resultado en cuatro hitos observables. Marca cada hito cuando lo consigas. Puedes empezar por el trimestre actual y dejar el resto en blanco. En «Se cumple con» puedes enlazar un hito con una meta, o con todas, y entonces se marca solo.
-3. **Vision board.** Crea una meta con Don Sol. Elige la imagen, la zona, el motivo, un obstáculo y un paso pequeño. Usa «Ponerle día y hora» para revisar la propuesta en el calendario y pulsa «Agendar» para confirmarla.
+3. **Vision board.** En **Mi mural** pega y coloca tus imágenes con libertad, con la ruta de Don Sol; en **Metas**, crea una meta con él. Elige la imagen, la zona, el motivo, un obstáculo y un paso pequeño. Usa «Ponerle día y hora» para revisar la propuesta en el calendario y pulsa «Agendar» para confirmarla.
 4. **Hoy.** Marca tus hábitos con un toque. Los siete círculos de una tarjeta muestran los últimos siete días, incluido hoy. Pulsa «¿Qué hago ahora?» para buscar una tarea compatible con el tiempo y la energía disponibles.
 5. **Salud y Finanzas.** Registra lo que decidas medir. Elige otra fecha para corregir un día de salud. Edita o elimina un movimiento desde la lista. Son registros manuales.
 6. **Año en puntos.** Filtra por actividad, tareas, hábitos, salud o ahorro. Al pulsar una fecha se abre la agenda de ese día.

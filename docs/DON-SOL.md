@@ -22,6 +22,29 @@ Se inspira en una versión occidental del [mapa bagua para tableros de visión](
 
 Cada imagen permanece vinculada a la meta. Al repetir zona se añade otra fila con la misma orientación. Las casillas vacías permiten empezar otra meta. El modo libre conserva el orden y tamaño manual de las viñetas. Pulsar «Cambiar tamaños» habilita el movimiento del panel y la edición individual. Al cambiar una foto de tamaño o posición se activa el modo libre. El botón «Ver nueve zonas» recupera el mapa. El diseño de los paneles se guarda en la vista ancha de doce columnas.
 
+## El mural
+
+El tablero tiene dos pestañas: **Mi mural**, que es libre, y **Metas**, con las viñetas de siempre. Borrar una pieza del mural no borra la meta.
+
+- **Poner imágenes:** desde el ordenador, arrastrándolas, copiadas (Ctrl+V o **Pegar**), buscadas en internet o con **Traer mis metas**. Las de internet guardan su autor y su licencia. Todas se guardan en la carpeta local de fotos y entran en las copias de seguridad, sin cifrar.
+- **Colocarlas:** se mueven con el ratón, el dedo o las flechas; las dos asas giran y cambian el tamaño. Hay cinco acabados para las fotos, tres para las palabras y cuatro fondos. **Deshacer** recupera los cambios de esa sesión.
+- **La ruta de Don Sol:** 14 pasos. Los dos primeros explican qué es un vision board y ayudan a hacer sitio. Los nueve siguientes recorren las zonas del mapa: qué imagen buscar, dónde va y por qué. Los tres últimos son las palabras, un paso para cada imagen y dos minutos cada mañana. Puedes saltártelos o cambiar el orden.
+- **Por qué ahí:** las razones vienen de los ocho trigramas del bagua (viento, fuego, tierra, trueno, lago, montaña, agua y cielo) y del centro. Es una tradición, no una regla.
+- **Lo que no hace:** la explicación avisa de que imaginar solo el final feliz puede quitar ganas de empezar, y por eso cada imagen puede unirse a una meta y a su próximo paso.
+
+El mural se ve en el ordenador; la página del iPhone no lo enseña.
+
+## Tu signo hoy
+
+Se abre junto a la escena del tablero, desde el mural o desde «Mi día». Si no hay carta natal, basta con elegir el signo.
+
+- **Cómo puedes sentirte:** depende del signo en el que está la Luna ese día y de su relación con el tuyo.
+- **Por qué:** los elementos de los dos signos, la fase de la Luna y los planetas que ese día tocan tu signo. Lo calcula AV, sin internet.
+- **Una señal para hoy y qué hacer con ella:** algo concreto que observar y un paso pequeño.
+- **¿Se parece a cómo estás?** Guarda tu respuesta y cuenta cuántas veces ha acertado en los últimos 30 días. Si no se parece, manda lo que sientes tú.
+
+Son textos escritos para AV a partir de la tradición astrológica. No tienen base científica y no predicen hechos.
+
 ## De la intención a la acción
 
 - Una [guía de tableros de visión desde la arteterapia](https://www.psychologytoday.com/us/blog/communal-healing/202512/an-art-therapists-guide-to-vision-boards) propone explorar intenciones, sensaciones e imágenes personales. Por eso el inicio incluye preguntas diferentes según el área elegida.
@@ -73,4 +96,4 @@ Las metas y sus pasos forman parte de la agenda habitual. Si activas otras funci
 
 ## Verificación
 
-Con las dependencias del proyecto instaladas, `node test/sol.js` prueba el alta de nueve metas, la lectura natal con fecha ficticia, la fase lunar, la posición y el desplazamiento del guía, el cambio de tramo, la tarea vinculada, la revisión, el descarte de texto, las preferencias y el cambio de zona. Acepta como argumento la ruta del ejecutable. Las preguntas con IA y la elección de fotos se prueban con `node test/afinar.js`, y la conversación, la revisión semanal y la voz, con `node test/maestro.js`. Las dos usan una IA simulada. Las fechas se simulan para probar el ciclo semanal sin esperar siete días.
+Con las dependencias del proyecto instaladas, `node test/sol.js` prueba el alta de nueve metas, la lectura natal con fecha ficticia, la fase lunar, la posición y el desplazamiento del guía, el cambio de tramo, la tarea vinculada, la revisión, el descarte de texto, las preferencias y el cambio de zona. Acepta como argumento la ruta del ejecutable. Las preguntas con IA y la elección de fotos se prueban con `node test/afinar.js`, la conversación, la revisión semanal y la voz, con `node test/maestro.js`, y el mural y «Tu signo hoy», con `node test/mural.js`. Las dos usan una IA simulada. Las fechas se simulan para probar el ciclo semanal sin esperar siete días.

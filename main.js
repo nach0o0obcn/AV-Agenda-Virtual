@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, Menu, dialog, session, powerSaveBlocker } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Menu, dialog, session, powerSaveBlocker, clipboard } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const ai = require('./lib/ai');
@@ -116,6 +116,7 @@ const found = new Map();
 safe('fotos:buscar', async (q, ver) => { const l = await fotos.buscar(q); if (found.size > 3000) found.clear(); l.forEach(f => found.set(f.id, f)); return (ver ? await fotos.minis(l.slice(0, 12)) : l).map(({ url, mini, ...f }) => f); });
 safe('fotos:bajar', id => { const f = found.get(id); if (!f) throw new Error(tr('Vuelve a buscar esa foto.')); return fotos.bajar(f.url, f.mini); });
 safe('fotos:web', u => { if (fotos.webOk(u)) shell.openExternal(u); });
+safe('portapapeles', () => { const i = clipboard.readImage(); return i.isEmpty() ? '' : i.toDataURL(); }); // solo cuando la persona pulsa «Pegar» en su mural
 safe('fotos:google', q => googleImages(String(q)));
 safe('carta', d => carta.calcular(d));
 safe('carta:lugares', q => carta.lugares(q));

@@ -38,17 +38,17 @@ async function fillPhotos(list = S.goals.filter(g => !g.p)) {
   } finally { filling = false; save(true); note.remove(); drawBoard(); }
   say(ok ? tr`He puesto ${ok === 1 ? tr('una foto real') : tr`${ok} fotos reales`} en tu vision board.${ok < list.length ? tr(' En las demás no he encontrado ninguna buena.') : ''} Para cambiar una, selecciónala y pulsa «Elegir foto» o «Cambiar foto».` : err || tr('No he encontrado fotos que encajen. Selecciona una meta y pulsa «Elegir foto».'));
 }
-function openPhotos(g) { photoGoal = g; $('fq').value = queries(g)[0]; $('fgrid').innerHTML = ''; $('fotosd').showModal(); searchPhotos(); }
+function openPhotos(g) { photoGoal = g; $('fq').value = queries(g)[0]; $('fgrid').innerHTML = ''; $('fmsg').textContent = ''; $('fotosd').showModal(); if ($('fq').value) searchPhotos(); else $('fq').focus(); }
 async function searchPhotos(escrita) { // lo que escribe la persona, en español y con sus palabras, lo convierte la IA en una buena búsqueda
   const n = ++seek; let q = $('fq').value.trim(); if (!q) return; $('fmsg').textContent = tr('Buscando…'); $('fgrid').innerHTML = '';
   if (escrita && main() !== 'no') { try { q = (await api.plan(main(), [{ id: 'x', meta: q, detalle: '' }])).x?.[0] || q; } catch { } if (n !== seek) return; }
   try { const l = await api.findPhotos(q, true); if (n !== seek) return; $('fmsg').textContent = l.length ? tr('Pulsa la que más te guste. Son fotos libres de Openverse y Wikimedia.') : tr('No hay fotos con esas palabras. Prueba con otras, mejor en inglés.'); $('fgrid').innerHTML = l.map((f, i) => `<button type="button" data-f="${i}" title="${esc(`${f.titulo} · ${f.autor}`)}" aria-label="${esc(f.titulo || tr`Foto ${i + 1}`)}"><img src="${f.ver}" alt=""></button>`).join(''); $('fgrid').list = l; }
   catch (e) { if (n === seek) $('fmsg').textContent = e.message; }
 }
-async function choose(get, pc) {
+async function choose(get, pc, titulo) {
   const g = photoGoal; $('fmsg').textContent = tr('Poniendo la foto…');
-  try { const url = await get(); if (!url) return void ($('fmsg').textContent = tr('No has elegido ninguna foto.')); const id = await storePhoto(url, 1400); if (!S.goals.includes(g)) return; g.p = id; if (pc) g.pc = pc; else delete g.pc; save(); drawBoard(); $('fotosd').close(); } catch (e) { $('fmsg').textContent = e.message || tr('No he podido abrir esa foto.'); }
+  try { const url = await get(); if (!url) return void ($('fmsg').textContent = tr('No has elegido ninguna foto.')); if (g.pon) { await g.pon(url, pc, titulo); return $('fotosd').close(); } /* una pieza del mural */ const id = await storePhoto(url, 1400); if (!S.goals.includes(g)) return; g.p = id; if (pc) g.pc = pc; else delete g.pc; save(); drawBoard(); $('fotosd').close(); } catch (e) { $('fmsg').textContent = e.message || tr('No he podido abrir esa foto.'); }
 }
-$('fgrid').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = $('fgrid').list[b.dataset.f]; choose(() => api.getPhoto(f.id), { id: f.id, a: f.autor, l: f.licencia, u: f.web }); });
-document.addEventListener('click', e => { const id = e.target.closest('button')?.id; if (id === 'fclose') $('fotosd').close(); else if (id === 'fmine') { $('fotosd').close(); pick(photoGoal); } else if (id === 'fgoogle') choose(() => api.googlePhotos($('fq').value.trim() || photoGoal.n)); });
+$('fgrid').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = $('fgrid').list[b.dataset.f]; choose(() => api.getPhoto(f.id), { id: f.id, a: f.autor, l: f.licencia, u: f.web }, f.titulo); });
+document.addEventListener('click', e => { const id = e.target.closest('button')?.id; if (id === 'fclose') $('fotosd').close(); else if (id === 'fmine') { $('fotosd').close(); if (photoGoal.pon) Mural.archivo(); else pick(photoGoal); } else if (id === 'fgoogle') choose(() => api.googlePhotos($('fq').value.trim() || photoGoal.n)); });
 document.addEventListener('submit', e => { if (e.target.id === 'ff') searchPhotos(true); });

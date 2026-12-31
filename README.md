@@ -2,6 +2,10 @@
 
 **7.0.0 · Aplicación de escritorio en español para Windows y macOS.** El tablero de fotos conecta cada meta con un próximo paso. Volta ayuda a elegir qué hacer, ordenar el día y revisar la semana.
 
+## Mi día
+
+La primera vez que abres AV cada mañana, **Mi día** junta tus citas, lo que pide el correo, las tareas de hoy, lo atrasado y el siguiente paso de tus metas, y propone una hora para cada cosa. Cambia la hora o la duración, quita lo que no quieras y pulsa **Aprobar mi día**. Nada se mueve en la agenda hasta que lo apruebas, y se puede deshacer. Lo calcula la app, sin IA, y deja libre una parte del día por si surge algo. También se abre desde Hoy, y puedes apagar que salga solo.
+
 ## Mi ruta personal
 
 [Guía de las nueve secciones y hoja de ruta](docs/MI-RUTA.md). Configura hábitos, divisa, referencias de salud, luz del paisaje y pantalla inicial en **Ajustes → Mi ruta**. Los registros de salud y finanzas son manuales y forman parte de la agenda local y sus copias sin cifrar. En **Metas** cada meta tiene un objetivo al mes, enlazado con los hitos de cada trimestre.
@@ -35,6 +39,10 @@ Pulsa **Crear con Don Sol** en el tablero para empezar la entrevista con el guí
 
 **Hablar con Don Sol** abre un chat con una enseñanza de astrología al día según tu signo, un seguimiento semanal y un botón para escuchar cada mensaje suyo con voz de hombre mayor. Funciona sin IA; con ella, conversa con libertad.
 
+**Vision board** es un mural libre. Pega imágenes de tu ordenador, copiadas o buscadas en internet, añade palabras y muévelas, gíralas o cambia su tamaño como quieras. Don Sol te acompaña en una ruta de 14 pasos: qué es un vision board, qué imagen buscar para cada zona, dónde va y por qué, y cómo convertir cada imagen en un paso de tu agenda. Puedes unir cada pieza a una meta.
+
+**Tu signo hoy** cuenta cómo podrías sentirte según tu signo y la Luna de ese día, por qué lo dice la tradición, en qué señal fijarte y qué hacer con ello. La astrología es una tradición simbólica, sin base científica: si no se parece a cómo estás, manda lo que sientes tú.
+
 ## Idiomas
 
 En **Ajustes → Idiomas** eliges español, inglés, francés, alemán, italiano, portugués, chino simplificado, japonés, árabe, neerlandés, polaco, ruso, turco, coreano, hindi, indonesio, vietnamita, sueco, danés, noruego, finés, checo, rumano, ucraniano, griego, húngaro, búlgaro, croata, serbio, eslovaco, catalán, chino tradicional, tailandés, bengalí, urdu, tamil, telugu, maratí, persa, hebreo o malayo. También puedes elegirlo en la primera pantalla de la bienvenida. Las traducciones van dentro de la aplicación, así que funcionan sin internet ni IA, y también cambian la página del iPhone, las fechas y las órdenes que entiende Volta. Lo que hayas escrito tú no se traduce.
@@ -56,7 +64,7 @@ AV consulta en GitHub una vez al día si hay una versión nueva con su instalado
 
 - El piloto utiliza su propia carpeta de datos «AV - Agenda Virtual» en el perfil del sistema. El repositorio solo contiene código, pruebas ficticias y documentación.
 - La agenda, las fotos, los resúmenes y copias no están cifrados. Guarda las exportaciones en privado. Las credenciales se protegen con el almacén del sistema.
-- Las copias diarias nuevas incluyen las fotos de las metas y el fondo. Se conservan 14 copias diarias y hasta 10 especiales. Para protegerte de un fallo del disco, exporta también a otra unidad privada.
+- Las copias diarias nuevas incluyen las fotos de las metas, las del mural y el fondo. Se conservan 14 copias diarias y hasta 10 especiales. Para protegerte de un fallo del disco, exporta también a otra unidad privada.
 - La agenda básica funciona sin IA. Las consultas a proveedores externos comparten contexto con ellos. El acceso de la IA al correo es opcional. Gmail se consulta en modo de lectura y Google Calendar permite modificar citas. El permiso de correo de la IA es distinto de la consulta local de Gmail.
 - Volta solo trabaja mientras la aplicación permanece abierta. No se sincronizan automáticamente las agendas completas de dos ordenadores.
 - Revisa las condiciones y límites de [Claude](https://code.claude.com/docs/en/legal-and-compliance) y [ChatGPT](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) antes de conectar cuentas. Las API de pago son opcionales.

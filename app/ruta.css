@@ -204,6 +204,13 @@ body[data-page=goals] #seeplan{display:none}
 @media(max-width:850px){.yQ{grid-template-columns:1fr}}
 .yQ,.quarters{color-scheme:light}
 
+/* Mi día */
+#dia{width:min(760px,95vw);max-height:92vh}#dia h3{margin:18px 0 0}.dn{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.dn span{background:var(--soft);border-radius:999px;padding:4px 13px;font-size:14px;font-weight:600}#diamsg{margin:6px 0}#diamsg:empty{display:none}.dt{margin:8px 0}.dt b{color:var(--sub);font-size:14px;margin-inline-end:6px}
+.dl{margin:10px 0;display:grid;gap:6px}.dl .df{display:grid;grid-template-columns:24px 104px minmax(0,1fr) 112px;gap:12px;border:0;border-inline-start:4px solid var(--dc);border-radius:14px;background:var(--soft);padding:8px 12px}.df.tarea,.df.objetivo{--dc:#c9694c}.df.atraso{--dc:#d39a2c}.df.correo{--dc:#4a8ba6}.df.meta{--dc:#5c8a68}.df.cita,.df.fija{--dc:var(--sub);background:none}
+.df p{margin:0;overflow-wrap:anywhere}.df b,.df small{display:block}.df small{font-size:13px;color:var(--sub)}.df small.err{color:light-dark(#9c2a1c,#ffb4a6)}.df time{font-weight:700;font-variant-numeric:tabular-nums;padding-inline-start:13px}.df>span{font-size:14px;color:var(--sub);padding-inline-start:13px}.df input[type=time],.df select{min-height:40px;font-weight:600;padding:0 8px}.dl>.df:not(:has([type=time],time)){grid-template-columns:24px minmax(0,1fr) 112px}
+.dg{min-height:24px;border:0;justify-content:center;font-size:13px;color:var(--sub)}.dg::before,.dg::after{content:'';flex:1;border-top:1px dashed var(--line)}.dp{position:sticky;bottom:-22px;background:var(--card);backdrop-filter:blur(24px);margin:12px -22px -22px;padding:14px 22px;border-top:1px solid var(--line);z-index:1}
+@media(max-width:620px){.dl .df{grid-template-columns:24px 96px minmax(0,1fr)}.df p{grid-column:1/-1;grid-row:2}.df select,.df>span{grid-column:3;justify-self:end;width:112px}.dl>.df:not(:has([type=time],time)){grid-template-columns:24px minmax(0,1fr) 112px}.dl>.df:not(:has([type=time],time)) p{grid-column:2;grid-row:1}}
+
 /* Centro de mando */
 #mando{width:min(1180px,96vw);max-height:92vh}.cta{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;margin-left:4px;border-radius:12px;background:var(--ac);color:#fff;font-size:14px}
 .lead{font-size:22px;line-height:1.25;margin:4px 0 6px}#mmsg{margin:0}#mmsg:empty{display:none}.mg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:10px 28px}.mg h3{margin:14px 0 8px}.mg .mh h3{flex:1}

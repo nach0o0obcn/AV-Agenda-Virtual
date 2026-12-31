@@ -44,7 +44,7 @@ run('Mi ruta · navegación, hábitos, salud, finanzas, año y cierre',async()=>
   assert.match(await p.innerText('.rStats'),/76,35/);
   await p.click('[data-dropentry]');await p.click('#undo');
   assert.equal(await p.locator('[data-dropentry]').count(),3);
-  await section('vision');await p.waitForSelector('#solHome');await shot('vision');
+  await section('vision');await p.waitForSelector('#mTab');await p.click('[data-tablero=metas]');await p.waitForSelector('#solHome');await shot('vision');
   await section('dots');assert.equal(await p.locator('.dotsGrid button').count(),365);
   assert.equal(await p.locator('.dotsGrid .marked').count(),1);await shot('puntos');
   await p.click('[data-act="nextYear"]');assert.equal(await p.locator('.dotsGrid button').count(),366);

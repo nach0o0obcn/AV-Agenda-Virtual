@@ -5,7 +5,7 @@ const VARS = ['--ac', '--card', '--ink', '--sub', '--line', '--soft', '--top', '
 const lista = (...l) => new Set(l), EN_MOVIL = lista(tr('Sí, hazlo'), tr('Sí, búscale hueco'), tr('Sí, empiezo con 10 minutos'), tr('Deshacer'), tr('Parar'), tr('Ponerlo en la agenda'), tr('Pasar lo atrasado a hoy'), tr`Pasar ${tr('la pendiente')} a mañana`, tr`Pasar ${tr('las pendientes')} a mañana`, tr('Traer lo que quedó pendiente'), tr('Hecho'), tr('He avanzado algo'), tr('Me he atascado'), tr('Esta semana no puedo'), tr('Es demasiado grande'), tr('No tengo tiempo'), tr('No me apetece'), tr('Depende de otra persona')), CIERRAN = lista(tr('No'), tr('Ahora no'), tr('Dejarlo así'), tr('Está bien'), tr('Esperar'));
 const botones = d => { const l = [...d.querySelectorAll('.row button')]; return l.some(b => EN_MOVIL.has(b.textContent)) ? l.filter(b => EN_MOVIL.has(b.textContent) || CIERRAN.has(b.textContent)) : []; };
 const EN_PC = [tr('Escribir el paso'), tr('Hacer la revisión')]; // decisiones que abren una pantalla del ordenador
-let qrMovil = null, midN = 0;
+let enMovil = false, qrMovil = null, midN = 0;
 const mensajes = () => [...$('log').children].slice(-40).map(d => { d.dataset.mid ||= ++midN; const c = d.cloneNode(true), f = c.querySelector(':scope > small'); c.querySelector('.row')?.remove(); f?.remove(); return { id: +d.dataset.mid, yo: d.classList.contains('me'), de: f?.textContent || '', t: c.textContent, b: botones(d).map(b => b.textContent) }; });
 const MOVIL = {
   estado: () => {
@@ -16,7 +16,7 @@ const MOVIL = {
       obj: PER.map(([p, t]) => ({ p, t, l: goalsOf(p).map((o, i) => ({ i, x: o[0], ok: !!o[1], m: goal(o[3]?.m)?.n || '' })) })),
       metas: S.goals.map(g => ({ id: g.id, n: g.n, x: g.x || '', foto: g.p || '', p: progress(g)[0], t: progress(g)[1], paso: nextOf(g)?.x || '', mes: ofGoal(g, thisMonth())?.[0] || '' })), estados: S.goals.map(g => { const e = estado(g); return { id: g.id, k: e.k, t: e.t, y: e.y }; }), equipo: [[EQUIPO.sec, resumenSec()], [EQUIPO.metas, resumenMetas()]], pide: pide().slice(0, 8).map(n => ({ id: n.id, ag: EQUIPO[n.ag], x: n.x, sub: n.sub, b: n.a.map(a => a[0]).filter(t => !EN_PC.includes(t)), pc: n.a.some(a => EN_PC.includes(a[0])) })), chat: mensajes() };
   },
-  hablar: m => { const t = str(m.t, 'el mensaje', 2000); if (busy) throw new Error(tr('Sigo con lo anterior. Espera un momento o pulsa «Parar».')); if (!S.onb || !$('onb').hidden) throw new Error(tr('Termina primero las preguntas de inicio en el ordenador.')); talk(t); },
+  hablar: m => { const t = str(m.t, 'el mensaje', 2000); if (busy) throw new Error(tr('Sigo con lo anterior. Espera un momento o pulsa «Parar».')); if (!S.onb || !$('onb').hidden) throw new Error(tr('Termina primero las preguntas de inicio en el ordenador.')); enMovil = true; try { talk(t); } finally { enMovil = false; } },
   boton: m => { const d = $('log').querySelector(`[data-mid="${+m.m}"]`), b = d && botones(d).find(b => b.textContent === m.b); if (!b) throw new Error(tr('Ese botón ya no está disponible.')); b.click(); },
   tarea: m => { const t = S.tasks.find(t => t.id === m.id); if (!t || !isDate(m.k) || !occurs(t, m.k)) throw new Error(tr('Esa tarea ya no está.')); setDone(t, m.k, !!m.ok); paint(); },
   objetivo: m => { const o = PER.some(([p]) => p === m.p) && goalsOf(m.p)[m.i]; if (!o || o[0] !== m.x) throw new Error(tr('Ese objetivo ha cambiado.')); setObj(o, !!m.ok); paint(); },
