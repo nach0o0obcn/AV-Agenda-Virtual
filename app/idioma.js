@@ -3,7 +3,8 @@
 // La clave es el propio texto en español, trozo a trozo (entre etiquetas HTML y saltos de línea), con {0}, {1}… donde va cada dato.
 (raiz => {
   const LISTA = [['es', 'Español', 'es-ES'], ['en', 'English', 'en-GB'], ['fr', 'Français', 'fr-FR'], ['de', 'Deutsch', 'de-DE'], ['it', 'Italiano', 'it-IT'], ['pt', 'Português', 'pt-PT'], ['zh', '简体中文', 'zh-CN'], ['ja', '日本語', 'ja-JP'], ['ar', 'العربية', 'ar-u-nu-latn'], ['nl', 'Nederlands', 'nl-NL'], ['pl', 'Polski', 'pl-PL'], ['ru', 'Русский', 'ru-RU'], ['tr', 'Türkçe', 'tr-TR'], ['ko', '한국어', 'ko-KR'], ['hi', 'हिन्दी', 'hi-IN-u-nu-latn'], ['id', 'Bahasa Indonesia', 'id-ID'], ['vi', 'Tiếng Việt', 'vi-VN'], ['sv', 'Svenska', 'sv-SE'], ['da', 'Dansk', 'da-DK'], ['nb', 'Norsk bokmål', 'nb-NO'], ['fi', 'Suomi', 'fi-FI'], ['cs', 'Čeština', 'cs-CZ'], ['ro', 'Română', 'ro-RO'], ['uk', 'Українська', 'uk-UA'], ['el', 'Ελληνικά', 'el-GR'],
-    ['hu', 'Magyar', 'hu-HU'], ['bg', 'Български', 'bg-BG'], ['hr', 'Hrvatski', 'hr-HR'], ['sr', 'Српски', 'sr-RS'], ['sk', 'Slovenčina', 'sk-SK'], ['ca', 'Català', 'ca-ES'], ['zh-TW', '繁體中文', 'zh-TW'], ['th', 'ไทย', 'th-TH-u-ca-gregory']]; // en tailandés, el año del calendario común y no el budista
+    ['hu', 'Magyar', 'hu-HU'], ['bg', 'Български', 'bg-BG'], ['hr', 'Hrvatski', 'hr-HR'], ['sr', 'Српски', 'sr-RS'], ['sk', 'Slovenčina', 'sk-SK'], ['ca', 'Català', 'ca-ES'], ['zh-TW', '繁體中文', 'zh-TW'], ['th', 'ไทย', 'th-TH-u-ca-gregory'],
+    ['bn', 'বাংলা', 'bn-BD-u-hc-h23-nu-latn'], ['ur', 'اردو', 'ur-PK-u-hc-h23-nu-latn'], ['ta', 'தமிழ்', 'ta-IN-u-hc-h23'], ['te', 'తెలుగు', 'te-IN-u-hc-h23'], ['mr', 'मराठी', 'mr-IN-u-hc-h23-nu-latn'], ['fa', 'فارسی', 'fa-IR-u-ca-gregory-nu-latn'], ['he', 'עברית', 'he-IL'], ['ms', 'Bahasa Melayu', 'ms-MY-u-hc-h23']]; // en tailandés, el año del calendario común y no el budista
   // Nombres que se guardan o se comparan en español y solo se traducen al enseñarlos
   const SUELTOS = ['Aries', 'Tauro', 'Géminis', 'Cáncer', 'Leo', 'Virgo', 'Libra', 'Escorpio', 'Sagitario', 'Capricornio', 'Acuario', 'Piscis', 'Sol', 'Luna', 'Mercurio', 'Venus', 'Marte', 'Júpiter', 'Saturno', 'Urano', 'Neptuno', 'Plutón', 'fuego', 'tierra', 'aire', 'agua', 'Hoy', 'Calendario', 'Salud', 'Metas', 'Finanzas', 'Vision board', 'Año en puntos', 'Cierre mensual', 'Ajustes', 'Un momento de calma', 'Beber agua', 'Leer un poco', 'Salir a caminar'];
   const HUECO = /\uE000(\d+)\uE001/g, TROZOS = /(<[^>]*>|\n)/, ATRIB = /(\s(?:aria-label|placeholder|title|alt|data-say)=")([^"]*)(")/g, LETRAS = /\p{L}{2}|(?:^|\s)[aeouy](?:\s|$)/u; // también «a», «o» e «y» sueltas
@@ -22,7 +23,7 @@
       let p = plantillas.get(s); if (!p) plantillas.set(s, p = partes(une(s), busca).split(HUECO)); // texto, número, texto, número…
       return p.map((x, i) => i % 2 ? v[x] : x).join('');
     };
-    return { tr, IDIOMA: { cod, nombre, loc, rtl: cod === 'ar', coma: { zh: ',', ja: '、', ar: '، ', 'zh-TW': '、' }[cod] || ', ', lista: LISTA, falta } };
+    return { tr, IDIOMA: { cod, nombre, loc, rtl: /^(ar|ur|fa|he)$/.test(cod), coma: { zh: ',', ja: '、', ar: '، ', ur: '، ', fa: '، ', 'zh-TW': '、' }[cod] || ', ', lista: LISTA, falta } };
   }
   function pagina({ tr, IDIOMA }, doc) { // la página escrita en HTML se traduce al abrir, antes de que haya datos de la persona
     doc.documentElement.lang = IDIOMA.cod; doc.documentElement.dir = IDIOMA.rtl ? 'rtl' : 'ltr'; if (IDIOMA.cod === 'es') return;

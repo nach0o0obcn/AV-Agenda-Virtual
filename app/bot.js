@@ -6,7 +6,7 @@ const isC = () => conf.ai.cuenta ? 'cuenta' : 'claude', isG = () => conf.ai.code
 const WHO = () => [['no', tr('Sin IA')], ...Object.keys(AIS).filter(p => conf.ai[p]).map(p => [p, AIS[p]]), ...(conf.ai[isC()] && conf.ai[isG()] ? [['ambas', tr('Los dos')]] : [])];
 const who = () => WHO().some(w => w[0] === S.ai) ? S.ai : 'no';
 const main = () => who() === 'ambas' ? isC() : who();
-const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase();
+const norm = s => { const x = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase(); return /^(fa|ur)$/.test(IDIOMA.cod) ? x.replace(/ي/g, 'ی').replace(/ك/g, 'ک') : x; }; // en persa y urdu, muchos teclados escriben la ye y la kaf árabes
 const isDate = d => /^\d{4}-\d\d-\d\d$/.test(d) && key(date(d)) === d, isHour = h => /^([01]\d|2[0-3]):[0-5]\d$/.test(h);
 const mins = h => +h.slice(0, 2) * 60 + +h.slice(3), hm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
 const nice = k => k === now ? tr('hoy') : bajaFecha(fmt(date(k), LONG));
@@ -55,7 +55,7 @@ function parseWhen(text) { // saca fecha y hora de una frase y devuelve el resto
   cut(H.pasado, () => { d = add(2); }) || cut(H.manana, () => { d = add(1); }) || cut(H.hoy, () => { d = now; })
   || H.fechas.some(([re, fn]) => cut(re, m => dia(...fn(m)))) || cut(/\b(?:el )?(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\b/, m => /^(zh|zh-TW|ja|ko)$/.test(IDIOMA.cod) ? dia(m[2], m[1] - 1, m[3]) : dia(m[1], m[2] - 1, m[3]))
   || cut(H.semana[0], m => { d = add((H.semana[1](m) - base.getDay() + 7) % 7 || 7); });
-  const x = t.replace(/\s+/g, ' ').replace(/^[\s,.:;、,。،।]+|[\s,.:;、,。،।]+$/g, '').replace(H.quita, '');
+  const x = t.replace(/\s+/g, ' ').replace(/^[\s,.:;、,。،।۔]+|[\s,.:;、,。،।۔]+$/g, '').replace(H.quita, '');
   return { d, h, x: (H.limpia || []).reduce((x, [re, por]) => x.replace(re, por), x) }; // «aramayı» se apunta «aramak»
 }
 function addTask(x, d, h = '', c = 0, r = '', from, link) { const t = { id: uid(), x: x.slice(0, 160), d, h, c, r, done: [], skip: [], ...(from && { from }), ...link }; S.tasks.push(t); return t; }
