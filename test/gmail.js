@@ -74,7 +74,7 @@ run('Gmail · bienvenida, permisos, varias cuentas y reconexión',async()=>{
     who='otro';await p.click('[data-grenew="uno@example.com"]');
     await p.waitForFunction(()=>$('pane').innerText.includes('Has elegido otra cuenta'));
     who='uno';await p.click('[data-gupgrade="uno@example.com"]');await p.waitForFunction(()=>accounts.length===2&&!reading);
-    await p.click('#gProviders');await p.waitForSelector('#k-openai');
+    await p.click('[data-tab="ia"]');await p.click('[data-mas=api] summary');await p.waitForSelector('#k-openai');
     await p.click('[data-tab="google"]');
     await p.click('[data-gdel="dos@example.com"]');await p.click('#gKeep');
     assert.equal(await p.locator('[data-gcheck]').count(),2);

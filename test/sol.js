@@ -57,7 +57,7 @@ run('Don Sol · mapa, carta, pasos, tiempo y reflexión privada',async()=>{
     await p.clock.setFixedTime(new Date('2026-01-18T09:05:00'));
     await p.evaluate(()=>{ tick(); drawSol(); });
     assert.match(await p.innerText('#solWeekly'),/Cómo estás/);
-    await p.click('#solWeekly');
+    await p.click('#solHome'); await p.click('#solWeek summary');
     await p.fill('#solJournal','Estoy cansada y me preocupa el tiempo. PALABRAPRIVADA');
     await p.click('#solRead');
     assert.equal(await p.inputValue('#solMood'),'mixto');

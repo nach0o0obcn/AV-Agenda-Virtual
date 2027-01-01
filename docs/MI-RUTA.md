@@ -1,12 +1,12 @@
 # AV · Roadmap to my fullest potential
 
-Guía de AV 7.0.0 para Windows. La ruta es distinta para cada persona. Se puede empezar sin correo, sin carta natal y sin rellenar todas las áreas.
+Guía de AV 8.0.0 para Windows. La ruta es distinta para cada persona. Se puede empezar sin correo, sin carta natal y sin rellenar todas las áreas.
 
 ## Un primer recorrido
 
-1. **Ajustes → Mi ruta.** Elige la primera pantalla, la luz, la moneda y los hábitos que te interesan. Las cuatro tarjetas iniciales y las referencias de bienestar son ejemplos configurables. Puedes archivar un hábito vaciando su nombre y guardando.
+1. **Ajustes.** En **Mi perfil** eliges la primera pantalla, la moneda y los hábitos que te interesan, y en **Aspecto**, la luz. Las cuatro tarjetas iniciales y las referencias de bienestar son ejemplos configurables. Puedes archivar un hábito vaciando su nombre y guardando.
 2. **Metas.** Escribe una intención anual en tus propias palabras. Divide el resultado en cuatro hitos observables. Marca cada hito cuando lo consigas. Puedes empezar por el trimestre actual y dejar el resto en blanco. En «Se cumple con» puedes enlazar un hito con una meta, o con todas, y entonces se marca solo.
-3. **Vision board.** Crea una meta con Don Sol. Elige la imagen, la zona, el motivo, un obstáculo y un paso pequeño. Usa «Ponerle día y hora» para revisar la propuesta en el calendario y pulsa «Agendar» para confirmarla.
+3. **Vision board.** En **Mi mural** pega y coloca tus imágenes con libertad, con la ruta de Don Sol; en **Metas**, crea una meta con él. Elige la imagen, la zona, el motivo, un obstáculo y un paso pequeño. Usa «Ponerle día y hora» para revisar la propuesta en el calendario y pulsa «Agendar» para confirmarla.
 4. **Hoy.** Marca tus hábitos con un toque. Los siete círculos de una tarjeta muestran los últimos siete días, incluido hoy. Pulsa «¿Qué hago ahora?» para buscar una tarea compatible con el tiempo y la energía disponibles.
 5. **Salud y Finanzas.** Registra lo que decidas medir. Elige otra fecha para corregir un día de salud. Edita o elimina un movimiento desde la lista. Son registros manuales.
 6. **Año en puntos.** Filtra por actividad, tareas, hábitos, salud o ahorro. Al pulsar una fecha se abre la agenda de ese día.
@@ -56,7 +56,7 @@ Se revisaron fotogramas de dos grabaciones verticales de 384 × 832. Las marcas 
 | Vision board | Vision board | Imágenes, nueve zonas o distribución libre, metas, pasos, guía y carta natal |
 | Año en puntos | Year in dots | Año y filtro de actividad. Cuenta 365 o 366 días según corresponda |
 | Cierre mensual | Monthly reset | Mes, objetivos cumplidos y pendientes, reflexiones y prioridad del siguiente periodo |
-| Ajustes | Settings | Sección inicial, preferencias, apariencia, IA, cuentas, secretario y copias |
+| Ajustes | Settings | Cinco pestañas: Mi perfil, Aspecto, Volta, Conexiones y Mis datos |
 
 La opción de idioma cambia los títulos del menú. El resto del piloto está en español. En ventanas medianas la barra se reduce a iconos con etiquetas accesibles. En ventanas estrechas se abre con el botón de tres líneas.
 
@@ -68,7 +68,7 @@ La opción de idioma cambia los títulos del menú. El resto del piloto está en
 - Un día sin movimientos podría estar sin registrar. Solo cuenta como día sin gasto si lo confirmas. Al registrar un gasto para esa fecha y divisa se quita la marca.
 - La vista anual cuenta días distintos. Actividad incluye tareas completadas, hábitos marcados, salud o ahorro. La vista de ahorro señala fechas con movimientos de ahorro en cualquier divisa. Los importes del cierre sí se limitan a la divisa elegida.
 - El cierre mensual conserva los textos por mes. Cambiar de pantalla sin guardar un formulario puede descartar su borrador. Al pasar una prioridad a la agenda, se añade como objetivo de mes y puede formar parte del contexto de las funciones de IA que actives. Los objetivos del mes que estén en tu plan van en cada mensaje a Volta con IA. Al pedir una propuesta de año también se envían tu intención, tus hitos y tus metas por pasos.
-- El perfil de AV se guarda en la cuenta del sistema operativo. Descargar AV en otro ordenador no transfiere los datos. No hay perfiles independientes dentro de la misma sesión de Windows. La agenda y las copias con registros de salud y finanzas no están cifradas. Guarda las exportaciones en privado.
+- El perfil de AV se guarda en la cuenta del sistema operativo. Descargar AV en otro ordenador no transfiere los datos. No hay perfiles independientes dentro de la misma sesión de Windows. La agenda y las copias con registros de salud y finanzas se pueden [cifrar](CIFRADO.md). Las exportaciones no van cifradas: guárdalas en privado.
 - Las cuentas de Gmail se conectan por separado en Ajustes → Conexiones. Calendar requiere su propio permiso. El acceso de la IA al correo se cambia en Secretario. Consulta [Conexiones](CONEXIONES.md) y [Don Sol](DON-SOL.md).
 
 ## Hoja de ruta del producto

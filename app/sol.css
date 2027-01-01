@@ -1,4 +1,4 @@
-.solHome{display:block;width:100%;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--soft);text-align:left;margin:6px 0 8px;color:var(--ink);white-space:normal}
+.solHome{display:block;width:100%;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--soft);text-align:start;margin:6px 0 8px;color:var(--ink);white-space:normal}
 .skySol{position:relative;display:block;isolation:isolate;width:100%;height:clamp(98px,27cqw,153px);overflow:hidden;background:linear-gradient(#26345c,#9c6077 38%,#ffb165 72%);container-type:inline-size}
 .skySol::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,#fff1 10%,#fff0 10% 12%,#fff1 12% 15%,transparent 15% 80%,#fff1 80%);box-shadow:inset 0 0 0 2px #ffffff38,inset 0 -7px 10px #20082a33}
 .skySol>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
@@ -33,7 +33,7 @@
 #solDialog h2{margin:8px 0;font-size:25px}
 #solDialog label{display:block;margin:10px 0;font-size:15px}
 #solDialog textarea,#solDialog select,#solDialog input[type=text]{width:100%;padding:10px;background:var(--card);color:var(--ink);font:inherit;border:1px solid var(--line);border-radius:12px}
-#solDialog input[type=checkbox]{width:auto;margin-right:6px}
+#solDialog input[type=checkbox]{width:auto;margin-inline-end:6px}
 #solDialog .softBox{background:var(--soft);padding:14px;border-radius:18px;margin:12px 0}
 #solDialog details{margin:16px 0;border-top:1px solid var(--line);padding-top:12px}
 #solDialog summary{cursor:pointer;font-weight:700}
@@ -71,3 +71,23 @@
 
 /* Preguntas con IA de Don Sol */
 .afq small{display:block;color:var(--sub);font-weight:600}.afp{border:0;margin:0 0 10px;padding:12px 14px;border-radius:18px;background:var(--soft);display:grid;gap:8px;min-width:0}.afp>small{color:var(--sub)}#onb textarea{width:100%;resize:vertical}
+
+/* Hablar con Don Sol */
+#maestro{width:min(620px,96vw);height:min(820px,94vh);padding:0;overflow:hidden;border-radius:30px}
+#maestro[open]{display:flex;flex-direction:column}
+.msTop{position:relative;isolation:isolate;display:flex;align-items:end;gap:12px;flex:none;padding:14px 18px 0 14px;min-height:112px;color:#fff7e2;background:linear-gradient(#1b2450,#5b3a68 62%,#a85a63)}
+.msTop .starsSol{inset:10px 6% auto;z-index:-1;overflow:hidden}
+.msTop .donSol{width:84px;height:98px;flex:none}
+.msTop div{flex:1;padding-bottom:14px}.msTop h2{font-size:24px;margin:0}.msTop p{margin:2px 0 0;font-size:15px}
+.msTop .txt{align-self:start;color:#fff7e2;text-decoration:underline}
+#ms-log{flex:1;min-height:120px;overflow:auto;display:grid;gap:8px;align-content:start;padding:14px 18px}
+.msDia{margin:6px 0 0;text-align:center;font-size:13px;font-weight:600;color:var(--sub)}
+.msPie{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:6px}
+.msVoz{width:44px;height:44px;flex:none;padding:10px;border-radius:50%;color:var(--ac);background:var(--card)}
+.msVoz svg{display:block;width:100%;height:100%}.msVoz[aria-pressed=true]{background:var(--ac);color:#fff}
+[data-skin=noche] .msVoz{color:var(--ink)}
+.msChips{flex:none;margin:0;padding:0 18px 8px;gap:6px}.msChips button{min-height:40px;padding:0 13px;font-size:15px}
+#ms-voz{flex:none;margin:0;padding:0 18px}#ms-voz:empty{display:none}
+#ms-f{flex:none;margin:0;padding:0 18px 8px;display:flex;gap:8px}#ms-t{flex:1;min-height:44px;max-height:120px;resize:none;field-sizing:content}
+#ms-mas{flex:none;margin:0;padding:0 18px 8px;border-top:1px solid var(--line)}#ms-mas[open]{max-height:46%;overflow:auto}#ms-mas label{margin:6px 0}
+.msSig{padding:18px;overflow:auto}.msGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:12px 0}.msGrid .soft{display:flex;align-items:center;gap:8px;min-height:50px}.msGrid b{font-size:22px;color:var(--ac)}

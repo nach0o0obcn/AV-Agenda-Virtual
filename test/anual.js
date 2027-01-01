@@ -30,7 +30,7 @@ run('Plan del año', async () => {
   // Cifras: marcar mueve la meta, desmarcar la devuelve, y la cifra marca el mes
   await p.click('[data-yg=ahorro] summary'); await p.check(tick('ahorro', '2028-04')); assert.deepEqual(await ev(() => [goal('ahorro').c, ofGoal(goal('ahorro'), '2028-02')[1], ofGoal(goal('ahorro'), '2028-05')[1]]), [400, 1, 0]); await p.uncheck(tick('ahorro', '2028-04')); assert.equal(await ev(() => goal('ahorro').c), 100);
   await p.click('[data-yg=correr] summary'); await p.check(tick('correr', '2028-02')); assert.deepEqual(await ev(() => [goal('correr').years['2028'][1], goal('correr').m[1]]), [12, '']); await p.uncheck(tick('correr', '2028-02')); assert.equal(await ev(() => goal('correr').years['2028'][1]), ''); assert(await p.isDisabled(tick('correr', '2028-03')));
-  await ev(() => { S.sel = 1; drawBoard(); Ruta.visit('vision'); $('cur').closest('details').open = true; }); await p.fill('#cur', '320'); assert.deepEqual(await ev(() => ['2028-03', '2028-04'].map(k => ofGoal(goal('ahorro'), k)[1])), [1, 0]);
+  await ev(() => { S.sel = 1; drawBoard(); Ruta.visit('vision', 'metas'); $('cur').closest('details').open = true; }); await p.fill('#cur', '320'); assert.deepEqual(await ev(() => ['2028-03', '2028-04'].map(k => ofGoal(goal('ahorro'), k)[1])), [1, 0]);
   assert.equal(await ev(() => { openGoal(goal('ahorro')); $('d5').value = 2520; $('df').requestSubmit(); return ofGoal(goal('ahorro'), '2028-12')[3].n; }), 2520);
 
   // Cierre: lo pendiente pasa al mes siguiente, lo calculado no, y cumplirlo allí cuenta en su trimestre

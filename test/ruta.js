@@ -44,7 +44,7 @@ run('Mi ruta · navegación, hábitos, salud, finanzas, año y cierre',async()=>
   assert.match(await p.innerText('.rStats'),/76,35/);
   await p.click('[data-dropentry]');await p.click('#undo');
   assert.equal(await p.locator('[data-dropentry]').count(),3);
-  await section('vision');await p.waitForSelector('#solHome');await shot('vision');
+  await section('vision');await p.waitForSelector('#mTab');await p.click('[data-tablero=metas]');await p.waitForSelector('#solHome');await shot('vision');
   await section('dots');assert.equal(await p.locator('.dotsGrid button').count(),365);
   assert.equal(await p.locator('.dotsGrid .marked').count(),1);await shot('puntos');
   await p.click('[data-act="nextYear"]');assert.equal(await p.locator('.dotsGrid button').count(),366);
@@ -52,9 +52,9 @@ run('Mi ruta · navegación, hábitos, salud, finanzas, año y cierre',async()=>
   await section('reset');await fill('reset-priority','Leer cada semana');await p.check('#toMonth');await send('rReset');
   await p.check('#toMonth');await send('rReset');assert.equal(await p.evaluate(()=>S.month['2028-01'].length),1);
   await shot('cierre');
-  await p.click('#settings');await p.click('[data-tab="ruta"]');await fill('newHabit','Escribir');await p.selectOption('#rLang','en');await p.selectOption('#rStart','health');await shot('ajustes');await send('rPreferences');
+  await p.click('#settings');await p.selectOption('#rStart','health');await p.click('[data-tab="ruta"]');await fill('newHabit','Escribir');await shot('ajustes');await send('rPreferences');
   await section('home');assert.equal(await p.locator('[data-habit]').count(),5);
-  assert.match(await p.innerText('#nav-health'),/Health/);
+  assert.equal(await p.evaluate(()=>S.ruta.start),'health');
   await size(p,644,771);
   await p.waitForTimeout(650);await shot('compacto');
   for(const id of ['home','calendar','health','finance','goals','vision','dots','reset']){

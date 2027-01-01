@@ -4,19 +4,21 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const pad = n => String(n).padStart(2, '0');
 const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const date = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
-const fmt = (d, o) => { const s = d.toLocaleDateString('es-ES', o); return s[0].toUpperCase() + s.slice(1); };
-const num = n => Number(n).toLocaleString('es-ES', { useGrouping: 'always' });
+const fmt = (d, o) => { const s = d.toLocaleDateString(IDIOMA.loc, o); return s[0].toLocaleUpperCase(IDIOMA.loc) + s.slice(1); };
+const mesSolo = d => IDIOMA.cod === 'el' ? fmt(d, { month: 'long', year: 'numeric' }).replace(/\s*\d.*/, '') : fmt(d, { month: 'long' }); // en griego, el mes suelto sale declinado si no lleva año
+const num = n => Number(n).toLocaleString(IDIOMA.loc, { useGrouping: 'always' });
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const LONG = { weekday: 'long', day: 'numeric', month: 'long' };
-const MON = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const SKINS = [['calido', 'Cálido', '#f6dcc8', '#dfa888'], ['amanecer', 'Amanecer', '#ff9f7d', '#a83f45'], ['rosa', 'Rosa', '#ffb7c5', '#b94a6d'], ['oceano', 'Océano', '#4fb3cf', '#0d4f70'], ['bosque', 'Bosque', '#9cc27f', '#25543a'], ['noche', 'Noche', '#4a322b', '#211512']];
-const COLORS = [['#a5563b', 'Terracota'], ['#8a6212', 'Miel'], ['#4c7257', 'Salvia'], ['#3a6d86', 'Azul suave'], ['#a44c66', 'Rosa'], ['#6f5a4e', 'Tierra']];
-const CATS = [['Personal', '#c9694c'], ['Empresa', '#d39a2c'], ['Gym', '#5c8a68'], ['Viajes', '#4a8ba6']];
+const MON = IDIOMA.cod === 'es' ? ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'] : Array.from({ length: 12 }, (_x, i) => new Date(2026, i, 1).toLocaleDateString(IDIOMA.loc, { month: 'short' }));
+const INICIAL = n => IDIOMA.cod === 'es' ? 'DLMXJVS'[n] : new Date(2026, 1, 1 + n).toLocaleDateString(IDIOMA.loc, { weekday: 'narrow' }); // 0 es domingo
+const SKINS = [['calido', tr('Cálido'), '#f6dcc8', '#dfa888'], ['amanecer', tr('Amanecer'), '#ff9f7d', '#a83f45'], ['rosa', tr('Rosa'), '#ffb7c5', '#b94a6d'], ['oceano', tr('Océano'), '#4fb3cf', '#0d4f70'], ['bosque', tr('Bosque'), '#9cc27f', '#25543a'], ['noche', tr('Noche'), '#4a322b', '#211512']];
+const COLORS = [['#a5563b', tr('Terracota')], ['#8a6212', tr('Miel')], ['#4c7257', tr('Salvia')], ['#3a6d86', tr('Azul suave')], ['#a44c66', tr('Rosa')], ['#6f5a4e', tr('Tierra')]];
+const CATS = [[tr('Personal'), '#c9694c'], [tr('Empresa'), '#d39a2c'], [tr('Gym'), '#5c8a68'], [tr('Viajes'), '#4a8ba6']];
 const steps = a => a.map(t => [t, 0, uid()]); // texto, hecho, identificador
 const PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>';
 
-const PER = [['day', 'Día'], ['week', 'Semana'], ['month', 'Mes']];
-const fresh = () => ({ v: 4, reg: [], mando: { av: {}, seg: [], calla: {}, u: '' }, onb: false, name: 'Agenda Virtual', skin: 'calido', ac: '#a5563b', bg: '', sel: 0, tasks: [], day: {}, week: {}, month: {}, goals: [], lay: null, ai: 'no', fotos: false, me: { name: '', from: '09:00', to: '20:00', auto: 'poco', mom: { m: true, c: true, s: true, a: true, g: true }, yo: {}, sabe: [], nac: null, carta: null, cartaIA: false }, sec: { hour: '08:00', topics: '', read: false, sug: [], seen: [], brief: null } });
+const PER = [['day', tr('Día')], ['week', tr('Semana')], ['month', tr('Mes')]];
+const fresh = () => ({ v: 4, reg: [], mando: { av: {}, seg: [], calla: {}, u: '' }, onb: false, name: 'Agenda Virtual', skin: 'calido', ac: '#a5563b', bg: '', sel: 0, tasks: [], day: {}, week: {}, month: {}, goals: [], lay: null, ai: 'no', fotos: false, me: { name: '', from: '09:00', to: '20:00', auto: 'poco', mom: { m: true, c: true, s: true, a: true, g: true, d: true }, av: { on: true, antes: 10, tarde: true }, yo: {}, sabe: [], nac: null, carta: null, cartaIA: false }, sec: { hour: '08:00', topics: '', read: false, sug: [], seen: [], brief: null } });
 function upgrade(s) { // abre los datos de la versión anterior sin perder nada
   if (!s) return fresh();
   if (s.name === 'Agenda 2027') { s.name = 'Agenda Virtual'; if (s.v > 3) s.llegada ||= 1; }
@@ -28,7 +30,7 @@ function upgrade(s) { // abre los datos de la versión anterior sin perder nada
   }
   // Agenda 2027 venía con la autonomía total y la carta compartida ya marcadas. Aquí se vuelve a preguntar.
   if (s.llegada === 1) { s.llegada = 2; s.prudente = +(s.me.auto === 'todo'); if (s.prudente) s.me.auto = 'poco'; s.me.cartaIA = false; }
-  s.me.mom.a ??= true; s.me.mom.g ??= true; s.mando = { ...f.mando, ...s.mando }; for (const x of s.mando.seg) x.id ||= uid(); // en Agenda 2027 no lo llevaban
+  s.me.mom.a ??= true; s.me.mom.g ??= true; s.me.mom.d ??= true; s.me.av = { ...f.me.av, ...s.me.av }; s.mando = { ...f.mando, ...s.mando }; for (const x of s.mando.seg) x.id ||= uid(); // en Agenda 2027 no lo llevaban
   if (!SKINS.some(k => k[0] === s.skin)) s.skin = f.skin;
   for (const g of s.goals) { g.s ||= []; for (const p of g.s) p[2] ||= uid(); g.mv ||= key(new Date()); }
   if (s.goals.some(g => !g.w)) sizeTiles(s.goals); return s;
@@ -43,7 +45,7 @@ let savedLocally = true;
 let save = function (keepToast) {
   if (!keepToast) hideToast(); guardaAvance();
   savedLocally = api.save(JSON.stringify(S));
-  if (!savedLocally) { $('toast').hidden = false; $('undo').hidden = true; $('tall').hidden = true; $('tmsg').textContent = 'No se ha podido guardar. Comprueba el espacio libre del disco.'; return false; }
+  if (!savedLocally) { $('toast').hidden = false; $('undo').hidden = true; $('tall').hidden = true; $('tmsg').textContent = tr('No se ha podido guardar. Comprueba el espacio libre del disco.'); return false; }
   pushSoon(); return true;
 };
 function hideToast() { clearTimeout(toastTimer); $('toast').hidden = true; undoState = null; series = null; }
@@ -64,9 +66,9 @@ const occurs = (t, k) => {
 };
 const on = k => S.tasks.filter(t => occurs(t, k)).sort((a, b) => a.h < b.h ? -1 : a.h > b.h ? 1 : 0);
 const progress = g => {
-  if (g.k === 'pasos') { const d = g.s.filter(x => x[1]).length; return [g.s.length ? d / g.s.length : 0, `${d} de ${g.s.length} pasos`]; }
-  if (g.k === 'euros') return [Math.min(1, g.c / g.t), `${num(g.c)} de ${num(g.t)} ${g.u}`];
-  const d = monthsFor(g).filter(x => x !== '' && x >= g.t).length; return [d / 12, `${d} de 12 meses con ${num(g.t)} ${g.u} o más`];
+  if (g.k === 'pasos') { const d = g.s.filter(x => x[1]).length; return [g.s.length ? d / g.s.length : 0, tr`${d} de ${g.s.length} pasos`]; }
+  if (g.k === 'euros') return [Math.min(1, g.c / g.t), tr`${num(g.c)} de ${num(g.t)} ${g.u}`];
+  const d = monthsFor(g).filter(x => x !== '' && x >= g.t).length; return [d / 12, tr`${d} de 12 meses con ${num(g.t)} ${g.u} o más`];
 };
 const pic = g => g.p && pics[g.p] ? `<img src="${pics[g.p]}" alt="">` : (ART[g.a] || ART.playa)[1];
 const box = (a, i, text, on, sub) => `<label><input type="checkbox" data-${a}="${esc(i)}" ${on ? 'checked' : ''}><span>${esc(text)}${sub ? `<small class="gtag">${esc(sub)}</small>` : ''}</span></label>`;
@@ -75,14 +77,14 @@ function drawProgress() { const g = S.goals[S.sel]; if (!g) return; const [p, t]
 function drawBoard() {
   if (S.sel >= S.goals.length) S.sel = 0;
   const g = S.goals[S.sel]; $('detail').hidden = !g;
-  $('board').innerHTML = S.goals.map((x, i) => `<div class="tile ${pics[x.p] ? 'ft c' + i % 4 : ''} ${i === S.sel ? 'on' : ''} ${x.w > 2 && x.h > 1 ? 'big' : ''}" data-tile="${i}" style="--w:${x.w};--h:${x.h}"><button class="pick" data-v="${i}" title="${esc(x.n)}" aria-label="${esc(x.n)}" aria-pressed="${i === S.sel}">${pic(x)}${x.w > 1 ? `<b>${esc(x.n)}</b>` : ''}</button><i class="pg" style="width:${progress(x)[0] * 100}%"></i><span class="mv"><button data-mv="${i},-1" aria-label="Mover antes">‹</button><button data-mv="${i},1" aria-label="Mover después">›</button></span><button class="grip" data-grip="${i}" aria-label="Cambiar tamaño de ${esc(x.n)}: usa las flechas del teclado"></button></div>`).join('') || '<div class="tile big" style="--w:4;--h:2">' + ART.playa[1] + '</div>';
+  $('board').innerHTML = S.goals.map((x, i) => tr`<div class="tile ${pics[x.p] ? 'ft c' + i % 4 : ''} ${i === S.sel ? 'on' : ''} ${x.w > 2 && x.h > 1 ? 'big' : ''}" data-tile="${i}" style="--w:${x.w};--h:${x.h}"><button class="pick" data-v="${i}" title="${esc(x.n)}" aria-label="${esc(x.n)}" aria-pressed="${i === S.sel}">${pic(x)}${x.w > 1 ? `<b>${esc(x.n)}</b>` : ''}</button><i class="pg" style="width:${progress(x)[0] * 100}%"></i><span class="mv"><button data-mv="${i},-1" aria-label="Mover antes">‹</button><button data-mv="${i},1" aria-label="Mover después">›</button></span><button class="grip" data-grip="${i}" aria-label="Cambiar tamaño de ${esc(x.n)}: usa las flechas del teclado"></button></div>`).join('') || '<div class="tile big" style="--w:4;--h:2">' + ART.playa[1] + '</div>';
   drawSolMap(); drawSol(true); drawSign(); drawMetas(); $('realph').hidden = !S.goals.some(g => !g.p) || filling;
   if (!g) return;
-  $('gname').textContent = g.n; $('gtext').textContent = g.x; $('rmphoto').hidden = !g.p; $('addphoto').textContent = g.p ? 'Cambiar foto' : 'Elegir foto'; $('credit').hidden = !(g.p && g.pc); $('credit').textContent = g.pc ? `Foto: ${g.pc.a}, ${g.pc.l}` : '';
+  $('gname').textContent = g.n; $('gtext').textContent = g.x; $('rmphoto').hidden = !g.p; $('addphoto').textContent = g.p ? tr('Cambiar foto') : tr('Elegir foto'); $('credit').hidden = !(g.p && g.pc); $('credit').textContent = g.pc ? tr`Foto: ${g.pc.a}, ${g.pc.l}` : '';
   $('body').innerHTML = g.k === 'pasos'
-    ? `<ul>${g.s.map((s, i) => `<li>${box('step', i, s[0], s[1])}<button class="x" data-stepx="${i}" aria-label="Borrar paso">×</button></li>`).join('')}</ul><form id="sf"><input type="text" id="st" placeholder="Nuevo paso" aria-label="Nuevo paso" maxlength="120" style="flex:1 1 150px;width:auto"><button class="go">Añadir</button></form>`
-    : g.k === 'euros' ? `<label>Llevo (${esc(g.u)})<input type="number" id="cur" min="0" step="any" value="${esc(g.c)}"></label>`
-    : `<p class="note">Seguimiento de ${now.slice(0,4)}</p><div class="months">${MON.map((m, i) => `<label class="${monthsFor(g)[i] !== '' && monthsFor(g)[i] >= g.t ? 'ok' : ''}">${m}<input type="number" min="0" step="any" data-mes="${i}" value="${esc(monthsFor(g)[i])}"></label>`).join('')}</div>`;
+    ? tr`<ul>${g.s.map((s, i) => tr`<li>${box('step', i, s[0], s[1])}<button class="x" data-stepx="${i}" aria-label="Borrar paso">×</button></li>`).join('')}</ul><form id="sf"><input type="text" id="st" placeholder="Nuevo paso" aria-label="Nuevo paso" maxlength="120" style="flex:1 1 150px;width:auto"><button class="go">Añadir</button></form>`
+    : g.k === 'euros' ? tr`<label>Llevo (${esc(g.u)})<input type="number" id="cur" min="0" step="any" value="${esc(g.c)}"></label>`
+    : tr`<p class="note">Seguimiento de ${now.slice(0,4)}</p><div class="months">${MON.map((m, i) => `<label class="${monthsFor(g)[i] !== '' && monthsFor(g)[i] >= g.t ? 'ok' : ''}">${m}<input type="number" min="0" step="any" data-mes="${i}" value="${esc(monthsFor(g)[i])}"></label>`).join('')}</div>`;
   drawNext(g); drawProgress();
 }
 function sizeBoard() { $('board').style.setProperty('--u', $('board').clientWidth * .19 + 'px'); }
@@ -94,20 +96,20 @@ function back(p, n) { const d = date(now); if (p === 'month') { d.setDate(1); d.
 function drawGoals() {
   const l = goalsOf(per);
   $('per').innerHTML = PER.map(([p, t]) => { const x = goalsOf(p); return `<button data-per="${p}" aria-pressed="${p === per}">${t}${x.length ? ` ${Math.round(rate(x) * 100)} %` : ''}</button>`; }).join('');
-  $('goals').innerHTML = l.map((g, i) => `<li>${box('g', i, g[0], g[1], goal(g[3]?.m)?.n)}<button class="x" data-gx="${i}" aria-label="Borrar objetivo">×</button></li>`).join('') || `<li class="no">${{ day: '¿Qué tres cosas harían que hoy valiera la pena?', week: '¿Qué quieres haber conseguido el domingo?', month: '¿Qué tiene que pasar este mes para acercarte a tus metas?' }[per]}</li>`;
-  $('gt').placeholder = { day: 'Nuevo objetivo para hoy', week: 'Nuevo objetivo de la semana', month: 'Nuevo objetivo del mes' }[per];
-  $('review').hidden = per !== 'week' || !S.goals.length; $('seeplan').hidden = per !== 'month' || !S.goals.length; const prev = pending(); $('carry').hidden = !prev; if (prev) $('carry').textContent = `Traer ${prev[1].length} sin terminar de antes`;
-  $('hist').innerHTML = [6, 5, 4, 3, 2, 1, 0].map(n => { const k = back(per, n), r = rate(S[per][k]); return `<div title="${Math.round(r * 100)} % cumplido"><span><i style="height:${r * 100}%"></i></span>${per === 'day' ? 'DLMXJVS'[date(k).getDay()] : per === 'week' ? date(k).getDate() + '/' + (date(k).getMonth() + 1) : MON[+k.slice(5) - 1]}</div>`; }).join('');
+  $('goals').innerHTML = l.map((g, i) => tr`<li>${box('g', i, g[0], g[1], goal(g[3]?.m)?.n)}<button class="x" data-gx="${i}" aria-label="Borrar objetivo">×</button></li>`).join('') || `<li class="no">${{ day: tr('¿Qué tres cosas harían que hoy valiera la pena?'), week: tr('¿Qué quieres haber conseguido el domingo?'), month: tr('¿Qué tiene que pasar este mes para acercarte a tus metas?') }[per]}</li>`;
+  $('gt').placeholder = { day: tr('Nuevo objetivo para hoy'), week: tr('Nuevo objetivo de la semana'), month: tr('Nuevo objetivo del mes') }[per];
+  $('review').hidden = per !== 'week' || !S.goals.length; $('seeplan').hidden = per !== 'month' || !S.goals.length; const prev = pending(); $('carry').hidden = !prev; if (prev) $('carry').textContent = tr`Traer ${prev[1].length} sin terminar de antes`;
+  $('hist').innerHTML = [6, 5, 4, 3, 2, 1, 0].map(n => { const k = back(per, n), r = rate(S[per][k]); return tr`<div title="${Math.round(r * 100)} % cumplido"><span><i style="height:${r * 100}%"></i></span>${per === 'day' ? INICIAL(date(k).getDay()) : per === 'week' ? date(k).getDate() + '/' + (date(k).getMonth() + 1) : MON[+k.slice(5) - 1]}</div>`; }).join('');
 }
 function pending() { const o = S[per], c = perKey(per), k = Object.keys(o).filter(k => k < c && o[k].length).sort().pop(), l = k ? o[k].filter(g => !g[1] && !g[2] && !calculated(g)) : []; return l.length ? [k, l] : null; }
 const evOn = k => { const mine = new Set(S.tasks.flatMap(t => t.g ? [eventKey(t.g)] : [])); return events.filter(e => e.d <= k && k <= e.e && !mine.has(eventKey(e))); };
 const evColor = e => ['#4a8ba6', '#8a6bb0', '#c06a8a', '#5c8a68', '#b98a2c'][Math.max(0, accounts.indexOf(e.a)) % 5];
 function drawCal() {
-  const y = view.getFullYear(), m = view.getMonth(); $('mn').textContent = `${fmt(view, { month: 'long' })} ${y}`;
-  let h = 'LMXJVSD'.split('').map(d => `<i>${d}</i>`).join('') + '<span></span>'.repeat((view.getDay() + 6) % 7);
+  const y = view.getFullYear(), m = view.getMonth(); $('mn').textContent = `${mesSolo(view)} ${y}`;
+  let h = [1, 2, 3, 4, 5, 6, 0].map(d => `<i>${INICIAL(d)}</i>`).join('') + '<span></span>'.repeat((view.getDay() + 6) % 7);
   for (let d = 1, n = new Date(y, m + 1, 0).getDate(); d <= n; d++) {
     const k = key(new Date(y, m, d)), l = [...on(k).map(t => CATS[t.c][1]), ...evOn(k).map(evColor)];
-    h += `<button data-d="${k}" class="${k === now ? 'now' : ''}" aria-label="${fmt(date(k), LONG)}, ${l.length} tareas" aria-pressed="${k === day}">${d}<s>${l.slice(0, 4).map(c => `<u style="--c:${c}"></u>`).join('')}</s></button>`;
+    h += tr`<button data-d="${k}" class="${k === now ? 'now' : ''}" aria-label="${fmt(date(k), LONG)}, ${l.length} tareas" aria-pressed="${k === day}">${d}<s>${l.slice(0, 4).map(c => `<u style="--c:${c}"></u>`).join('')}</s></button>`;
   }
   $('cal').innerHTML = h;
 }
@@ -115,13 +117,13 @@ function drawDay() {
   Ruta.refresh();
   $('dn').textContent = fmt(date(day), { ...LONG, year: 'numeric' });
   $('push').hidden = !accounts.length;
-  const rows = [...on(day).map(t => [t.h, `<li>${t.h ? `<time>${t.h}</time>` : ''}${box('t', t.id, t.x, t.done.includes(day), [t.from ? 'Del correo' : goal(t.m)?.n, t.duration && t.duration + ' min', t.energy === 'low' && 'Poca energía'].filter(Boolean).join(' · '))}<span class="dot" style="--c:${CATS[t.c][1]}" title="${CATS[t.c][0]}"></span><button class="x" data-te="${t.id}" aria-label="Editar tarea" title="Editar">${PEN}</button><button class="x" data-tx="${t.id}" aria-label="Borrar tarea" title="Borrar">×</button></li>`]),
-    ...evOn(day).map(e => [e.h, `<li>${e.h ? `<time>${e.h}</time>` : ''}<label>${esc(e.x)}<small class="gtag">${esc(e.a)}</small></label><span class="dot" style="--c:${evColor(e)}"></span><button class="x" data-ee="${esc(eventKey(e))}" aria-label="Editar cita" title="Editar">${PEN}</button><button class="x" data-ex="${esc(eventKey(e))}" aria-label="Borrar cita" title="Borrar">×</button></li>`])];
-  $('tasks').innerHTML = rows.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0).map(r => r[1]).join('') || '<li class="no">Día libre. Escribe abajo tu primera tarea.</li>';
+  const rows = [...on(day).map(t => [t.h, tr`<li>${t.h ? `<time>${t.h}</time>` : ''}${box('t', t.id, t.x, t.done.includes(day), [t.from ? tr('Del correo') : goal(t.m)?.n, t.duration && t.duration + ' min', t.energy === 'low' && tr('Poca energía')].filter(Boolean).join(' · '))}<span class="dot" style="--c:${CATS[t.c][1]}" title="${CATS[t.c][0]}"></span><button class="x" data-te="${t.id}" aria-label="Editar tarea" title="Editar">${PEN}</button><button class="x" data-tx="${t.id}" aria-label="Borrar tarea" title="Borrar">×</button></li>`]),
+    ...evOn(day).map(e => [e.h, tr`<li>${e.h ? `<time>${e.h}</time>` : ''}<label>${esc(e.x)}<small class="gtag">${esc(e.a)}</small></label><span class="dot" style="--c:${evColor(e)}"></span><button class="x" data-ee="${esc(eventKey(e))}" aria-label="Editar cita" title="Editar">${PEN}</button><button class="x" data-ex="${esc(eventKey(e))}" aria-label="Borrar cita" title="Borrar">×</button></li>`])];
+  $('tasks').innerHTML = rows.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0).map(r => r[1]).join('') || tr('<li class="no">Día libre. Escribe abajo tu primera tarea.</li>');
   const n = [];
   for (let i = 0; i < 7; i++) { const d = date(now); d.setDate(d.getDate() + i); const k = key(d); for (const t of on(k)) if (!t.done.includes(k)) n.push([k, t.h, t.x, CATS[t.c][1], i]); for (const e of evOn(k)) n.push([k, e.h, e.x, evColor(e), i]); }
   n.sort((a, b) => a[4] - b[4] || (a[1] < b[1] ? -1 : 1));
-  $('next').innerHTML = n.slice(0, 10).map(([k, h, x, c, i]) => `<li><button data-d="${k}"><span class="dot" style="--c:${c}"></span><span>${esc(x)}<small>${i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : fmt(date(k), { weekday: 'long', day: 'numeric' })}</small></span><time>${h}</time></button></li>`).join('') || '<li class="no">Nada pendiente esta semana.</li>';
+  $('next').innerHTML = n.slice(0, 10).map(([k, h, x, c, i]) => `<li><button data-d="${k}"><span class="dot" style="--c:${c}"></span><span>${esc(x)}<small>${i === 0 ? tr('Hoy') : i === 1 ? tr('Mañana') : fmt(date(k), { weekday: 'long', day: 'numeric' })}</small></span><time>${h}</time></button></li>`).join('') || tr('<li class="no">Nada pendiente esta semana.</li>');
 }
 function drawLook() {
   document.documentElement.dataset.skin = S.skin; document.documentElement.style.setProperty('--ac', S.ac);
@@ -141,10 +143,10 @@ function initGrid() {
 }
 function saveLay() { S.lay = Object.fromEntries(grid.engine.nodes.map(n => [n.id, [n.x, n.y, n.w, n.h]])); save(); }
 function setLay(l) { grid.batchUpdate(); for (const [id, [x, y, w, h]] of Object.entries(l)) grid.update(document.querySelector(`[gs-id=${id}]`), { x, y, w, h }); grid.batchUpdate(false); }
-function sizing(on) { document.body.classList.toggle('sizing', on); $('sizes').setAttribute('aria-pressed', on); $('sizes').textContent = on ? 'Listo' : 'Cambiar tamaños'; drawBoard(); panels(); }
+function sizing(on) { document.body.classList.toggle('sizing', on); $('sizes').setAttribute('aria-pressed', on); $('sizes').textContent = on ? tr('Listo') : tr('Cambiar tamaños'); drawBoard(); panels(); }
 // Los paneles se colocan en doce columnas. En una ventana estrecha hay menos y no se podría guardar, así que allí solo cambian las fotos.
 const TIP = document.querySelector('.tip').textContent;
-function panels() { const on = document.body.classList.contains('sizing'), wide = grid.getColumn() === 12; if (wide) fixLay(); grid.setStatic(!on || !wide); $('resetlay').hidden = !on || !wide; document.querySelector('.tip').textContent = wide ? TIP : TIP + ' Para mover también los paneles, amplía la ventana.'; }
+function panels() { const on = document.body.classList.contains('sizing'), wide = grid.getColumn() === 12; if (wide) fixLay(); grid.setStatic(!on || !wide); $('resetlay').hidden = !on || !wide; document.querySelector('.tip').textContent = wide ? TIP : tr`${TIP} Para mover también los paneles, amplía la ventana.`; }
 // Al abrir en una ventana estrecha y ampliarla después, los paneles vuelven al sitio guardado.
 function fixLay() { const l = { ...LAY, ...S.lay }; if (grid.engine.nodes.some(n => l[n.id] && String(l[n.id]) !== String([n.x, n.y, n.w, n.h]))) setLay(l); }
 let fitting; addEventListener('resize', () => { clearTimeout(fitting); fitting = setTimeout(() => { if (grid) panels(); }, 300); });
@@ -161,13 +163,13 @@ document.addEventListener('keydown', e => {
 });
 function draw() { drawBoard(); drawGoals(); drawCal(); drawDay(); drawLook(); drawSec(); }
 function goTo(k) { day = k; const d = date(k); view = new Date(d.getFullYear(), d.getMonth(), 1); if (!editing) $('td').value = k; drawCal(); drawDay(); }
-function resetTask() { $('duration').hidden = $('energy').hidden = false; $('duration').value = '45'; $('energy').value = 'normal'; editing = null; $('tc').hidden = $('tr').hidden = false; $('tt').value = ''; $('th').value = ''; $('tr').value = ''; $('tmeta').value = ''; $('tmeta').dataset.p = ''; $('tmeta').hidden = false; $('td').value = day; $('tgo').textContent = 'Agendar'; $('tcancel').hidden = true; }
+function resetTask() { $('duration').hidden = $('energy').hidden = false; $('duration').value = '45'; $('energy').value = 'normal'; editing = null; $('tc').hidden = $('tr').hidden = false; $('tt').value = ''; $('th').value = ''; $('tr').value = ''; $('tmeta').value = ''; $('tmeta').dataset.p = ''; $('tmeta').hidden = false; $('td').value = day; $('tgo').textContent = tr('Agendar'); $('tcancel').hidden = true; }
 
 function tick() {
   const n = new Date(), k = key(n); $('tm').textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}`;
   if (k === now && $('dt').textContent) return;
   const was = now; now = k; $('dt').textContent = fmt(n, { ...LONG, year: 'numeric' });
-  const y = n.getFullYear() + 1, q = Math.round((new Date(y, 0, 1) - date(k)) / 864e5); $('cd').textContent = q === 1 ? `Falta 1 día para ${y}` : `Faltan ${q} días para ${y}`;
+  const y = n.getFullYear() + 1, q = Math.round((new Date(y, 0, 1) - date(k)) / 864e5); $('cd').textContent = q === 1 ? tr`Falta 1 día para ${y}` : tr`Faltan ${q} días para ${y}`;
   if (was !== k) { drawBoard(); drawGoals(); if (day === was && !editing) goTo(k); else { drawCal(); drawDay(); } }
 }
 
@@ -179,19 +181,19 @@ async function shrink(url, max) {
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', .86);
 }
-async function storePhoto(url, max) { const s = await shrink(url, max), id = uid(); if (!await api.setPhoto(id, s)) throw new Error('No se ha podido guardar la foto.'); pics[id] = s; return id; }
+async function storePhoto(url, max) { const s = await shrink(url, max), id = uid(); if (!await api.setPhoto(id, s)) throw new Error(tr('No se ha podido guardar la foto.')); pics[id] = s; return id; }
 function pick(target) { photoFor = target; $('file').value = ''; $('file').click(); }
 function message(t) { hideToast(); $('tmsg').textContent = t; $('undo').hidden = true; $('tall').hidden = true; $('toast').hidden = false; toastTimer = setTimeout(hideToast, 6000); }
 
 function openGoal(g) {
-  goalEdit = g; $('dh').textContent = g ? 'Editar meta' : 'Nueva meta'; $('dd').hidden = !g;
+  goalEdit = g; $('dh').textContent = g ? tr('Editar meta') : tr('Nueva meta'); $('dd').hidden = !g;
   $('d1').value = g ? g.n : ''; $('d2').value = g ? g.x : ''; $('d3').value = g ? g.a : 'playa'; $('d4').value = g ? g.k : 'pasos'; $('d5').value = g && g.t || ''; $('d6').value = g && g.u || '€'; $('d7').value = g?.f || ''; $('d8').value = g?.si || ''; $('d9').value = g?.haz || ''; kind(); $('dlg').showModal();
 }
 function kind() { const p = $('d4').value === 'pasos'; $('dn2').hidden = p; $('d5').required = !p; }
 
 const acts = {
   newgoal: () => openGoal(null), editgoal: () => openGoal(S.goals[S.sel]), dc: () => $('dlg').close(),
-  dd: () => { const b = JSON.stringify(S); forget(goalEdit); S.goals.splice(S.goals.indexOf(goalEdit), 1); S.sel = Math.max(0, S.sel - 1); $('dlg').close(); drawBoard(); drawGoals(); drawPlan(); removed('Meta borrada', b); },
+  dd: () => { const b = JSON.stringify(S); forget(goalEdit); S.goals.splice(S.goals.indexOf(goalEdit), 1); S.sel = Math.max(0, S.sel - 1); $('dlg').close(); drawBoard(); drawGoals(); drawPlan(); removed(tr('Meta borrada'), b); },
   addphoto: () => openPhotos(S.goals[S.sel]), realph: () => fillPhotos(), credit: () => api.photoWeb(S.goals[S.sel].pc.u), rmphoto: () => { S.goals[S.sel].p = ''; delete S.goals[S.sel].pc; save(); drawBoard(); },
   addbg: () => pick('bg'), rmbg: () => { S.bg = ''; save(); drawLook(); drawPane(); },
   sizes: () => sizing(!document.body.classList.contains('sizing')), resetlay: () => { setLay(LAY); S.lay = null; sizeTiles(S.goals); save(); drawBoard(); }, push: () => pushDay(),
@@ -199,7 +201,7 @@ const acts = {
   pr: () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); drawCal(); }, nx: () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); drawCal(); },
   today: () => goTo(now), tcancel: () => resetTask(),
   undo: () => { if (!undoState) return; S = JSON.parse(undoState); save(); draw(); },
-  tall: () => { const b = undoState, id = series; S.tasks = S.tasks.filter(t => t.id !== id); if (editing === id) resetTask(); drawCal(); drawDay(); removed('Serie borrada', b); }
+  tall: () => { const b = undoState, id = series; S.tasks = S.tasks.filter(t => t.id !== id); if (editing === id) resetTask(); drawCal(); drawDay(); removed(tr('Serie borrada'), b); }
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -208,24 +210,24 @@ document.addEventListener('click', e => {
   if (d.v) { S.sel = +d.v; save(); drawBoard(); document.querySelector(`[data-v="${d.v}"]`).focus(); }
   else if (d.per) { per = d.per; drawGoals(); document.querySelector(`[data-per=${per}]`).focus(); }
   else if (d.mv) { const [i, n] = d.mv.split(',').map(Number), j = i + n; if (S.goals[j]) { S.solMap=false; [S.goals[i], S.goals[j]] = [S.goals[j], S.goals[i]]; S.sel = j; save(); drawBoard(); document.querySelector(`[data-mv="${j},${n}"]`).focus(); } }
-  else if (d.ee) { const v = events.find(x => eventKey(x) === d.ee); editing = v; $('duration').hidden = $('energy').hidden = true; $('tt').value = v.x; $('td').value = v.d; $('th').value = v.h; $('tc').hidden = $('tr').hidden = $('tmeta').hidden = true; $('tgo').textContent = 'Guardar en Google'; $('tcancel').hidden = false; $('tt').focus(); }
+  else if (d.ee) { const v = events.find(x => eventKey(x) === d.ee); editing = v; $('duration').hidden = $('energy').hidden = true; $('tt').value = v.x; $('td').value = v.d; $('th').value = v.h; $('tc').hidden = $('tr').hidden = $('tmeta').hidden = true; $('tgo').textContent = tr('Guardar en Google'); $('tcancel').hidden = false; $('tt').focus(); }
   else if (d.ex) delEvent(events.find(x => eventKey(x) === d.ex));
   else if (d.d) { goTo(d.d); document.querySelector(`#cal [data-d="${d.d}"]`).focus(); }
   else if (d.s) { S.skin = d.s; save(); drawLook(); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }
   else if (d.c) { S.ac = d.c; save(); drawLook(); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }
-  else if (d.gx) { const o = JSON.stringify(S); goalsOf(per).splice(+d.gx, 1); drawGoals(); tickPlan(); removed('Objetivo borrado', o); }
-  else if (d.stepx) { const o = JSON.stringify(S); S.goals[S.sel].s.splice(+d.stepx, 1); drawBoard(); removed('Paso borrado', o); }
+  else if (d.gx) { const o = JSON.stringify(S); goalsOf(per).splice(+d.gx, 1); drawGoals(); tickPlan(); removed(tr('Objetivo borrado'), o); }
+  else if (d.stepx) { const o = JSON.stringify(S); S.goals[S.sel].s.splice(+d.stepx, 1); drawBoard(); removed(tr('Paso borrado'), o); }
   else if (d.tx) {
     const o = JSON.stringify(S), t = S.tasks.find(t => t.id === d.tx); if (t.r) t.skip.push(day); else S.tasks.splice(S.tasks.indexOf(t), 1);
-    if (editing === t.id) resetTask(); drawCal(); drawDay(); removed(t.r ? 'Borrada solo este día' : 'Tarea borrada', o, t.r && t.id);
-    if (t.g && !t.r) ask(`«${t.x}» también está en Google Calendar. ¿La borro allí?`).then(async y => { if (!y) return; try { await api.delEvent(t.g.a, t.g.id, t.g.tag); await sync(true); say('Borrada también de Google.'); } catch (x) { say(x.message); } });
+    if (editing === t.id) resetTask(); drawCal(); drawDay(); removed(t.r ? tr('Borrada solo este día') : tr('Tarea borrada'), o, t.r && t.id);
+    if (t.g && !t.r) ask(tr`«${t.x}» también está en Google Calendar. ¿La borro allí?`).then(async y => { if (!y) return; try { await api.delEvent(t.g.a, t.g.id, t.g.tag); await sync(true); say(tr('Borrada también de Google.')); } catch (x) { say(x.message); } });
   } else if (d.te) {
     const t = S.tasks.find(t => t.id === d.te); editing = t.id; $('duration').querySelector('[data-custom]')?.remove();
     const length = t.duration || t.g?.min || 45;
     if (![15,30,45,60,90].includes(length)) {
       const opt = new Option(length + ' min', String(length)); opt.dataset.custom = '1'; $('duration').add(opt);
     }
-    $('duration').value = String(length); $('energy').value = t.energy || 'normal'; $('tt').value = t.x; $('td').value = t.d; $('th').value = t.h; $('tc').value = t.c; $('tr').value = t.r; $('tmeta').value = t.m || ''; $('tmeta').dataset.p = t.p || ''; $('tgo').textContent = 'Guardar cambios'; $('tcancel').hidden = false; $('tt').focus();
+    $('duration').value = String(length); $('energy').value = t.energy || 'normal'; $('tt').value = t.x; $('td').value = t.d; $('th').value = t.h; $('tc').value = t.c; $('tr').value = t.r; $('tmeta').value = t.m || ''; $('tmeta').dataset.p = t.p || ''; $('tgo').textContent = tr('Guardar cambios'); $('tcancel').hidden = false; $('tt').focus();
   }
 });
 document.addEventListener('change', async e => {
@@ -239,7 +241,7 @@ document.addEventListener('change', async e => {
     try {
       const id = await storePhoto(await readFile(el.files[0]), target === 'bg' ? 2200 : 1400);
       if (target === 'bg') S.bg = id; else { target.p = id; delete target.pc; } if (!$('onb').hidden) return drawOnb(); save(); drawBoard(); drawLook(); if (target === 'bg') drawPane();
-    } catch { message('No he podido abrir esa imagen. Prueba con un JPG o PNG.'); }
+    } catch { message(tr('No he podido abrir esa imagen. Prueba con un JPG o PNG.')); }
   }
 });
 document.addEventListener('input', e => {
@@ -269,7 +271,7 @@ document.addEventListener('submit', e => {
 
 async function boot() {
   S = upgrade(await api.load());
-  await Promise.all([S.bg, ...S.goals.map(g => g.p)].filter(Boolean).map(async p => { pics[p] = await api.photo(p); }));
+  await Promise.all([S.bg, ...S.goals.map(g => g.p), ...(S.mural?.p || []).map(p => p.p)].filter(Boolean).map(async p => { pics[p] = await api.photo(p); }));
   $('tc').innerHTML = CATS.map((c, i) => `<option value="${i}">${c[0]}</option>`).join('');
   $('d3').innerHTML = Object.entries(ART).map(([k, a]) => `<option value="${k}">${a[0]}</option>`).join('');
   day = now; view = new Date(date(day).getFullYear(), date(day).getMonth(), 1); $('td').value = day;

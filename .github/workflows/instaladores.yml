@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false # un fallo no oculta los demás
       matrix:
-        prueba: [inicio, agenda, conexiones, cuenta, semana, copias, anterior, enlaces, seguridad, piloto, capacidad, sol, gmail, ruta, anual, mando, movil, afinar]
+        prueba: [inicio, agenda, conexiones, cuenta, relevo, semana, copias, anterior, enlaces, seguridad, piloto, capacidad, sol, gmail, correo, ruta, anual, mando, dia, atenta, mural, movil, afinar, maestro, premium, idiomas, idiomas2, idiomas3, idiomas4, idiomas5]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -83,5 +83,5 @@ jobs:
           if gh release view "$v" >/dev/null 2>&1; then
             gh release upload "$v" salida/* --clobber
           else
-            gh release create "$v" salida/* --target "$GITHUB_SHA" --title "AV - Agenda Virtual $v" --notes "Mac con chip Apple (M1 o posterior): archivo Mac-arm64.dmg. Mac con Intel: Mac-x64.dmg. Windows: Instalador.exe. AV se instala aparte de Agenda 2027: al abrirla por primera vez puedes traer tus metas, tareas y fotos, y tus datos anteriores no se tocan."
+            gh release create "$v" salida/* --target "$GITHUB_SHA" --title "AV - Agenda Virtual $v" --notes-file docs/NOVEDADES.md
           fi

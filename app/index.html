@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
-<link rel="stylesheet" href="sol.css"><link rel="stylesheet" href="conexiones.css"><title>AV · Agenda Virtual</title><link rel="stylesheet" href="gridstack.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="ruta.css"></head><body>
+<link rel="stylesheet" href="sol.css"><link rel="stylesheet" href="conexiones.css"><title>AV · Agenda Virtual</title><link rel="stylesheet" href="gridstack.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="ruta.css"><link rel="stylesheet" href="mural.css"></head><body>
 <svg class="hills" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--h1)" d="M0 190C180 60 330 90 520 190S900 40 1200 170V400H0Z"/><path fill="var(--h2)" d="M0 300C240 190 420 330 660 270S1000 190 1200 290V400H0Z"/></svg>
 <button id="sideShade" data-act="menu" aria-label="Cerrar menú"></button>
 <aside id="sideAV"><div id="yearBrand" class="yearBrand"></div><div id="hi"></div>
 <nav id="rLinks" aria-label="Secciones"></nav>
-<button id="settings">Ajustes</button><button id="whoAV" data-act="config"><b id="navInitial"></b><span id="navProfile"></span></button></aside>
-<header><button class="pill" data-act="menu" id="openSide" aria-label="Menú">☰</button><div class="headingAV"><h1 id="routeHeading"></h1><span id="rClock"></span></div><button class="pill" id="lightMode" data-act="light"></button><button class="pill" id="mandob">Centro de mando</button><button class="pill" id="sizes" aria-pressed="false">Cambiar tamaños</button><button class="pill" id="resetlay" hidden>Tamaños de inicio</button><button class="go" id="focusNow">¿Qué hago ahora?</button></header>
+<button id="settings">Ajustes</button><button id="whoAV" data-act="perfil"><b id="navInitial"></b><span id="navProfile"></span></button></aside>
+<header><button class="pill" data-act="menu" id="openSide" aria-label="Menú">☰</button><div class="headingAV"><h1 id="routeHeading"></h1><span id="rClock"></span></div><button class="pill" id="lightMode" data-act="light"></button><button class="pill" id="diago">Mi día</button><button class="pill" id="mandob">Centro de mando</button><button class="pill" id="sizes" aria-pressed="false">Cambiar tamaños</button><button class="pill" id="resetlay" hidden>Tamaños de inicio</button><button class="go" id="focusNow">¿Qué hago ahora?</button></header>
 <div id="routeBody"></div>
 <main class="grid-stack" id="grid">
 <div class="grid-stack-item" gs-id="vision"><section class="grid-stack-item-content" aria-label="Vision board"><div class="mh"><h2>Mi vision board</h2><button id="newgoal" class="txt">Nueva meta</button></div><button id="signo"></button><p class="tip">Arrastra la esquina de cada viñeta para cambiar su tamaño. Las flechas la mueven.</p>
-<button id="solHome" class="solHome" hidden></button><div class="solNav"><button class="txt" id="solAsk">Crear con Don Sol</button><button class="txt" id="solWeekly" hidden></button><button class="txt" id="solMap" hidden></button></div>
+<button id="solHome" class="solHome" hidden></button><div class="solNav"><button class="txt" data-si="abre">Tu signo hoy</button><button class="soft" id="solTalk">Hablar con Don Sol</button><button class="txt" id="solAsk">Crear con Don Sol</button><button class="txt" id="solWeekly" hidden></button><button class="txt" id="solMap" hidden></button></div>
 <div class="board" id="board"></div><button class="soft" id="realph" hidden>Buscar fotos reales</button><div id="detail"><h3 id="gname"></h3><p id="gtext"></p><div id="gnext"></div><details id="track"><summary><span id="sum"></span><span class="bar"><i id="bar"></i></span></summary><div id="body"></div>
 <div class="row"><button class="soft" id="addphoto">Elegir foto</button><button class="soft" id="rmphoto">Usar ilustración</button><button class="soft" id="editgoal">Editar meta</button></div></details><button class="txt" id="credit" hidden></button></div></section></div>
 <div class="grid-stack-item" gs-id="clock"><section class="grid-stack-item-content clock" aria-label="Fecha y hora"><div class="time" id="tm"></div><p><span id="dt"></span><br><small id="cd"></small></p></section></div>
@@ -23,8 +23,10 @@
 </main>
 <div id="bot"><div id="bubble" hidden><div class="mh"><h2>Volta</h2><button class="txt" id="botclose">Cerrar</button></div><div id="log" aria-live="polite"></div><div class="row" id="quick"></div><form id="cf"><input type="text" id="ct" aria-label="Escribe a Volta" placeholder="Recuérdame llamar mañana a las 10" maxlength="2000"><button class="go">Enviar</button></form><div class="seg" id="who"></div></div><button id="robot" aria-label="Abrir a Volta, tu asistente"></button></div>
 <div id="toast" role="status" hidden><span id="tmsg"></span><button id="tall" hidden>Borrar toda la serie</button><button id="undo">Deshacer</button></div>
+<dialog id="dia" class="wide" aria-label="Mi día"><div class="mh"><h2 class="big">Mi día</h2><button class="txt" id="diaclose">Cerrar</button></div><div id="diab"></div></dialog>
 <dialog id="mando" class="wide" aria-label="Centro de mando"><div class="mh"><h2 class="big">Centro de mando</h2><button class="txt" id="mclose">Cerrar</button></div><div id="mbody"></div></dialog>
 <dialog id="solDialog" aria-label="Don Sol"></dialog>
+<dialog id="maestro" aria-label="Hablar con Don Sol"></dialog>
 <dialog id="focusDlg" aria-labelledby="focusTitle">
   <div class="mh"><span class="eyebrow">VOLTA · HOY</span><button class="txt" id="focusClose">Cerrar</button></div>
   <h2 id="focusTitle">¿Qué hago ahora?</h2>
@@ -50,6 +52,9 @@
 <dialog id="revd" class="wide" aria-label="Revisión semanal"><div class="mh"><h2 class="big">Tu semana</h2><button class="txt" id="revclose">Cerrar</button></div><div id="revbody"></div></dialog>
 <dialog id="fotosd" class="wide" aria-labelledby="fh"><div class="mh"><h2 class="big" id="fh">Elige una foto</h2><button class="txt" id="fclose">Cerrar</button></div><form id="ff"><input type="text" id="fq" aria-label="Qué foto buscas" placeholder="Qué foto buscas" maxlength="100" style="flex:1 1 200px;width:auto"><button class="go">Buscar</button></form><p class="note" id="fmsg" role="status"></p><div id="fgrid"></div><div class="row"><button class="soft" id="fgoogle">Buscar en Google Imágenes</button><button class="soft" id="fmine">Usar una foto mía</button></div></dialog>
 <dialog id="cartad" class="wide" aria-label="Mi carta natal"><div class="mh"><h2 class="big">Mi carta natal</h2><button class="txt" id="cclose">Cerrar</button></div><div id="cbody"></div></dialog>
+<dialog id="queEs" class="wide" aria-label="Qué es un vision board"></dialog>
+<dialog id="mGrande" aria-label="Mi mural"></dialog>
+<dialog id="signoD" class="wide" aria-label="Tu signo hoy"></dialog>
 <div id="onb" hidden></div>
 <input type="file" id="file" accept="image/*" hidden>
-<script src="gridstack.js"></script><script src="art.js"></script><script src="app.js"></script><script src="fotos.js"></script><script src="carta.js"></script><script src="plan.js"></script><script src="anual.js"></script><script src="capacidad.js"></script><script src="bot.js"></script><script src="mando.js"></script><script src="movil.js"></script><script src="ahora.js"></script><script src="sol.js"></script><script src="conexiones.js"></script><script src="valle.js"></script><script src="ruta.js"></script><script src="afinar.js"></script><script src="inicio.js"></script></body></html>
+<script src="idioma.js"></script><script src="ordenes.js"></script><script src="gridstack.js"></script><script src="art.js"></script><script src="app.js"></script><script src="fotos.js"></script><script src="carta.js"></script><script src="plan.js"></script><script src="anual.js"></script><script src="capacidad.js"></script><script src="bot.js"></script><script src="mando.js"></script><script src="dia.js"></script><script src="atenta.js"></script><script src="caja.js"></script><script src="movil.js"></script><script src="ahora.js"></script><script src="sol.js"></script><script src="ensenanzas.js"></script><script src="ayuda.js"></script><script src="maestro.js"></script><script src="signo.js"></script><script src="mural.js"></script><script src="conexiones.js"></script><script src="valle.js"></script><script src="ruta.js"></script><script src="afinar.js"></script><script src="inicio.js"></script></body></html>

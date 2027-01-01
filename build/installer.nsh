@@ -44,3 +44,12 @@
   !endif
   !insertmacro MUI_PAGE_FINISH
 !macroend
+
+; Al desinstalar de verdad se quita el arranque con Windows. Al actualizar se conserva lo que la persona eligió.
+!macro customUnInstall
+  ${ifNot} ${isUpdated}
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${APP_ID}"
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "${APP_ID}"
+    DeleteRegKey HKCU "Software\Classes\CLSID\{6D0E6C1B-3C0B-4B7A-9C52-7E1B5A2F84D3}"
+  ${endIf}
+!macroend

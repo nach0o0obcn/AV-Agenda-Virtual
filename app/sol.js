@@ -34,35 +34,35 @@ const solScene = `<span class="skySol" aria-hidden="true"><svg viewBox="0 0 420 
 </svg><i class="sunSol"></i><span class="starsSol">✦　 ·　 ✧　　 ·　　 ✦　　　 ✧</span>
 <span class="walkerSol"><span>${donSol}</span></span></span>`;
 
-ART.crear=['Pintura',svgArt('<rect width="320" height="180" fill="#f3c3a9"/><path d="M66 159L113 24H211L254 159" stroke="#996046" stroke-width="12" fill="none"/><rect x="88" y="33" width="146" height="103" rx="4" fill="#ffefdb"/><circle cx="181" cy="68" r="20" fill="#ffc15d"/><path fill="#cd6748" d="M92 106L127 58L182 126H92"/><path fill="#367872" d="M110 128L162 82L183 98L201 76L230 111V128Z"/><path d="M213 150L243 70" stroke="#463047" stroke-width="9"/><path d="M238 82Q222 62 258 45Q255 80 246 86Z" fill="#167372"/>')];
+ART.crear=[tr('Pintura'),svgArt('<rect width="320" height="180" fill="#f3c3a9"/><path d="M66 159L113 24H211L254 159" stroke="#996046" stroke-width="12" fill="none"/><rect x="88" y="33" width="146" height="103" rx="4" fill="#ffefdb"/><circle cx="181" cy="68" r="20" fill="#ffc15d"/><path fill="#cd6748" d="M92 106L127 58L182 126H92"/><path fill="#367872" d="M110 128L162 82L183 98L201 76L230 111V128Z"/><path d="M213 150L243 70" stroke="#463047" stroke-width="9"/><path d="M238 82Q222 62 258 45Q255 80 246 86Z" fill="#167372"/>')];
 FBASE.crear='art studio painting';
 
 // El mapa y el diario son locales. No se entrega el texto de reflexión a Volta.
 const solZones = [
-  ['Abundancia','ahorro','✧','¿Qué te permitiría hacer ese ahorro?','Anota una cantidad posible'],
-  ['Visibilidad','crecer','☀','¿Quién descubrirá tu trabajo?','Elige a quién enseñar un avance'],
-  ['Amor','celebrar','♡','¿Qué momento quieres compartir con alguien?','Piensa en una invitación concreta'],
-  ['Raíces','familia','⌂','¿Qué tradición o espacio quieres cuidar?','Elige un momento para reconectar'],
-  ['Bienestar','salud','◎','¿Cómo se siente un buen día para ti?','Prepara lo que necesitas para empezar'],
-  ['Creación','crear','✷','¿Qué te encantaría hacer con tus manos?','Dibuja o escribe el primer boceto'],
-  ['Aprender','aprender','✎','¿Qué podrás hacer que hoy aún no sabes hacer?','Busca un ejercicio de iniciación'],
-  ['Vocación','negocio','◇','¿Cómo sería una jornada que te ilusiona?','Escribe una prioridad de trabajo'],
-  ['Viajes','viajes','✈','¿Qué ves al llegar a ese lugar?','Compara dos fechas posibles']
+  [tr('Abundancia'),'ahorro','✧',tr('¿Qué te permitiría hacer ese ahorro?'),tr('Anota una cantidad posible')],
+  [tr('Visibilidad'),'crecer','☀',tr('¿Quién descubrirá tu trabajo?'),tr('Elige a quién enseñar un avance')],
+  [tr('Amor'),'celebrar','♡',tr('¿Qué momento quieres compartir con alguien?'),tr('Piensa en una invitación concreta')],
+  [tr('Raíces'),'familia','⌂',tr('¿Qué tradición o espacio quieres cuidar?'),tr('Elige un momento para reconectar')],
+  [tr('Bienestar'),'salud','◎',tr('¿Cómo se siente un buen día para ti?'),tr('Prepara lo que necesitas para empezar')],
+  [tr('Creación'),'crear','✷',tr('¿Qué te encantaría hacer con tus manos?'),tr('Dibuja o escribe el primer boceto')],
+  [tr('Aprender'),'aprender','✎',tr('¿Qué podrás hacer que hoy aún no sabes hacer?'),tr('Busca un ejercicio de iniciación')],
+  [tr('Vocación'),'negocio','◇',tr('¿Cómo sería una jornada que te ilusiona?'),tr('Escribe una prioridad de trabajo')],
+  [tr('Viajes'),'viajes','✈',tr('¿Qué ves al llegar a ese lugar?'),tr('Compara dos fechas posibles')]
 ];
 const solArea = {ahorro:0,crecer:1,celebrar:2,familia:3,casa:3,salud:4,crear:5,aprender:6,negocio:7,viajes:8};
 const solZone = g => Number.isInteger(g.zone) && solZones[g.zone] ? g.zone :
   ({ahorro:0,europa:1,boda:2,amigos:3,casa:3,gym:4,aprender:6,ventas:7,playa:8}[g.a] ?? 5);
-const solSelect = z => solZones.map(([name],i)=>'<option value="'+i+'" '+(i===z?'selected':'')+'>'+name+'</option>').join('');
+const solSelect = z => solZones.map(([name],i)=>tr`<option value="${i}" ${i===z?'selected':''}>${name}</option>`).join('');
 const solSign = c => c?.planetas?.[0];
 function solPrompt(id) {
   const z = solArea[id], sun = solSign(birth.carta);
-  const intro = sun ? 'Sol en ' + signs(sun) + ' · ' : '';
-  const question = {fuego:'¿Qué te enciende la ilusión?',tierra:'¿Qué cambio podrías ver o tocar?',aire:'¿A quién le contarías tu avance?',agua:'¿Cómo te gustaría sentirte?'}[ZOD[sun?.s]?.[1]];
+  const intro = sun ? tr`Sol en ${verSigno(sun)} · ` : '';
+  const question = {fuego:tr('¿Qué te enciende la ilusión?'),tierra:tr('¿Qué cambio podrías ver o tocar?'),aire:tr('¿A quién le contarías tu avance?'),agua:tr('¿Cómo te gustaría sentirte?')}[ZOD[sun?.s]?.[1]];
   return esc(intro + solZones[z][3] + (question && !sun.o ? ' '+question : ''));
 }
 function solFields(id,v) {
   const z = v.zone ?? solArea[id];
-  return `<label>¿Qué podría frenarte?<input id="solIf" type="text" maxlength="100" placeholder="Si me falta tiempo…" value="${esc(v.obstacle ?? A.yo.freno ?? '')}"></label>
+  return tr`<label>¿Qué podría frenarte?<input id="solIf" type="text" maxlength="100" placeholder="Si me falta tiempo…" value="${esc(v.obstacle ?? A.yo.freno ?? '')}"></label>
   <label>¿Qué harías entonces en 15 minutos?<input id="solTiny" type="text" maxlength="100" placeholder="${solZones[z][4]}" value="${esc(v.tiny || '')}"></label>
   <label>Zona de la imagen<select id="solZone">${solSelect(z)}</select></label>`;
 }
@@ -76,7 +76,7 @@ function drawSolMap() {
   const map = S.solMap !== false && !document.body.classList.contains('sizing') && !!S.goals.length;
   $('board').classList.toggle('mapSol',map);
   $('solMap').hidden = !S.goals.length;
-  $('solMap').textContent = map ? 'Ver tablero libre' : 'Ver nueve zonas';
+  $('solMap').textContent = map ? tr('Ver tablero libre') : tr('Ver nueve zonas');
   if (!map) return;
   const counts = Array(9).fill(0);
   function put(el,z) {
@@ -97,27 +97,29 @@ function drawSolMap() {
     const b=document.createElement('button');
     b.className='emptySol'; b.dataset.zone=z;
     b.innerHTML='<span>'+symbol+'</span>'+name;
-    b.setAttribute('aria-label','Añadir meta de '+name);
+    b.setAttribute('aria-label',tr`Añadir meta de ${name}`);
     b.onclick=()=>{ startOnb('mas'); A.pick=[id]; step=pages().indexOf(id); drawOnb(); };
     put(b,z); $('board').append(b);
   });
 }
 const solMood = {
-  calma:['En calma','Mantén el ritmo que ya te sienta bien.','tranquil|calma|seren|en paz'],
-  ilusion:['Con ilusión','Usa ese impulso para empezar un paso concreto.','ilusion|motiv|feliz|alegr|content|ganas|orgull'],
-  cansancio:['Con cansancio','Una pausa también cuenta. Puedes elegir un paso de dos minutos.','agot|cans|sin energia|sin fuerzas|sin ganas|exhaust'],
-  inquietud:['Con preocupación','Separa lo que depende de ti y deja el resto para después.','preocup|nerv|agobi|estres|miedo|inquiet'],
-  tristeza:['Con tristeza','Ve con suavidad. Si te apetece, comparte este momento con alguien de confianza.','trist|desanim|soledad|decepcion'],
-  mixto:['Con sentimientos mezclados','No tienes que resolverlo todo hoy. Elige una cosa que te importe.',''],
-  libre:['Prefiero no definirlo','Date permiso para elegir tu propio ritmo.','']
+  calma:[tr('En calma'),tr('Mantén el ritmo que ya te sienta bien.')],
+  ilusion:[tr('Con ilusión'),tr('Usa ese impulso para empezar un paso concreto.')],
+  cansancio:[tr('Con cansancio'),tr('Una pausa también cuenta. Puedes elegir un paso de dos minutos.')],
+  inquietud:[tr('Con preocupación'),tr('Separa lo que depende de ti y deja el resto para después.')],
+  tristeza:[tr('Con tristeza'),tr('Ve con suavidad. Si te apetece, comparte este momento con alguien de confianza.')],
+  mixto:[tr('Con sentimientos mezclados'),tr('No tienes que resolverlo todo hoy. Elige una cosa que te importe.')],
+  libre:[tr('Prefiero no definirlo'),tr('Date permiso para elegir tu propio ritmo.')]
 };
 function solRead(text) {
-  const s = norm(text).replace(/\b(?:no|nunca|ni)\s+(?:(?:me|estoy|siento|soy|tengo|muy|tan|ya)\s+){0,4}\w+/g,' ');
-  const found=Object.entries(solMood).filter(([,v])=>v[2] && new RegExp('\\b('+v[2]+')').test(s.replace(/sin ganas/g,'sin energia')));
-  const thought=/\b(perfec|fallar|deberia|exijo)/.test(s) ? '¿Cómo sería un primer intento suficientemente bueno?' :
-    /\b(tiempo|prisa|horas|organizar)/.test(s) ? '¿Qué puedes posponer para dejar un rato libre?' :
-    /\b(ayuda|apoyo|solo|sola|compania)/.test(s) ? '¿A quién podrías pedirle compañía para dar el primer paso?' :
-    '¿Qué te gustaría conservar de esta semana?';
+  const H=HABLA, crudo=norm(text), fijo=(H.primero && crudo.match(H.primero) || []).join(' ');
+  const s=(H.primero ? crudo.replace(H.primero,' ') : crudo).replace(H.niega,' ')+(fijo && ' '+fijo); // «no estoy cansada» no es cansancio
+  const animo=H.sinGanas ? s.replace(...H.sinGanas) : s;
+  const found=Object.entries(H.animo).filter(([,re])=>re.test(animo));
+  const thought=H.exige.test(s) ? tr('¿Cómo sería un primer intento suficientemente bueno?') :
+    H.tiempo.test(s) ? tr('¿Qué puedes posponer para dejar un rato libre?') :
+    H.ayuda.test(s) ? tr('¿A quién podrías pedirle compañía para dar el primer paso?') :
+    tr('¿Qué te gustaría conservar de esta semana?');
   return {mood:found.length>1?'mixto':found[0]?.[0] || 'libre', thought};
 }
 
@@ -131,35 +133,35 @@ function solSky() {
   const day=now;
   api.chart({fecha:day,hora:'',lugar:null}).then(c=>{
     if (day!==now) return;
-    const moon=pos(c,'Luna'), sun=pos(c,'Sol');
+    const moon=pos(c, 'Luna'), sun=pos(c, 'Sol');
     const phase=Math.round(((moon.l-sun.l+360)%360)/45)%8;
-    solMoon=['Luna nueva','Luna creciente','Cuarto creciente','Gibosa creciente','Luna llena','Gibosa menguante','Cuarto menguante','Luna menguante'][phase]+' · '+moon.s;
-    if ($('solDialog').open) $('solMoon').textContent=solMoon+' · referencia 12 h UTC';
+    solMoon=[tr('Luna nueva'),tr('Luna creciente'),tr('Cuarto creciente'),tr('Gibosa creciente'),tr('Luna llena'),tr('Gibosa menguante'),tr('Cuarto menguante'),tr('Luna menguante')][phase]+' · '+tr(moon.s);
+    if ($('solDialog').open) $('solMoon').textContent=tr`${solMoon} · referencia 12 h UTC`;
   }).catch(()=>{ solMoon=''; });
 }
 function solReading(g) {
   const c=S.me.carta, sun=solSign(c);
-  const natal=[sun && ['Sol',sun],c?.planetas?.[1] && ['Luna',c.planetas[1]],c?.asc && ['Ascendente',c.asc]].filter(Boolean);
+  const natal=[sun && [tr('Sol'),sun],c?.planetas?.[1] && [tr('Luna'),c.planetas[1]],c?.asc && [tr('Ascendente'),c.asc]].filter(Boolean);
   const pair=natal.length && natal[(solCycle()+solZone(g))%natal.length];
   const element=pair && !pair[1].o && ZOD[pair[1].s]?.[1];
   const ideas={
-    fuego:['Da el primer paso antes de buscar la manera perfecta.','¿Qué decisión te devolvería la ilusión?','Celebra algo que te atreviste a intentar.'],
-    tierra:['Prepara un rincón para tu proyecto.','¿Qué avance podrías comprobar esta noche?','Repite un gesto sencillo que ya te funcionó.'],
-    aire:['Cuenta tu idea en una frase.','¿Qué pregunta abriría otra posibilidad?','Pide una segunda mirada a alguien de confianza.'],
-    agua:['¿Qué parte de tu sueño te da calma?','Busca una imagen que te recuerde por qué empezaste.','Escucha tu ritmo antes de elegir el siguiente paso.'],
-    libre:['¿Qué parte de esta imagen te invita a actuar?','Elige algo pequeño que puedas terminar hoy.','Imagina un día normal con tu meta cumplida.']
+    fuego:[tr('Da el primer paso antes de buscar la manera perfecta.'),tr('¿Qué decisión te devolvería la ilusión?'),tr('Celebra algo que te atreviste a intentar.')],
+    tierra:[tr('Prepara un rincón para tu proyecto.'),tr('¿Qué avance podrías comprobar esta noche?'),tr('Repite un gesto sencillo que ya te funcionó.')],
+    aire:[tr('Cuenta tu idea en una frase.'),tr('¿Qué pregunta abriría otra posibilidad?'),tr('Pide una segunda mirada a alguien de confianza.')],
+    agua:[tr('¿Qué parte de tu sueño te da calma?'),tr('Busca una imagen que te recuerde por qué empezaste.'),tr('Escucha tu ritmo antes de elegir el siguiente paso.')],
+    libre:[tr('¿Qué parte de esta imagen te invita a actuar?'),tr('Elige algo pequeño que puedas terminar hoy.'),tr('Imagina un día normal con tu meta cumplida.')]
   };
   const prompts=ideas[element]||ideas.libre;
-  return (pair ? pair[0]+' natal en '+signs(pair[1])+' · ' : 'Intención de hoy · ') + prompts[(solCycle()+Math.floor(solCycle()/3)+solZone(g))%3];
+  return (pair ? tr`${pair[0]} natal en ${verSigno(pair[1])} · ` : tr('Intención de hoy · ')) + prompts[(solCycle()+Math.floor(solCycle()/3)+solZone(g))%3];
 }
 const solStep = g => g.k==='pasos' ? nextOf(g)?.x || (g.s.length ? '' : g.tiny || solZones[solZone(g)][4]) :
   finished(g) ? '' : g.tiny || solZones[solZone(g)][4];
 function solMessage(g) {
   const tiny=solStep(g), i=solIndex(), last=S.sol?.history?.at(-1);
-  if (!tiny) return '¡Mira cuánto has avanzado! Celebra lo que lograste con «'+g.n+'».';
+  if (!tiny) return tr`¡Mira cuánto has avanzado! Celebra lo que lograste con «${g.n}».`;
   if (i===0) return solReading(g);
-  if (i===2 && g.si && g.haz) return 'Si hoy aparece ese obstáculo («'+g.si+'»), prueba tu plan · '+g.haz+'.';
-  const tips=['Un paso pequeño también abre camino.','¿Y si empiezas por dos minutos?','Vuelve a mirar tu imagen. ¿Qué te ilusiona?','Hoy puedes ir a tu ritmo.','Lo que practicas hoy te prepara para mañana.','Una pausa puede ayudarte a volver con ganas.','Celebra el intento, incluso si queda camino.','Date un momento para elegir lo esencial.','Tu meta puede crecer despacio.','A veces basta con dejar todo preparado.','Reconoce algo que ya has aprendido.'];
+  if (i===2 && g.si && g.haz) return tr`Si hoy aparece ese obstáculo («${g.si}»), prueba tu plan · ${g.haz}.`;
+  const tips=[tr('Un paso pequeño también abre camino.'),tr('¿Y si empiezas por dos minutos?'),tr('Vuelve a mirar tu imagen. ¿Qué te ilusiona?'),tr('Hoy puedes ir a tu ritmo.'),tr('Lo que practicas hoy te prepara para mañana.'),tr('Una pausa puede ayudarte a volver con ganas.'),tr('Celebra el intento, incluso si queda camino.'),tr('Date un momento para elegir lo esencial.'),tr('Tu meta puede crecer despacio.'),tr('A veces basta con dejar todo preparado.'),tr('Reconoce algo que ya has aprendido.')];
   const line=i===1 && last && solMood[last.mood] && last.d>=NEXT(-7) ? solMood[last.mood][1] : tips[(solCycle()+i)%tips.length];
   return line+' '+tiny.replace(/[.]+$/,'')+'.';
 }
@@ -174,30 +176,30 @@ function drawSol(force=false) {
   if (!force && frame===solFrame) return;
   solFrame=frame;
   $('solHome').classList.toggle('solStill',!!S.sol?.still);
-  $('solWeekly').textContent=solWeekDue()?'¿Cómo estás esta semana?':'Mi semana';
-  $('solHeader').textContent='Don Sol · '+(S.sol?.paused?'En pausa':solIndex()?'Una pausa':'Tu día')+'  ↗';
-  $('solSay').textContent=S.sol?.paused?'Toca para hablar conmigo.':solMessage(g);
+  $('solWeekly').textContent=solWeekDue()?tr('¿Cómo estás esta semana?'):tr('Mi semana');
+  $('solHeader').textContent=tr`Don Sol · ${S.sol?.paused?tr('En pausa'):solIndex()?tr('Una pausa'):tr('Tu día')}  ↗`;
+  $('solSay').textContent=S.sol?.paused?tr('Toca para hablar conmigo.'):solMessage(g);
   if ($('solDialog').open && solGoal===g && solIndex()) $('solTip').textContent=solMessage(g);
 }
 
 function solOpen(weekly=false) {
   const g=solGoal=S.goals[S.sel]; if (!g) return startOnb();
   const dlg=$('solDialog'), last=S.sol?.history?.at(-1), step=solStep(g);
-  dlg.innerHTML=`<div class="mh"><span class="solKicker">Don Sol · Guía de tu tablero</span><button class="txt" id="solClose">Cerrar</button></div>
+  dlg.innerHTML=tr`<div class="mh"><span class="solKicker">Don Sol · Guía de tu tablero</span><button class="txt" id="solClose">Cerrar</button></div>
     <h2>${esc(g.n)}</h2>
-    <p id="solTip"></p><div class="softBox"><span class="solKicker">Horóscopo simbólico · ${fmt(date(now),{day:'numeric',month:'long'})}</span>
+    <p id="solTip"></p><button class="go" id="solChat">Hablar con Don Sol</button><div class="softBox"><span class="solKicker">Horóscopo simbólico · ${fmt(date(now),{day:'numeric',month:'long'})}</span>
     <p>${esc(solReading(g))}</p><p id="solMoon" class="note"></p>
-    <button class="txt" id="solChart">${S.me.carta?'Ver mi carta natal':'Añadir carta opcional'}</button></div>
-    ${step?`<p><b>Mi paso pequeño</b> · ${esc(step)}</p>
+    <button class="txt" id="solChart">${S.me.carta?tr('Ver mi carta natal'):tr('Añadir carta opcional')}</button></div>
+    ${step?tr`<p><b>Mi paso pequeño</b> · ${esc(step)}</p>
     <button id="solTask" class="go">Añadir a hoy · 15 min</button>`:''}
     <details id="solWeek" ${weekly?'open':''}><summary>¿Cómo te has sentido esta semana?</summary>
     <p class="note">Solo leo lo que escribas aquí. Te propongo una lectura por palabras clave y tú la corriges. El texto se descarta al cerrar.</p>
     <label>¿Qué te dio energía y qué te costó?<textarea id="solJournal" rows="3" maxlength="1600" placeholder="Estos días me he sentido…"></textarea></label>
     <button id="solRead" class="soft">Reflexionar conmigo</button>
     <div id="solReply" hidden aria-live="polite">
-    <label>¿Te representa esta lectura?<select id="solMood">${Object.entries(solMood).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')}</select></label>
+    <label>¿Te representa esta lectura?<select id="solMood">${Object.entries(solMood).map(([k,v])=>tr`<option value="${k}">${v[0]}</option>`).join('')}</select></label>
     <p id="solAdvice"></p><p id="solThought"></p>
-    <p class="note">Al guardar conservo fecha y emoción elegida de las últimas ocho revisiones en la agenda local y sus copias sin cifrar. Puedes omitirlo.</p>
+    <p class="note">Al guardar conservo fecha y emoción elegida de las últimas ocho revisiones en la agenda local y sus copias. Puedes omitirlo.</p>
     <button id="solKeep" class="go">Guardar mi elección</button></div>
     <button id="solLater" class="txt">Omitir esta semana</button>
     <p id="solHistory" class="note"></p><button id="solForget" class="txt">Borrar historial local</button></details>
@@ -207,16 +209,17 @@ function solOpen(weekly=false) {
     <label><input id="solStill" type="checkbox" ${S.sol?.still?'checked':''}>Dejar al guía quieto</label>
     <p class="note">Cada dos horas desde las ${esc(S.me.from)} hasta las ${esc(S.me.to)}, dentro de AV. La lectura astrológica es una invitación a reflexionar.</p>
     </details><p role="status" id="solStatus"></p>`;
-  $('solMoon').textContent=solMoon ? solMoon+' · referencia 12 h UTC' : '';
-  $('solTip').textContent=solIndex()?solMessage(g):'Imagina tu meta un momento. '+solZones[solZone(g)][3];
+  $('solMoon').textContent=solMoon ? tr`${solMoon} · referencia 12 h UTC` : '';
+  $('solTip').textContent=solIndex()?solMessage(g):tr`Imagina tu meta un momento. ${solZones[solZone(g)][3]}`;
   const state=()=>S.sol ||= {};
   const history=()=>{
     const entries=S.sol?.history || [];
-    $('solHistory').textContent=entries.map(x=>x.d+' · '+(solMood[x.mood]?.[0] || 'Sin etiqueta')).join(' / ');
+    $('solHistory').textContent=entries.map(x=>x.d+' · '+(solMood[x.mood]?.[0] || tr('Sin etiqueta'))).join(' / ');
     $('solForget').hidden=!entries.length;
   };
   history();
   $('solClose').onclick=()=>dlg.close();
+  $('solChat').onclick=()=>{ dlg.close(); abreMaestro(); };
   $('solChart').onclick=()=>{ dlg.close(); openChart(false); };
   $('solMove').onchange=e=>{g.zone=Number(e.target.value); S.solMap=true; save(); drawBoard(); dlg.close();};
   for (const [id,k] of [['solPause','paused'],['solStill','still']]) $(id).onchange=e=>{state()[k]=e.target.checked;save();drawSol(true);};
@@ -229,8 +232,8 @@ function solOpen(weekly=false) {
   $('solMood').onchange=()=>{
     const mood=$('solMood').value;
     const repeats=S.sol?.history?.slice(-2).filter(x=>x.mood===mood).length===2;
-    $('solAdvice').textContent=(repeats && mood!=='libre' ? 'También elegiste esta emoción en las dos últimas revisiones. ¿Qué se ha repetido estos días? ' : last?'En tu última revisión elegiste «'+solMood[last.mood]?.[0]+'». ':'')+solMood[mood][1]+
-      (step?' Para «'+g.n+'», puedes empezar por «'+step+'».':'');
+    $('solAdvice').textContent=(repeats && mood!=='libre' ? tr('También elegiste esta emoción en las dos últimas revisiones. ¿Qué se ha repetido estos días? ') : last?tr`En tu última revisión elegiste «${solMood[last.mood]?.[0]}». `:'')+solMood[mood][1]+
+      (step?tr` Para «${g.n}», puedes empezar por «${step}».`:'');
   };
   $('solKeep').onclick=()=>{
     const entries=(state().history||[]).filter(x=>x.d!==now);
@@ -242,10 +245,10 @@ function solOpen(weekly=false) {
   $('solForget').onclick=()=>{state().history=[];save();drawSol(true);dlg.close();};
   if ($('solTask')) $('solTask').onclick=()=>{
     if (!S.goals.includes(g) || step!==solStep(g)) return dlg.close();
-    if (on(now).some(t=>t.m===g.id && t.x===step)) { $('solStatus').textContent='Este paso ya está en la agenda de hoy.';return; }
+    if (on(now).some(t=>t.m===g.id && t.x===step)) { $('solStatus').textContent=tr('Este paso ya está en la agenda de hoy.');return; }
     const before=JSON.stringify(S);
     addTask(step,now,'',catOf(g),'','',{m:g.id,p:nextOf(g)?.p||'',duration:15,energy:'low'});
-    dlg.close();goTo(now);paint();if(savedLocally)removed('Paso añadido a hoy',before);
+    dlg.close();goTo(now);paint();if(savedLocally)removed(tr('Paso añadido a hoy'),before);
   };
   dlg.onclose=()=>dlg.replaceChildren();
   dlg.showModal();
@@ -253,7 +256,7 @@ function solOpen(weekly=false) {
 }
 $('solHome').innerHTML=solScene+'<span class="solText"><small id="solHeader"></small><span aria-live="polite" id="solSay"></span></span>';
 $('solHome').onclick=()=>solOpen();
-$('solWeekly').onclick=()=>solOpen(true);
+$('solWeekly').onclick=()=>abreMaestro(true);
 $('solMap').onclick=()=>{S.solMap=S.solMap===false;save();drawBoard();};
 $('solAsk').onclick=()=>startOnb(S.goals.length?'mas':'');
 setInterval(()=>drawSol(),30000);
