@@ -3,6 +3,7 @@
 const CX = { clave: '', fuera: false }; // la clave solo está aquí mientras se enseña
 const SIN = () => tr('Están guardados sin cifrar, igual que las copias. Si los cifro, solo se abrirán con tu usuario de este ordenador.');
 const ofreceCifrar = () => conf.caja?.modo === 'no' && conf.caja.puede && !S.sinCifrar && DIA.oferta !== now && (S.goals.length || S.tasks.length) ? tr`<div class="aten"><p><b>¿Cifro tus datos?</b> ${SIN()}</p><button class="soft" id="cx-si">Cifrar mis datos</button><button class="txt" id="cx-no">No, gracias</button></div>` : '';
+const pideClave = async op => { const s = await api.box(op); if ($('set').open) CX.clave = s; }; // si se cierra Ajustes mientras llega, no se queda guardada
 const claveHtml = () => `<output class="clave" dir="ltr">${esc(CX.clave)}</output><button class="soft" id="cx-copia">${tr('Copiar')}</button>`;
 function cajaPane() {
   const c = conf.caja || {};
@@ -24,7 +25,7 @@ document.addEventListener('change', e => { if (e.target.id === 'cx-ok') $('cx-ci
 document.addEventListener('click', e => {
   const b = e.target.closest('button'), id = b?.id; if (!id?.startsWith('cx-')) return;
   if (id === 'cx-si') { $('dia').close(); tab = 'datos'; openSettings(); } else if (id === 'cx-no') { S.sinCifrar = true; save(true); drawDia(true); $('diaok')?.focus(); }
-  else if (id === 'cx-nueva') doing(b, async () => { CX.clave = await api.box('crea'); }); else if (id === 'cx-ver') doing(b, async () => { CX.clave = await api.box('ver'); });
+  else if (id === 'cx-nueva') doing(b, () => pideClave('crea')); else if (id === 'cx-ver') doing(b, () => pideClave('ver'));
   else if (id === 'cx-copia') api.copyText(CX.clave).then(() => { b.textContent = tr('Copiar') + ' ✓'; });
   else if (id === 'cx-cifra') doing(b, async () => { if (save(true) === false) return; await api.box('cifra'); CX.clave = ''; });
   else if (id === 'cx-fuera') { if (!CX.fuera) { CX.fuera = true; drawPane(); $('cx-fuera').focus(); } else doing(b, async () => { CX.fuera = false; await api.box('descifra'); CX.clave = ''; }); }
