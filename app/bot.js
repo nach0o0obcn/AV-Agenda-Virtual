@@ -1,6 +1,6 @@
 'use strict';
 // Volta: el robot, el secretario (correo, citas, resumen) y los ajustes.
-let conf = { ai: {}, google: { client: false, accounts: [] } }, busy = false, tab = 'aspecto', paneMsg = '', syncing = null, secErr = '', told = new Set(), botAt = 'dock', free = null;
+let conf = { ai: {}, google: { client: false, accounts: [] }, correo: { microsoft: false, cuentas: [] } }, busy = false, tab = 'aspecto', paneMsg = '', syncing = null, secErr = '', told = new Set(), botAt = 'dock', free = null;
 const AIS = { cuenta: 'Claude', codex: 'ChatGPT', claude: tr('Claude (clave)'), openai: tr('ChatGPT (clave)'), local: tr('IA local') };
 const isC = () => conf.ai.cuenta ? 'cuenta' : 'claude', isG = () => conf.ai.codex ? 'codex' : 'openai'; let own = false, poll = null;
 const WHO = () => [['no', tr('Sin IA')], ...Object.keys(AIS).filter(p => conf.ai[p]).map(p => [p, AIS[p]]), ...(conf.ai[isC()] && conf.ai[isG()] ? [['ambas', tr('Los dos')]] : [])];
@@ -189,7 +189,7 @@ const RUN = {
   planificar_meta: async i => { const g = goal(i.id), n = {}; need(g, 'No hay una meta con ese id.'); if (i.fecha_limite) n.f = okDate(i.fecha_limite); if (i.si || i.hare) { n.si = str(i.si, 'el obstáculo', 120); n.haz = str(i.hare, 'qué hará', 120); } need(Object.keys(n).length, 'Falta la fecha o el plan.'); await permit(tr`¿Guardo el plan de «${g.n}»?`); const was = { ...g }; Object.assign(g, n); replan(g, was); return { guardado: true }; },
   anadir_paso: async i => { const g = S.goals.find(g => g.id === i.id); need(g, 'No hay una meta con ese id.'); need(g.k === 'pasos', 'Esa meta no se mide con pasos.'); const x = str(i.paso, 'el paso', 120), antes = i.antes_de && g.s.find(s => s[0] === i.antes_de); need(!i.antes_de || antes, 'Esa meta no tiene el paso de «antes_de».'); await permit(tr`¿Añado «${x}» a ${g.n}${antes ? tr`, antes de «${antes[0]}»` : ''}?`); g.s.splice(antes ? g.s.indexOf(antes) : g.s.length, 0, [x, 0, uid()]); return { anadido: true }; },
   anotar_seguimiento: async i => { const g = goal(i.id); need(g, 'No hay una meta con ese id.'); need(Object.hasOwn(COMO, i.como), 'El valor de «como» no es válido.'); const n = i.nota ? str(i.nota, 'la nota', 200) : ''; await permit(tr`¿Anoto cómo va «${g.n}»: ${baja(COMO[i.como])}${n ? `. ${n}` : ''}?`); anota(g, i.como, n); if (i.como === 'avanza') g.mv = now; return { guardado: true }; },
-  ver_correos: async i => { need(conf.google.accounts.length, 'No hay cuentas de Google conectadas.'); need(S.sec.read, 'La persona no ha permitido que la IA lea su correo. Se activa en Ajustes, Secretario.'); dirty = true; const r = await api.mails(str(i.buscar, 'la búsqueda'), 15); return { correos: r.mails.map(({ texto, ...m }) => m), avisos: r.errors }; },
+  ver_correos: async i => { need(buzones().length, 'No hay cuentas de correo conectadas.'); need(S.sec.read, 'La persona no ha permitido que la IA lea su correo. Se activa en Ajustes, Secretario.'); dirty = true; const r = await api.mails(str(i.buscar, 'la búsqueda'), 15); return { correos: r.mails.map(({ texto, ...m }) => m), avisos: r.errors }; },
   leer_correo: async i => { need(S.sec.read, 'La persona no ha permitido que la IA lea su correo. Se activa en Ajustes, Secretario.'); dirty = true; return api.readMail(str(i.cuenta, 'la cuenta'), str(i.id, 'el id')); },
   crear_cita: async i => { const a = i.cuenta || accounts[0]; need(accounts.includes(a), 'Esa cuenta no está conectada.'); const x = str(i.titulo, 'el título', 160), d = okDate(i.fecha), h = okHour(i.hora), m = Number.isInteger(i.minutos) && i.minutos > 0 && i.minutos <= 1440 ? i.minutos : 60; await permit(tr`¿Creo la cita «${x}» ${nice(d)} a las ${h} en ${a}?`, true); const r = await api.writeEvent(a, '', times(x, d, h, m)); gop = { a, id: r.id, tag: r.tag, old: null }; await sync(true); return { creada: r.id }; },
   buscar_foto: async i => { const g = S.goals.find(g => g.id === i.id); need(g, 'No hay una meta con ese id.'); const q = str(i.busqueda, 'la búsqueda', 100); need(!own || !g.p, 'En una revisión propia no cambies fotos que ya están puestas.'); await permit(tr`¿Busco una foto nueva para «${g.n}»?`); need(await putPhoto(g, q, new Set(S.goals.map(g => g.pc?.id).filter(Boolean))), 'No he encontrado ninguna foto con esa búsqueda.'); return { puesta: true }; },
@@ -236,7 +236,7 @@ async function secretary(force) {
     await sync(true);
     const h = new Date(), morning = S.me.mom.m && hm(h.getHours() * 60 + h.getMinutes()) >= S.sec.hour && S.sec.brief?.d !== now, topics = S.sec.topics.split('\n').map(t => t.trim()).filter(Boolean);
     let mails = [];
-    if (conf.google.accounts.length && (force || morning || Date.now() - lastMail > 18e5)) { lastMail = Date.now(); const r = await api.mails('in:inbox newer_than:3d -category:promotions -category:social', 20); mails = r.mails.filter(m=>conf.google.accounts.includes(m.cuenta)); if (r.errors.length) secErr = r.errors.join(' '); }
+    if (buzones().length && (force || morning || Date.now() - lastMail > 18e5)) { lastMail = Date.now(); const r = await api.mails('in:inbox newer_than:3d -category:promotions -category:social', Math.min(20, Math.max(8, Math.ceil(60 / buzones().length)))); mails = r.mails.filter(m => buzones().includes(m.cuenta)); if (r.errors.length) secErr = r.errors.join(' '); }
     const mailKey = m => JSON.stringify([m.cuenta,m.id]);
     const seen = new Set(S.sec.seen), news = mails.filter(m => !seen.has(mailKey(m)) && !seen.has(m.id)), ai = main() !== 'no' && (morning || force), can = S.sec.read;
     const byRule = () => { const old = new Set(S.sec.vis || []); for (const m of mails) if (!old.has(mailKey(m)) && !old.has(m.id) && URGE.test(norm(m.asunto)) && !ADS.test(norm(m.asunto))) suggest({ x: m.asunto.slice(0, 160), d: '', h: '', why: m.de.replace(/<.*/, '').trim(), c: mailKey(m) }); S.sec.vis = [...old, ...mails.map(mailKey)].slice(-600); };
@@ -249,7 +249,7 @@ async function secretary(force) {
       { const t = r.resumen.trim() || summary(); S.sec.brief = { d: now, t }; if (morning) speak(t, [], S.me.mom.d ? '' : 'volta'); }
     } else {
       byRule();
-      if (morning || force) { const hit = topics.map(t => [t, mails.filter(m => norm(m.de + m.asunto + m.texto).includes(norm(t)))]); S.sec.brief = { d: now, t: summary() + (conf.google.accounts.length && topics.length ? '\n\n' + hit.map(([t, l]) => `${t}: ${l.length ? l.slice(0, 4).map(m => m.asunto).join('; ') : tr('nada nuevo')}`).join('\n') : '') }; }
+      if (morning || force) { const hit = topics.map(t => [t, mails.filter(m => norm(m.de + m.asunto + m.texto).includes(norm(t)))]); S.sec.brief = { d: now, t: summary() + (buzones().length && topics.length ? '\n\n' + hit.map(([t, l]) => `${t}: ${l.length ? l.slice(0, 4).map(m => m.asunto).join('; ') : tr('nada nuevo')}`).join('\n') : '') }; }
     }
   } catch (e) { secErr = e.message; } finally { reading = false; $('refresh').disabled = false; save(true); drawSec(); drawDay(); drawCal(); }
 }
@@ -260,7 +260,7 @@ function drawSec() {
   $('brief').textContent = S.sec.brief ? (S.sec.brief.d === now ? '' : tr`Resumen del ${fmt(date(S.sec.brief.d), { day: 'numeric', month: 'long' })}\n`) + S.sec.brief.t : tr('Cada mañana te dejo aquí un resumen de tu día.');
   $('sug').innerHTML = S.sec.sug.map(s => tr`<li><p>${esc(s.x)}<small>${esc([s.d && nice(s.d), s.h, s.why].filter(Boolean).join(' · '))}</small></p><button class="soft" data-sy="${s.id}">Añadir</button><button class="x" data-sn="${s.id}" aria-label="Descartar">×</button></li>`).join('');
   drawMando(); drawDia();
-  $('secnote').innerHTML = secErr ? `<span class="err">${esc(secErr)}</span>` : !conf.google.accounts.length ? tr('Conecta tus cuentas de Gmail en Ajustes → Conexiones.') : main() !== 'no' && !S.sec.read ? tr('La IA no lee tu correo. Puedes permitirlo en Ajustes, Secretario.') : '';
+  $('secnote').innerHTML = secErr ? `<span class="err">${esc(secErr)}</span>` : !buzones().length ? tr('Conecta tus correos en Ajustes → Conexiones.') : main() !== 'no' && !S.sec.read ? tr('La IA no lee tu correo. Puedes permitirlo en Ajustes, Secretario.') : '';
 }
 const speak = (t, b, id = 'volta') => { openBot(); say(t, b); if (id) avisa(id, 'Volta', t.replace(/\n+/g, ' ')); }; // si no la están mirando, también en el ordenador
 /* Ajustes */

@@ -38,7 +38,9 @@ El iPhone es una ventana a la app del ordenador: hablas con Volta, decides lo de
 
 Está apagado hasta que lo actives. Solo escucha en tu red privada de Tailscale, el código sirve una vez y dura cinco minutos, y puedes quitar un teléfono cuando quieras. La dirección que abre el iPhone es su llave: no la compartas. Los hábitos, la salud, las finanzas y Don Sol se usan en el ordenador.
 
-## Gmail y conexiones
+## Correo y conexiones
+
+En **Ajustes → Conexiones** escribe tu dirección y AV te dice cómo conectarla: Gmail, Outlook, iCloud, Yahoo, AOL o tu propio dominio. Puedes tener varias y todas se leen sin poder enviar, mover ni borrar nada. Las contraseñas se guardan cifradas en tu ordenador. Outlook exige registrar AV una vez en Microsoft; Proton y Tuta no se pueden conectar.
 
 En el instalador de Windows puedes marcar **Configurar Gmail al abrir AV**. También puedes hacerlo en la bienvenida o en **Ajustes → Conexiones**. Cada cuenta tiene su propia autorización. Gmail se consulta en modo de lectura y Calendar es opcional. [Preparar Google, probar las cuentas y gestionar las API](docs/CONEXIONES.md).
 
@@ -74,7 +76,7 @@ AV consulta en GitHub una vez al día si hay una versión nueva con su instalado
 - El piloto utiliza su propia carpeta de datos «AV - Agenda Virtual» en el perfil del sistema. El repositorio solo contiene código, pruebas ficticias y documentación.
 - La agenda, las fotos, los resúmenes y copias no están cifrados. Guarda las exportaciones en privado. Las credenciales se protegen con el almacén del sistema.
 - Las copias diarias nuevas incluyen las fotos de las metas, las del mural y el fondo. Se conservan 14 copias diarias y hasta 10 especiales. Para protegerte de un fallo del disco, exporta también a otra unidad privada.
-- La agenda básica funciona sin IA. Las consultas a proveedores externos comparten contexto con ellos. El acceso de la IA al correo es opcional. Gmail se consulta en modo de lectura y Google Calendar permite modificar citas. El permiso de correo de la IA es distinto de la consulta local de Gmail.
+- La agenda básica funciona sin IA. Las consultas a proveedores externos comparten contexto con ellos. El acceso de la IA al correo es opcional. El correo se consulta en modo de lectura y Google Calendar permite modificar citas. El permiso de correo de la IA es distinto de la consulta local del correo.
 - Volta trabaja mientras AV está abierta o atenta junto al reloj, con el ordenador encendido y sin suspender. No se sincronizan automáticamente las agendas completas de dos ordenadores.
 - Revisa las condiciones y límites de [Claude](https://code.claude.com/docs/en/legal-and-compliance) y [ChatGPT](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) antes de conectar cuentas. Las API de pago son opcionales.
 - La búsqueda de fotos utiliza servicios externos. La carta natal se calcula localmente y la búsqueda de ciudades consulta Open-Meteo.

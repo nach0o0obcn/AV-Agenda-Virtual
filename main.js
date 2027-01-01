@@ -3,6 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const ai = require('./lib/ai');
 const google = require('./lib/google');
+const correo = require('./lib/correo');
+const permiso = require('./lib/permiso');
 const cuenta = require('./lib/cuenta');
 const fotos = require('./lib/fotos');
 const carta = require('./lib/carta');
@@ -19,7 +21,9 @@ const WEBS = {
   chatgpt: 'https://chatgpt.com/', claude: 'https://claude.ai/', ollama: 'https://ollama.com/download', tailscale: 'https://tailscale.com/download',
   claveClaude: 'https://platform.claude.com/settings/keys', claveOpenai: 'https://platform.openai.com/api-keys',
   gProyecto: 'https://console.cloud.google.com/projectcreate', gGmail: 'https://console.cloud.google.com/apis/library/gmail.googleapis.com', gCalendar: 'https://console.cloud.google.com/apis/library/calendar-json.googleapis.com',
-  gPermiso: 'https://console.cloud.google.com/auth/overview', gPublicar: 'https://console.cloud.google.com/auth/audience', gCliente: 'https://console.cloud.google.com/auth/clients', codex: 'https://developers.openai.com/codex/cli'
+  gPermiso: 'https://console.cloud.google.com/auth/overview', gPublicar: 'https://console.cloud.google.com/auth/audience', gCliente: 'https://console.cloud.google.com/auth/clients',
+  claveApple: 'https://account.apple.com/account/manage', claveYahoo: 'https://login.yahoo.com/account/security', claveAol: 'https://login.aol.com/account/security',
+  msAzure: 'https://azure.microsoft.com/free/', msRegistro: 'https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade', msPermisos: 'https://account.live.com/consent/Manage', msReenvio: 'https://outlook.live.com/mail/0/options/mail/forwarding', codex: 'https://developers.openai.com/codex/cli'
 };
 // El piloto mantiene su propio perfil, separado de Agenda 2027 y del repositorio.
 if (!process.env.AGENDA_DATOS) {
@@ -126,7 +130,7 @@ safe('portapapeles', () => { const i = clipboard.readImage(); return i.isEmpty()
 safe('fotos:google', q => googleImages(String(q)));
 safe('carta', d => carta.calcular(d));
 safe('carta:lugares', q => carta.lugares(q));
-safe('cfg', () => ({ ai: ai.status(), google: google.status(), cuentas: cuenta.status(), movil: movil.status(), atenta: atenta.estado() }));
+safe('cfg', () => ({ ai: ai.status(), google: google.status(), correo: correo.status(), cuentas: cuenta.status(), movil: movil.status(), atenta: atenta.estado() }));
 safe('ai:connect', (p, key) => ai.connect(p, key));
 safe('ai:model', (p, m) => ai.model(p, m));
 safe('ai:remove', p => ai.remove(p));
@@ -136,12 +140,20 @@ safe('g:client', async () => {
   const r = await dialog.showOpenDialog(win, { title: tr('Elige el archivo JSON de Google'), filters: [{ name: 'JSON', extensions: ['json'] }], properties: ['openFile'] });
   if (r.canceled) return false; google.setClient(fs.readFileSync(r.filePaths[0], 'utf8')); return true;
 });
-safe('g:cancel', () => google.cancel());
+safe('g:cancel', () => permiso.cancel());
 safe('g:check', a => google.check(a));
 safe('g:add', async (calendar, expected) => { const a = await google.add(u => process.env.PRUEBA_GOOGLE && process.env.AGENDA_DATOS ? fetch(u) : shell.openExternal(u), calendar === true, expected); win?.focus(); return a; });
 safe('g:remove', a => google.remove(a));
-safe('g:mails', (q, n) => google.mails(String(q), n));
-safe('g:read', (a, id) => google.read(a, String(id)));
+// Los demás correos, siempre solo para leer. La contraseña entra por aquí una vez y no vuelve a salir hacia la ventana.
+const navega = u => process.env.PRUEBA_MICROSOFT && process.env.AGENDA_DATOS ? fetch(u) : shell.openExternal(u);
+safe('correo:mira', a => correo.mira(a));
+safe('correo:pon', d => correo.add({ ...d }));
+safe('correo:microsoft', id => correo.microsoft(id));
+safe('correo:entra', async (pista, misma) => { const a = await correo.entra(navega, pista, misma === true); win?.focus(); return a; });
+safe('correo:prueba', a => correo.check(String(a)));
+safe('correo:quita', a => correo.remove(String(a)));
+safe('g:mails', (q, n) => correo.mails(String(q), n));
+safe('g:read', (a, id) => correo.read(String(a), String(id)));
 safe('g:events', (a, b) => google.events(a, b));
 safe('g:write', (a, id, ev, tag) => google.write(a, id, ev, tag));
 safe('g:del', (a, id, tag) => google.del(a, String(id), tag));
