@@ -1,6 +1,6 @@
 # AV · Roadmap to my fullest potential
 
-Guía de AV 7.0.0 para Windows. La ruta es distinta para cada persona. Se puede empezar sin correo, sin carta natal y sin rellenar todas las áreas.
+Guía de AV 8.0.0 para Windows. La ruta es distinta para cada persona. Se puede empezar sin correo, sin carta natal y sin rellenar todas las áreas.
 
 ## Un primer recorrido
 

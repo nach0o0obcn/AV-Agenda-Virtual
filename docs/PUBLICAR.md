@@ -6,7 +6,8 @@ Repasa esta lista cada vez que vayas a publicar una versión. Lo último se comp
 - [ ] Las condiciones de Anthropic y de OpenAI no han cambiado
 - [ ] Has decidido lo que solo puede decidir quien publica: [condiciones comerciales de Anthropic](#lo-que-decide-quien-publica) y licencia de AV
 - [ ] Las pruebas pasan en GitHub
-- [ ] El número de versión es mayor que el publicado
+- [ ] El número de versión es mayor que el publicado. Si se repite, GitHub sustituye los archivos de la versión que ya existe
+- [ ] [Novedades](NOVEDADES.md) cuenta lo nuevo: es el texto que acompaña a la descarga
 
 ## Teléfonos de ayuda
 
