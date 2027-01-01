@@ -6,6 +6,15 @@
 
 La primera vez que abres AV cada mañana, **Mi día** junta tus citas, lo que pide el correo, las tareas de hoy, lo atrasado y el siguiente paso de tus metas, y propone una hora para cada cosa. Cambia la hora o la duración, quita lo que no quieras y pulsa **Aprobar mi día**. Nada se mueve en la agenda hasta que lo apruebas, y se puede deshacer. Lo calcula la app, sin IA, y deja libre una parte del día por si surge algo. También se abre desde Hoy, y puedes apagar que salga solo.
 
+## AV siempre atenta
+
+AV puede arrancar con el ordenador, quedarse junto al reloj aunque cierres la ventana y avisarte a la hora de cada cosa. Está apagado hasta que lo pidas, con **Sí, avísame** en Mi día o en **Ajustes → Avisos**.
+
+- **Avisos de Windows y macOS:** llegan cuando no estás mirando AV. Eliges con cuánta antelación, puedes silenciarlos hasta mañana desde el icono y marcar una tarea como hecha o retrasarla en el propio aviso. El nombre de la tarea se ve en él. Si tienes activado «No molestar», el sistema los guarda sin enseñarlos.
+- **Lo atrasado:** si una tarea de hoy se queda sin marcar, Volta le busca otro hueco. Con la autonomía baja lo propone y espera tu respuesta. Con la media o la total la mueve una vez, te lo cuenta y puedes deshacerlo; lo que está en Google Calendar solo se mueve sin preguntar con la total.
+- **Cerrarla del todo:** pulsa el icono con el botón derecho y elige **Salir de AV - Agenda Virtual**. Al desinstalar en Windows se quita también el arranque.
+- **Límites:** el ordenador tiene que estar encendido y sin suspender. Arrancar con él solo funciona con la aplicación instalada.
+
 ## Mi ruta personal
 
 [Guía de las nueve secciones y hoja de ruta](docs/MI-RUTA.md). Configura hábitos, divisa, referencias de salud, luz del paisaje y pantalla inicial en **Ajustes → Mi ruta**. Los registros de salud y finanzas son manuales y forman parte de la agenda local y sus copias sin cifrar. En **Metas** cada meta tiene un objetivo al mes, enlazado con los hitos de cada trimestre.
@@ -20,7 +29,7 @@ El botón **Centro de mando** enseña qué necesita una decisión tuya: metas pa
 
 ## AV en el iPhone
 
-El iPhone es una ventana a la app del ordenador: hablas con Volta, decides lo del centro de mando, marcas y añades tareas y ves tus metas. Tus datos siguen en el ordenador, que tiene que estar encendido, sin suspender y con AV abierta.
+El iPhone es una ventana a la app del ordenador: hablas con Volta, decides lo del centro de mando, marcas y añades tareas y ves tus metas. Tus datos siguen en el ordenador, que tiene que estar encendido, sin suspender y con AV abierta o atenta junto al reloj.
 
 1. Instala [Tailscale](https://tailscale.com/download) en el ordenador y en el iPhone, y entra con la misma cuenta en los dos.
 2. En AV, abre **Ajustes → iPhone**, permite la conexión y pulsa **Enseñar el código**. Si Windows pregunta, permite el acceso a la red.
@@ -66,7 +75,7 @@ AV consulta en GitHub una vez al día si hay una versión nueva con su instalado
 - La agenda, las fotos, los resúmenes y copias no están cifrados. Guarda las exportaciones en privado. Las credenciales se protegen con el almacén del sistema.
 - Las copias diarias nuevas incluyen las fotos de las metas, las del mural y el fondo. Se conservan 14 copias diarias y hasta 10 especiales. Para protegerte de un fallo del disco, exporta también a otra unidad privada.
 - La agenda básica funciona sin IA. Las consultas a proveedores externos comparten contexto con ellos. El acceso de la IA al correo es opcional. Gmail se consulta en modo de lectura y Google Calendar permite modificar citas. El permiso de correo de la IA es distinto de la consulta local de Gmail.
-- Volta solo trabaja mientras la aplicación permanece abierta. No se sincronizan automáticamente las agendas completas de dos ordenadores.
+- Volta trabaja mientras AV está abierta o atenta junto al reloj, con el ordenador encendido y sin suspender. No se sincronizan automáticamente las agendas completas de dos ordenadores.
 - Revisa las condiciones y límites de [Claude](https://code.claude.com/docs/en/legal-and-compliance) y [ChatGPT](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) antes de conectar cuentas. Las API de pago son opcionales.
 - La búsqueda de fotos utiliza servicios externos. La carta natal se calcula localmente y la búsqueda de ciudades consulta Open-Meteo.
 

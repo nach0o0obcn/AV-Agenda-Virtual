@@ -6,7 +6,7 @@ const tiempo = m => { const [h, r] = [Math.floor(m / 60), m % 60], d = { ...(h &
 
 function candidatas() { // de más a menos importante
   const hoy = on(now), l = [], pon = (id, k, x, len, o) => l.push({ id, k, x, len: DIA.len.get(id) || len, ...o });
-  for (const t of hoy) if (!t.h && !t.done.includes(now)) pon('t-' + t.id, 'tarea', t.x, taskMinutes(t), { t, sub: [goal(t.m) ? tr`Meta: ${goal(t.m).n}` : TIPO.tarea] });
+  for (const t of hoy) if (pasada(t)) pon('t-' + t.id, 'atraso', t.x, taskMinutes(t), { t, sub: [TIPO.atraso, t.h] }); else if (!t.h && !t.done.includes(now)) pon('t-' + t.id, 'tarea', t.x, taskMinutes(t), { t, sub: [goal(t.m) ? tr`Meta: ${goal(t.m).n}` : TIPO.tarea] });
   for (const g of goalsOf('day')) if (!g[1] && !hoy.some(t => t.x === g[0] || t.id === g[3]?.task)) pon('o-' + g[0], 'objetivo', g[0], 45, { g, sub: [TIPO.objetivo] });
   for (const t of overdue()) pon('t-' + t.id, 'atraso', t.x, taskMinutes(t), { t, sub: [TIPO.atraso, fmt(date(t.d), { weekday: 'short', day: 'numeric', month: 'short' })] });
   for (const s of S.sec.sug) if (!s.d || s.d <= now) pon('s-' + s.id, 'correo', s.x, 30, { s, quiere: s.d === now ? s.h : '', sub: [TIPO.correo, s.why] });
@@ -39,8 +39,8 @@ function propuesta() {
   for (const f of filas) { if (tope && f.at < tope.at + tope.len) f.choca = tope.x; if (!tope || f.at + f.len > tope.at + tope.len) tope = f; }
   return { filas, fuera, dia: evOn(now).filter(e => e.all || !e.h), queda: Math.max(0, libre - suma), ini, fin, firma: JSON.stringify(filas.filter(f => f.pon).map(f => [f.id, f.at, f.len, f.x])) };
 }
-const tocaDia = () => S.onb && $('onb').hidden && S.me.mom.d && S.sec.dia !== now && mins(clock()) >= mins(S.me.from) - 180 && mins(clock()) < mins(S.me.to) - 60 && (() => { const p = propuesta(); return p.filas.length + p.fuera.length + p.dia.length > 0; })();
-function abreDia() { S.sec.dia = now; save(true); DIA.msg = ''; openBot(false); if (!$('dia').open) $('dia').showModal(); drawDia(true); $('dia').scrollTop = 0; if (miSigno()) cieloAhora().then(() => drawDia()); }
+const tocaDia = () => S.onb && $('onb').hidden && S.me.mom.d && S.sec.dia !== now && mins(clock()) >= Math.max(mins(S.me.from) - 180, mirando ? 0 : mins(S.sec.hour)) && mins(clock()) < mins(S.me.to) - 60 && (() => { const p = propuesta(); return p.filas.length + p.fuera.length + p.dia.length > 0; })();
+function abreDia() { S.sec.dia = now; save(true); DIA.msg = ''; openBot(false); if (!$('dia').open) $('dia').showModal(); drawDia(true); $('dia').scrollTop = 0; { const p = propuesta(); avisa('dia', tr('Tu día está preparado'), [tr`Citas: ${p.filas.filter(f => f.k === 'cita').length + p.dia.length}`, tr`Por hacer: ${p.filas.filter(f => f.k !== 'cita').length}`].join(' · ')); } if (miSigno()) cieloAhora().then(() => drawDia()); }
 function drawDia(forzar) {
   if (!$('dia').open) return; const foco = document.activeElement, en = $('diab').contains(foco); if (!forzar && en && foco.type === 'time') return; // no se mueve la hora mientras se escribe
   const p = propuesta(); DIA.firma = p.firma; const h = new Date().getHours(), n = p.filas.filter(f => f.pon).length, cambiado = DIA.sel.size + DIA.len.size + DIA.hora.size > 0;
@@ -56,6 +56,7 @@ function drawDia(forzar) {
   ${p.fuera.length ? tr`<h3>Se queda para otro día</h3><p class="note">Guardo algo de margen por si surge un imprevisto. Marca lo que quieras hacer hoy de todas formas.</p><ul class="dl">${p.fuera.map(i => tr`<li class="df ${i.k}"><input type="checkbox" data-dc="${esc(i.id)}" aria-label="Hacerlo hoy: ${esc(i.x)}"><p><b>${esc(i.x)}</b><small>${sub(i)}</small>${i.no ? tr('<small class="err">Hoy no queda un hueco tan largo.</small>') : ''}</p><select data-dl="${esc(i.id)}" aria-label="Duración de ${esc(i.x)}">${largos(i.len)}</select></li>`).join('')}</ul>` : ''}
   <label class="chk"><input type="checkbox" data-db ${DIA.baja ? 'checked' : ''}><span>Hoy tengo poca energía</span></label>
   ${fraseSigno() ? `<button type="button" class="siDia" data-si="abre"><small>${tr('Tu signo hoy')}</small>${esc(fraseSigno())}</button>` : ''}
+  ${ofreceAtenta()}
   <div class="row dp">${n ? tr('<button class="go" id="diaok">Aprobar mi día</button>') : ''}<button class="soft" id="dianow">${n ? tr('Ahora no') : tr('Cerrar')}</button>${cambiado ? tr('<button class="txt" id="diare">Volver a la propuesta</button>') : ''}</div>`;
   if (!forzar && $('diab').dataset.h === html) return; const vuelve = en && [...foco.attributes].map(a => a.name).find(a => /^data-d[chlb]$|^id$/.test(a)), valor = vuelve && foco.getAttribute(vuelve);
   $('diab').innerHTML = html; $('diab').dataset.h = html; if (vuelve) ([...$('diab').querySelectorAll(`[${vuelve}]`)].find(x => x.getAttribute(vuelve) === valor) || $('diaclose')).focus();

@@ -10,6 +10,7 @@ const copias = require('./lib/copias');
 const anterior = require('./lib/anterior');
 const version = require('./lib/version');
 const movil = require('./lib/movil');
+const atenta = require('./lib/atenta');
 const idioma = require('./lib/idioma'), { tr } = idioma, { LISTA } = require('./app/idioma');
 
 if (process.env.AGENDA_DATOS) app.setPath('userData', process.env.AGENDA_DATOS); // solo para pruebas
@@ -67,6 +68,7 @@ ipcMain.handle('photo:set', (_e, id, url) => {
   return true;
 });
 ipcMain.on('idioma', e => { e.returnValue = idioma.idioma(); });
+ipcMain.on('mira', e => { e.returnValue = atenta.mira(); });
 ipcMain.handle('open', (_e, name) => Object.hasOwn(WEBS, name) && shell.openExternal(WEBS[name]));
 
 // Conexiones. Cada respuesta es { ok } o { error } con un texto que se puede enseñar tal cual.
@@ -86,6 +88,10 @@ function ritmo() { // con el iPhone activado, la ventana sigue atenta aunque est
 safe('movil:poner', async (k, v) => { await movil.poner(k, v); ritmo(); });
 safe('movil:emparejar', () => movil.emparejar());
 safe('movil:quitar', id => movil.quitar(String(id)));
+// AV siempre atenta: el arranque, el icono junto al reloj y los avisos del sistema.
+safe('atenta:poner', (k, v) => atenta.poner(String(k), v));
+safe('atenta:avisa', a => atenta.avisa(a));
+safe('atenta:prueba', () => atenta.avisa({ id: 'prueba', t: tr('Así te avisaré'), x: tr('Pulsa el aviso para abrir AV.') }, true));
 safe('ai:semana', (p, info) => ai.semana(p, info));
 safe('ai:anual', (p, info) => ai.anual(p, info));
 safe('ai:preguntas', (p, info) => ai.preguntas(p, info));
@@ -103,7 +109,7 @@ safe('anterior', () => anterior.ver());
 safe('anterior:traer', () => anterior.traer(dir(), file(), photos()));
 safe('version', () => version.mirar());
 safe('version:abrir', v => shell.openExternal(version.pagina(String(v))));
-safe('idioma:elegir', cod => { idioma.elige(cod); menu(); setTimeout(() => win.reload(), 50); return true; });
+safe('idioma:elegir', cod => { idioma.elige(cod); menu(); atenta.bandeja(); setTimeout(() => win.reload(), 50); return true; });
 safe('recargar', () => { setTimeout(() => win.reload(), 50); return true; });
 safe('copias:guardar', async () => { const r = await dialog.showSaveDialog(win, { title: tr('Guardar mis datos'), defaultPath: tr`Mi AV - Agenda Virtual ${new Date().toLocaleDateString('sv')}.agenda`, filters: [{ name: tr('Copia de AV - Agenda Virtual'), extensions: ['agenda'] }] }); if (r.canceled) return false; fs.writeFileSync(r.filePath, copias.empaquetar(file(), photos())); return true; });
 safe('copias:abrir', async () => { const r = await dialog.showOpenDialog(win, { title: tr('Abrir una copia'), filters: [{ name: tr('Copia de AV - Agenda Virtual'), extensions: ['agenda'] }], properties: ['openFile'] }); if (r.canceled) return false; copias.abrir(dir(), file(), photos(), fs.readFileSync(r.filePaths[0], 'utf8')); return true; });
@@ -120,7 +126,7 @@ safe('portapapeles', () => { const i = clipboard.readImage(); return i.isEmpty()
 safe('fotos:google', q => googleImages(String(q)));
 safe('carta', d => carta.calcular(d));
 safe('carta:lugares', q => carta.lugares(q));
-safe('cfg', () => ({ ai: ai.status(), google: google.status(), cuentas: cuenta.status(), movil: movil.status() }));
+safe('cfg', () => ({ ai: ai.status(), google: google.status(), cuentas: cuenta.status(), movil: movil.status(), atenta: atenta.estado() }));
 safe('ai:connect', (p, key) => ai.connect(p, key));
 safe('ai:model', (p, m) => ai.model(p, m));
 safe('ai:remove', p => ai.remove(p));
@@ -166,7 +172,7 @@ function create() {
     icon: path.join(__dirname, 'app', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false }
   });
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => { if (!atenta.escondida()) win.show(); }); atenta.une(win);
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', e => e.preventDefault());
   win.loadFile(path.join(__dirname, 'app', 'index.html'), {hash: process.argv.includes('--av-gmail') ? 'gmail' : ''});
@@ -175,13 +181,13 @@ function create() {
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance', (_event, argv) => { if (win) { if (argv.includes('--av-gmail')) win.webContents.send('gmail:setup'); if (win.isMinimized()) win.restore(); win.focus(); } });
+  app.on('second-instance', (_event, argv) => { if (!win || argv.includes(atenta.ARG)) return; if (argv.includes('--av-gmail')) win.webContents.send('gmail:setup'); atenta.muestra(); });
   app.whenReady().then(() => {
     const daily = setInterval(() => {
       try { copias.hacer(dir(), file()); }
       catch { win?.webContents.send('backup:error'); }
     }, 30 * 60 * 1000);
     daily.unref();
-     menu(); create(); });
+    menu(); atenta.abre(dir()); create(); });
   app.on('window-all-closed', () => app.quit()); app.on('will-quit', () => { movil.cierra(); cuenta.stop(); });
 }

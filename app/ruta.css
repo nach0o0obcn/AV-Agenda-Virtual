@@ -224,3 +224,4 @@ body[data-page=goals] #seeplan{display:none}
 #mandob{display:flex;align-items:center;gap:4px}
 @media(max-width:740px){header{flex-wrap:wrap}.sg{grid-template-columns:auto minmax(0,1fr)}.sem{display:none}}
 .qr{background:#fff;border-radius:20px;width:min(240px,100%);padding:4px}.qr svg{display:block;width:100%;height:auto}
+.aten{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border-radius:14px;background:var(--soft);margin-top:12px}.aten p{margin:0;flex:1 1 260px;line-height:1.4}.aten b{display:block}

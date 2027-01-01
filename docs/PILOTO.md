@@ -44,6 +44,6 @@ Si una cita presenta un conflicto, conserva la versión remota y compara la fech
 2. Unificar todos los cambios con permiso explícito, incluidos botones locales y acciones por lotes. La cuenta de 3 y 20 se comprueba en las acciones de herramientas por turno. El correo genera propuestas para aceptar y los recuerdos requieren confirmación.
 3. Completar el historial de todas las vías de aplazamiento. Medir primero durante 14 días. Añadir aprendizaje explicable solo con datos suficientes y permitir borrar cada preferencia.
 4. Diseñar cifrado recuperable y comprobar la restauración tras perder un equipo. Mantener el formato anterior legible durante la transición.
-5. Validar en macOS, probar instalación limpia y actualización y valorar firma de distribución. Estudiar móvil y segundo plano más adelante.
+5. Validar en macOS, probar instalación limpia y actualización y valorar firma de distribución. El segundo plano ya existe: consulta «AV siempre atenta» en el [README](../README.md).
 
 El paquete de prueba no incorpora certificados comerciales. No desactives protecciones del sistema para instalarlo.
