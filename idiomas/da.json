@@ -1542,8 +1542,6 @@
  "Falta una foto de la copia.": "Der mangler et foto i kopien.",
  "La IA ha tardado demasiado. Prueba otra vez.": "AI’en var for længe om det. Prøv igen.",
  "No encuentro Codex, el programa de ChatGPT. Instálalo desde su web y vuelve a pulsar.": "Jeg kan ikke finde Codex, ChatGPT’s program. Installer det fra deres hjemmeside, og tryk igen.",
- "Tu sesión de Claude se ha cerrado. Entra otra vez en Ajustes, en IA.": "Din Claude-session er lukket. Log ind igen i Indstillinger under AI.",
- "Tu plan de Claude ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Dit Claude-abonnement har nået sin grænse for nu. Prøv senere, eller vælg en anden AI.",
  "Claude no ha podido responder. Prueba otra vez.": "Claude kunne ikke svare. Prøv igen.",
  "Falta conectar tu cuenta de Claude. Ábrela en Ajustes, en IA.": "Din Claude-konto er ikke tilsluttet. Åbn den i Indstillinger under AI.",
  "Falta conectar tu cuenta de ChatGPT. Ábrela en Ajustes, en IA.": "Din ChatGPT-konto er ikke tilsluttet. Åbn den i Indstillinger under AI.",
@@ -1928,5 +1926,18 @@
  "No he enviado tu contraseña. Tu antivirus ({0}) revisa el correo y dice que no puede comprobar {1}. Actualiza o reinstala el antivirus y vuelve a probar.": "Jeg har ikke sendt din adgangskode. Dit antivirus ({0}) tjekker e-mails og siger, at det ikke kan bekræfte {1}. Opdater eller geninstaller antivirusprogrammet, og prøv igen.",
  "No he enviado tu contraseña. {0} no demuestra que sea quien dice ser: su certificado no es válido.": "Jeg har ikke sendt din adgangskode. {0} beviser ikke, hvem den er: dens certifikat er ikke gyldigt.",
  "Microsoft no ha dado permiso para leer ese correo. Vuelve a intentarlo.": "Microsoft har ikke givet tilladelse til at læse den e-mail. Prøv igen.",
- "{0} · Solo lectura{1}": "{0} · Kun læsning{1}"
+ "{0} · Solo lectura{1}": "{0} · Kun læsning{1}",
+ "{0} ha llegado a su límite.": "{0} har nået sin grænse.",
+ "La sesión de {0} se ha cerrado.": "Sessionen hos {0} er lukket.",
+ "{0} no responde ahora mismo.": "{0} svarer ikke lige nu.",
+ "Volveré a probar: {0}": "Jeg prøver igen: {0}",
+ "Tienes {0} y {1} conectados. Si una falla o llega a su límite, ¿sigo con la otra? Se le enviaría lo mismo que a la primera: lo que hablemos, tu agenda, tus metas y, si lo has permitido, tus correos.": "Du har både {0} og {1} tilsluttet. Hvis den ene svigter eller når sin grænse, skal jeg så fortsætte med den anden? Den får det samme som den første: det, vi taler om, din dagsplan, dine mål og dine mails, hvis du har givet lov.",
+ "Sí, cambia sola": "Ja, skift selv",
+ "Sigo con {0}.": "Jeg fortsætter med {0}.",
+ "Seguir con {0}": "Fortsæt med {0}",
+ "Conecta también la otra cuenta: si la primera falla o se queda sin uso, podré seguir con ella.": "Tilslut også den anden konto: Hvis den første svigter eller når sin grænse, kan jeg fortsætte med den.",
+ "Si una IA falla o llega a su límite, seguir con la otra. Se le envía lo mismo que a la primera, también los correos si lo has permitido.": "Hvis en AI svigter eller når sin grænse, så fortsæt med den anden. Den får det samme som den første, også mails, hvis du har givet lov.",
+ "Usar para eso también mis claves API, que se pagan aparte.": "Brug også mine API-nøgler til det. De betales særskilt.",
+ "Tu plan de {0} ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Dit {0}-abonnement har nået sin grænse for nu. Prøv senere, eller vælg en anden AI.",
+ "Tu sesión de {0} se ha cerrado. Entra otra vez en Ajustes, en IA.": "Din {0}-session er lukket. Log ind igen i Indstillinger under AI."
 }

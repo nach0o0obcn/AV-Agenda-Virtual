@@ -28,12 +28,12 @@ async function afinarPide(texto, fn) { // enseña la espera; si falla o se para,
 }
 const corto = (x, n) => typeof x === 'string' ? x.trim().replace(/\s+/g, ' ').slice(0, n) : '';
 const afinarPregunta = () => afinarPide(tr('Leo lo que has escrito y preparo unas preguntas para ti. Puede tardar un minuto.'), async () => {
-  if (main() === 'no') await useAccount(A.ia); const r = await api.solAsk(main(), afinarInfo('preguntas'));
+  if (main() === 'no') await useAccount(A.ia); const r = await api.solAsk(turno(), afinarInfo('preguntas'));
   const l = (Array.isArray(r.preguntas) ? r.preguntas : []).filter(q => A.pick.includes(q?.meta) && corto(q.pregunta, 240)).slice(0, 4).map(q => ({ id: q.meta, p: corto(q.pregunta, 240), h: corto(q.ayuda, 160) })); if (!l.length) throw new Error(tr('Ahora no se me ocurre ninguna pregunta.'));
   return f => { f.preg = l; f.resp = {}; f.prop = null; f.kr = ''; f.fase = 'preg'; };
 });
 const afinarPropone = kr => afinarPide(tr('Uno tus respuestas con tus metas y pienso qué foto merece cada una.'), async () => {
-  const f = A.af, r = await api.solRefine(main(), { ...afinarInfo('afinar'), respuestas: f.preg.map((q, i) => ({ meta: q.id, pregunta: q.p, respuesta: f.resp[i] || '' })).filter(x => x.respuesta) });
+  const f = A.af, r = await api.solRefine(turno(), { ...afinarInfo('afinar'), respuestas: f.preg.map((q, i) => ({ meta: q.id, pregunta: q.p, respuesta: f.resp[i] || '' })).filter(x => x.respuesta) });
   const l = afinarMetas().flatMap(g => { const m = (Array.isArray(r.metas) ? r.metas : []).find(m => m?.id === g.id), t = (x, n, max) => (Array.isArray(x) ? x : []).map(y => corto(y, n)).filter(Boolean).slice(0, max); return m && corto(m.descripcion, 200) ? [{ id: g.id, ok: true, x: corto(m.descripcion, 200), pt: !g.primer_paso, s: g.medida === 'pasos' ? t(m.pasos, 120, 8) : [], t: g.primer_paso ? '' : corto(m.primer_paso, 100), e: corto(m.escena, 200), q: t(m.busquedas, 80, 4) }] : []; }); if (!l.length) throw new Error(tr('No he sabido mejorar tus metas con esto.'));
   return f => { f.prop = l; f.kr = kr; f.fase = 'prop'; };
 });

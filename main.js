@@ -1,7 +1,7 @@
 const { app, BrowserWindow, ipcMain, shell, Menu, dialog, session, powerSaveBlocker, clipboard } = require('electron');
 const fs = require('fs');
 const path = require('path');
-const ai = require('./lib/ai');
+const ai = require('./lib/ai'), relevo = require('./lib/relevo');
 const google = require('./lib/google');
 const correo = require('./lib/correo');
 const permiso = require('./lib/permiso');
@@ -83,7 +83,7 @@ const pedir = (canal, tope) => (name, input) => new Promise((res, rej) => { // l
   if (!win || win.isDestroyed()) return rej(new Error(tr('La aplicación se está cerrando.')));
   const id = ++toolId; let t; if (tope) t = setTimeout(() => { waiting.delete(id); rej(new Error(tr('La agenda no responde. Mira el ordenador.'))); }, tope);
   waiting.set(id, r => { clearTimeout(t); if (r.error) rej(new Error(r.error)); else res(r.ok); }); win.webContents.send(canal, id, name, input);
-}), runTool = pedir('tool:run'), pideMovil = pedir('movil:pide', 7000);
+}), runTool = relevo.vigila(pedir('tool:run')), pideMovil = pedir('movil:pide', 7000);
 let despierto = null;
 function ritmo() { // con el iPhone activado, la ventana sigue atenta aunque esté tapada o minimizada
   const m = movil.status(), quiere = m.on && m.despierto; win.webContents.setBackgroundThrottling(!m.on);
@@ -103,6 +103,7 @@ safe('ai:afinar', (p, info) => ai.afinar(p, info));
 safe('ai:elegir', (p, metas) => ai.elegir(p, metas));
 safe('ai:sol', (p, info) => ai.sol(p, info));
 safe('ai:stop', () => ai.stop());
+safe('ai:despierta', p => relevo.despierta(p));
 safe('ai:nueva', () => ai.nueva());
 // Copias de los datos personales. Viven en este ordenador, nunca en el repositorio.
 safe('copias', () => copias.lista(dir()));
@@ -130,7 +131,7 @@ safe('portapapeles', () => { const i = clipboard.readImage(); return i.isEmpty()
 safe('fotos:google', q => googleImages(String(q)));
 safe('carta', d => carta.calcular(d));
 safe('carta:lugares', q => carta.lugares(q));
-safe('cfg', () => ({ ai: ai.status(), google: google.status(), correo: correo.status(), cuentas: cuenta.status(), movil: movil.status(), atenta: atenta.estado() }));
+safe('cfg', () => ({ ai: ai.status(), google: google.status(), correo: correo.status(), cuentas: cuenta.status(), movil: movil.status(), atenta: atenta.estado(), descansan: relevo.estado() }));
 safe('ai:connect', (p, key) => ai.connect(p, key));
 safe('ai:model', (p, m) => ai.model(p, m));
 safe('ai:remove', p => ai.remove(p));
@@ -177,7 +178,7 @@ function googleImages(q) {
 
 const menu = () => Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate(require('./menu-mac')()) : null);
 function create() {
-  cuenta.setup(dir(), require('./lib/tools'), runTool);
+  cuenta.setup(dir(), require('./lib/tools'), runTool); relevo.setup(v => { if (win && !win.isDestroyed()) win.webContents.send('ia', v); });
   win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 420, minHeight: 560, title: 'AV - Agenda Virtual',
     backgroundColor: '#f8e6d6', show: false,

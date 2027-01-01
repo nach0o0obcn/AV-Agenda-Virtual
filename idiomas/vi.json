@@ -1542,8 +1542,6 @@
  "Falta una foto de la copia.": "Bản sao lưu thiếu một ảnh.",
  "La IA ha tardado demasiado. Prueba otra vez.": "AI mất quá nhiều thời gian. Hãy thử lại.",
  "No encuentro Codex, el programa de ChatGPT. Instálalo desde su web y vuelve a pulsar.": "Mình không tìm thấy Codex, chương trình của ChatGPT. Hãy cài từ trang web của nó rồi nhấn lại.",
- "Tu sesión de Claude se ha cerrado. Entra otra vez en Ajustes, en IA.": "Phiên Claude của bạn đã đóng. Hãy đăng nhập lại trong Cài đặt, phần AI.",
- "Tu plan de Claude ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Gói Claude của bạn tạm thời đã đến giới hạn. Hãy thử sau hoặc chọn AI khác.",
  "Claude no ha podido responder. Prueba otra vez.": "Claude không trả lời được. Hãy thử lại.",
  "Falta conectar tu cuenta de Claude. Ábrela en Ajustes, en IA.": "Tài khoản Claude của bạn chưa được kết nối. Hãy mở trong Cài đặt, phần AI.",
  "Falta conectar tu cuenta de ChatGPT. Ábrela en Ajustes, en IA.": "Tài khoản ChatGPT của bạn chưa được kết nối. Hãy mở trong Cài đặt, phần AI.",
@@ -1928,5 +1926,18 @@
  "No he enviado tu contraseña. Tu antivirus ({0}) revisa el correo y dice que no puede comprobar {1}. Actualiza o reinstala el antivirus y vuelve a probar.": "Mật khẩu của bạn chưa được gửi. Phần mềm diệt virus ({0}) kiểm tra email và báo không xác minh được {1}. Hãy cập nhật hoặc cài lại phần mềm diệt virus rồi thử lại.",
  "No he enviado tu contraseña. {0} no demuestra que sea quien dice ser: su certificado no es válido.": "Mật khẩu của bạn chưa được gửi. {0} không chứng minh được danh tính: chứng chỉ không hợp lệ.",
  "Microsoft no ha dado permiso para leer ese correo. Vuelve a intentarlo.": "Microsoft chưa cho phép đọc email đó. Hãy thử lại.",
- "{0} · Solo lectura{1}": "{0} · Chỉ đọc{1}"
+ "{0} · Solo lectura{1}": "{0} · Chỉ đọc{1}",
+ "{0} ha llegado a su límite.": "{0} đã đến giới hạn.",
+ "La sesión de {0} se ha cerrado.": "Phiên {0} đã đóng.",
+ "{0} no responde ahora mismo.": "{0} hiện không phản hồi.",
+ "Volveré a probar: {0}": "Mình sẽ thử lại: {0}",
+ "Tienes {0} y {1} conectados. Si una falla o llega a su límite, ¿sigo con la otra? Se le enviaría lo mismo que a la primera: lo que hablemos, tu agenda, tus metas y, si lo has permitido, tus correos.": "Bạn đã kết nối {0} và {1}. Nếu một bên gặp lỗi hoặc đến giới hạn, mình tiếp tục với bên kia nhé? Bên đó sẽ nhận những gì bên đầu nhận: nội dung trò chuyện, lịch trình, các mục tiêu và thư của bạn nếu bạn đã cho phép.",
+ "Sí, cambia sola": "Có, tự chuyển nhé",
+ "Sigo con {0}.": "Mình tiếp tục với {0}.",
+ "Seguir con {0}": "Tiếp tục với {0}",
+ "Conecta también la otra cuenta: si la primera falla o se queda sin uso, podré seguir con ella.": "Hãy kết nối cả tài khoản kia: nếu tài khoản đầu gặp lỗi hoặc đến giới hạn, mình có thể tiếp tục với nó.",
+ "Si una IA falla o llega a su límite, seguir con la otra. Se le envía lo mismo que a la primera, también los correos si lo has permitido.": "Nếu một AI gặp lỗi hoặc đến giới hạn, tiếp tục với AI kia. AI đó nhận những gì AI đầu nhận, kể cả thư nếu bạn đã cho phép.",
+ "Usar para eso también mis claves API, que se pagan aparte.": "Dùng cả khóa API của tôi cho việc này, được trả riêng.",
+ "Tu plan de {0} ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Gói {0} của bạn tạm thời đã đến giới hạn. Hãy thử sau hoặc chọn AI khác.",
+ "Tu sesión de {0} se ha cerrado. Entra otra vez en Ajustes, en IA.": "Phiên {0} của bạn đã đóng. Hãy đăng nhập lại trong Cài đặt, phần AI."
 }

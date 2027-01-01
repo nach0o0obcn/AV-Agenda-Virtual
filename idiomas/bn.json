@@ -1542,8 +1542,6 @@
  "Falta una foto de la copia.": "ব্যাকআপে একটি ছবি নেই।",
  "La IA ha tardado demasiado. Prueba otra vez.": "AI অনেক সময় নিয়েছে। আবার চেষ্টা করুন।",
  "No encuentro Codex, el programa de ChatGPT. Instálalo desde su web y vuelve a pulsar.": "ChatGPT-র প্রোগ্রাম Codex পাচ্ছি না। তার ওয়েবসাইট থেকে ইনস্টল করে আবার চাপুন।",
- "Tu sesión de Claude se ha cerrado. Entra otra vez en Ajustes, en IA.": "আপনার Claude সেশন বন্ধ হয়ে গেছে। সেটিংসে, AI-তে আবার ঢুকুন।",
- "Tu plan de Claude ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "আপনার Claude প্ল্যান আপাতত সীমায় পৌঁছেছে। পরে চেষ্টা করুন বা অন্য AI বাছুন।",
  "Claude no ha podido responder. Prueba otra vez.": "Claude উত্তর দিতে পারেনি। আবার চেষ্টা করুন।",
  "Falta conectar tu cuenta de Claude. Ábrela en Ajustes, en IA.": "আপনার Claude অ্যাকাউন্ট যুক্ত নয়। সেটিংসে, AI-তে খুলুন।",
  "Falta conectar tu cuenta de ChatGPT. Ábrela en Ajustes, en IA.": "আপনার ChatGPT অ্যাকাউন্ট যুক্ত নয়। সেটিংসে, AI-তে খুলুন।",
@@ -1928,5 +1926,18 @@
  "No he enviado tu contraseña. Tu antivirus ({0}) revisa el correo y dice que no puede comprobar {1}. Actualiza o reinstala el antivirus y vuelve a probar.": "আপনার পাসওয়ার্ড পাঠানো হয়নি। আপনার অ্যান্টিভাইরাস ({0}) ইমেইল পরীক্ষা করে এবং জানাচ্ছে যে {1} যাচাই করা যাচ্ছে না। অ্যান্টিভাইরাস আপডেট বা পুনরায় ইনস্টল করে আবার চেষ্টা করুন।",
  "No he enviado tu contraseña. {0} no demuestra que sea quien dice ser: su certificado no es válido.": "আপনার পাসওয়ার্ড পাঠানো হয়নি। {0} নিজের পরিচয় প্রমাণ করছে না: এর সার্টিফিকেট বৈধ নয়।",
  "Microsoft no ha dado permiso para leer ese correo. Vuelve a intentarlo.": "Microsoft ওই ইমেইল পড়ার অনুমতি দেয়নি। আবার চেষ্টা করুন।",
- "{0} · Solo lectura{1}": "{0} · শুধু পড়া{1}"
+ "{0} · Solo lectura{1}": "{0} · শুধু পড়া{1}",
+ "{0} ha llegado a su límite.": "{0} তার সীমায় পৌঁছেছে।",
+ "La sesión de {0} se ha cerrado.": "{0}-এর সেশন বন্ধ হয়ে গেছে।",
+ "{0} no responde ahora mismo.": "{0} এই মুহূর্তে সাড়া দিচ্ছে না।",
+ "Volveré a probar: {0}": "আবার চেষ্টা করব: {0}",
+ "Tienes {0} y {1} conectados. Si una falla o llega a su límite, ¿sigo con la otra? Se le enviaría lo mismo que a la primera: lo que hablemos, tu agenda, tus metas y, si lo has permitido, tus correos.": "আপনার {0} আর {1} দুটোই যুক্ত আছে। একটি কাজ না করলে বা সীমায় পৌঁছালে কি অন্যটি দিয়ে চালিয়ে যাব? প্রথমটির মতো একই তথ্য যাবে: আমাদের কথাবার্তা, আপনার সূচি, লক্ষ্য, আর অনুমতি দিয়ে থাকলে আপনার ইমেল।",
+ "Sí, cambia sola": "হ্যাঁ, নিজে বদলাও",
+ "Sigo con {0}.": "{0} দিয়ে চালিয়ে যাচ্ছি।",
+ "Seguir con {0}": "{0} দিয়ে চালিয়ে যান",
+ "Conecta también la otra cuenta: si la primera falla o se queda sin uso, podré seguir con ella.": "অন্য অ্যাকাউন্টটিও যুক্ত করুন: প্রথমটি কাজ না করলে বা সীমা শেষ হলে সেটি দিয়ে চালিয়ে যেতে পারব।",
+ "Si una IA falla o llega a su límite, seguir con la otra. Se le envía lo mismo que a la primera, también los correos si lo has permitido.": "একটি AI কাজ না করলে বা সীমায় পৌঁছালে অন্যটি দিয়ে চালিয়ে যাও। প্রথমটির মতো একই তথ্য পাঠানো হয়, অনুমতি দিয়ে থাকলে ইমেলও।",
+ "Usar para eso también mis claves API, que se pagan aparte.": "এর জন্য আমার API কী-ও ব্যবহার করো, যার খরচ আলাদা।",
+ "Tu plan de {0} ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "আপনার {0} প্ল্যান আপাতত সীমায় পৌঁছেছে। পরে চেষ্টা করুন বা অন্য AI বাছুন।",
+ "Tu sesión de {0} se ha cerrado. Entra otra vez en Ajustes, en IA.": "আপনার {0} সেশন বন্ধ হয়ে গেছে। সেটিংসে, AI-তে আবার ঢুকুন।"
 }

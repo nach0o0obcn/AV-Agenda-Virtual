@@ -1542,8 +1542,6 @@
  "Falta una foto de la copia.": "காப்புப்பிரதியில் ஒரு படம் இல்லை.",
  "La IA ha tardado demasiado. Prueba otra vez.": "AI அதிக நேரம் எடுத்துக்கொண்டது. மீண்டும் முயலுங்கள்.",
  "No encuentro Codex, el programa de ChatGPT. Instálalo desde su web y vuelve a pulsar.": "ChatGPT-இன் நிரலான Codex-ஐக் காணவில்லை. அதன் தளத்திலிருந்து நிறுவி மீண்டும் அழுத்துங்கள்.",
- "Tu sesión de Claude se ha cerrado. Entra otra vez en Ajustes, en IA.": "உங்கள் Claude அமர்வு முடிந்துவிட்டது. அமைப்புகளில், AI-இல் மீண்டும் நுழையுங்கள்.",
- "Tu plan de Claude ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "உங்கள் Claude திட்டம் இப்போதைக்கு வரம்பை எட்டிவிட்டது. பிறகு முயலுங்கள் அல்லது வேறு AI-ஐத் தேர்ந்தெடுங்கள்.",
  "Claude no ha podido responder. Prueba otra vez.": "Claude பதிலளிக்க முடியவில்லை. மீண்டும் முயலுங்கள்.",
  "Falta conectar tu cuenta de Claude. Ábrela en Ajustes, en IA.": "உங்கள் Claude கணக்கு இணைக்கப்படவில்லை. அமைப்புகளில், AI-இல் திறங்கள்.",
  "Falta conectar tu cuenta de ChatGPT. Ábrela en Ajustes, en IA.": "உங்கள் ChatGPT கணக்கு இணைக்கப்படவில்லை. அமைப்புகளில், AI-இல் திறங்கள்.",
@@ -1928,5 +1926,18 @@
  "No he enviado tu contraseña. Tu antivirus ({0}) revisa el correo y dice que no puede comprobar {1}. Actualiza o reinstala el antivirus y vuelve a probar.": "உங்கள் கடவுச்சொல் அனுப்பப்படவில்லை. உங்கள் வைரஸ் தடுப்பு ({0}) மின்னஞ்சலைச் சோதிக்கிறது; {1}-ஐ உறுதிசெய்ய முடியவில்லை என்கிறது. அதைப் புதுப்பித்து அல்லது மீண்டும் நிறுவி முயலவும்.",
  "No he enviado tu contraseña. {0} no demuestra que sea quien dice ser: su certificado no es válido.": "உங்கள் கடவுச்சொல் அனுப்பப்படவில்லை. {0} தன் அடையாளத்தை நிரூபிக்கவில்லை: அதன் சான்றிதழ் செல்லாது.",
  "Microsoft no ha dado permiso para leer ese correo. Vuelve a intentarlo.": "Microsoft அந்த மின்னஞ்சலை வாசிக்க அனுமதிக்கவில்லை. மீண்டும் முயலவும்.",
- "{0} · Solo lectura{1}": "{0} · படிக்க மட்டும்{1}"
+ "{0} · Solo lectura{1}": "{0} · படிக்க மட்டும்{1}",
+ "{0} ha llegado a su límite.": "{0} அதன் வரம்பை எட்டிவிட்டது.",
+ "La sesión de {0} se ha cerrado.": "{0} அமர்வு முடிந்துவிட்டது.",
+ "{0} no responde ahora mismo.": "{0} இப்போது பதிலளிக்கவில்லை.",
+ "Volveré a probar: {0}": "மீண்டும் முயல்வேன்: {0}",
+ "Tienes {0} y {1} conectados. Si una falla o llega a su límite, ¿sigo con la otra? Se le enviaría lo mismo que a la primera: lo que hablemos, tu agenda, tus metas y, si lo has permitido, tus correos.": "{0}, {1} இரண்டும் இணைந்துள்ளன. ஒன்று செயல்படாவிட்டால் அல்லது வரம்பை எட்டினால், மற்றதுடன் தொடரட்டுமா? முதலாவதற்கு அனுப்புவதே அதற்கும் அனுப்பப்படும்: நம் உரையாடல்கள், உங்கள் நிகழ்ச்சி நிரல், இலக்குகள், நீங்கள் அனுமதித்திருந்தால் உங்கள் மின்னஞ்சல்களும்.",
+ "Sí, cambia sola": "ஆம், தானாக மாற்று",
+ "Sigo con {0}.": "{0} உடன் தொடர்கிறேன்.",
+ "Seguir con {0}": "{0} உடன் தொடர்",
+ "Conecta también la otra cuenta: si la primera falla o se queda sin uso, podré seguir con ella.": "மற்ற கணக்கையும் இணையுங்கள்: முதலாவது செயல்படாவிட்டால் அல்லது வரம்பை எட்டினால், அதனுடன் தொடர முடியும்.",
+ "Si una IA falla o llega a su límite, seguir con la otra. Se le envía lo mismo que a la primera, también los correos si lo has permitido.": "ஒரு AI செயல்படாவிட்டால் அல்லது வரம்பை எட்டினால், மற்றதுடன் தொடர். முதலாவதற்கு அனுப்புவதே அதற்கும் அனுப்பப்படும்; அனுமதித்திருந்தால் மின்னஞ்சல்களும்.",
+ "Usar para eso también mis claves API, que se pagan aparte.": "தனியாகக் கட்டணம் செலுத்தும் என் API விசைகளையும் இதற்குப் பயன்படுத்து.",
+ "Tu plan de {0} ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "உங்கள் {0} திட்டம் இப்போதைக்கு வரம்பை எட்டிவிட்டது. பிறகு முயலுங்கள் அல்லது வேறு AI-ஐத் தேர்ந்தெடுங்கள்.",
+ "Tu sesión de {0} se ha cerrado. Entra otra vez en Ajustes, en IA.": "உங்கள் {0} அமர்வு முடிந்துவிட்டது. அமைப்புகளில், AI-இல் மீண்டும் நுழையுங்கள்."
 }

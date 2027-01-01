@@ -63,10 +63,23 @@ Si Google rechaza la autorización, comprueba el proyecto y la cuenta de prueba.
 - **IA y correo** se gestiona por separado en **Ajustes → Secretario**. Es una opción global para todas las cuentas, incluidas las nuevas. Las tareas y resúmenes guardados pueden formar parte del contexto de la agenda. Desconectar una cuenta no borra el historial local.
 - **Otros conectores y API** abre las opciones de Claude, ChatGPT, claves de Anthropic y OpenAI, y Ollama. Las API de pago son opcionales. No se admiten direcciones de API arbitrarias.
 
+## Cuándo cambia AV de IA
+
+Con Claude y ChatGPT conectados, **Ajustes → IA** permite seguir con la otra cuando la elegida no está disponible. AV lo pregunta una vez y no cambia hasta que aceptas: la segunda IA recibe lo mismo que la primera, también los correos si lo has permitido en Secretario.
+
+- **Cambia** si la IA llega a su límite, se cierra la sesión, el servicio falla, tarda demasiado o no hay conexión con ella. Volta lo dice en la conversación y firma la respuesta con la IA que contesta.
+- **No cambia** si la IA se niega a algo, si responde de forma extraña o si pulsas **Parar**.
+- **No repite cambios.** Si la primera ya había tocado la agenda, AV se para y ofrece **Seguir con** la otra, que recibe la lista de lo que ya está hecho.
+- **Vuelve sola** a la elegida. Si el programa dice a qué hora se recupera, espera hasta entonces; si no, prueba en unos minutos. **Probar otra vez** la intenta en ese momento.
+- **Las claves de pago** solo se usan como relevo si marcas su propia casilla. Con la IA local elegida no hay relevo, para que nada salga del ordenador.
+- La segunda IA recibe las últimas frases de la conversación para no empezar de cero. Ese resumen no se guarda al cerrar AV.
+
 ## Privacidad y pruebas
 
 El flujo para [aplicaciones de escritorio](https://developers.google.com/identity/protocols/oauth2/native-app) utiliza el navegador, PKCE y una dirección local temporal. Las credenciales se guardan mediante el almacén del sistema, por separado de la agenda. Las copias de la agenda contienen datos locales sin cifrar. Revisa [las conexiones de tu cuenta de Google](https://myaccount.google.com/connections) si la revocación no se confirma.
 
 Con las dependencias instaladas, ejecuta `node test/gmail.js` o pasa la ruta del ejecutable como argumento. Se simulan las respuestas de Google en un perfil temporal. La prueba incluye permisos parciales, cancelación, dos buzones con el mismo identificador de mensaje, conexión de Calendar posterior, cambio de cuenta equivocado, desconexión y reapertura. Para la prueba completa usa `npm test`.
+
+`node test/relevo.js` prueba el cambio entre Claude y ChatGPT con programas falsos que imitan sus mensajes de límite, sesión cerrada y avería. No usa cuentas reales.
 
 `node test/correo.js` prueba los demás correos con servidores falsos: iCloud, Yahoo, dominio propio y Microsoft. Comprueba que solo se dan órdenes de lectura, que la contraseña no se envía a un servidor dudoso y que una cuenta con problemas no tapa a las demás. No usa cuentas reales.

@@ -1542,8 +1542,6 @@
  "Falta una foto de la copia.": "Lipsește o fotografie din copie.",
  "La IA ha tardado demasiado. Prueba otra vez.": "IA a durat prea mult. Încearcă din nou.",
  "No encuentro Codex, el programa de ChatGPT. Instálalo desde su web y vuelve a pulsar.": "Nu găsesc Codex, programul ChatGPT. Instalează-l de pe site-ul lui și apasă din nou.",
- "Tu sesión de Claude se ha cerrado. Entra otra vez en Ajustes, en IA.": "Sesiunea ta Claude s-a închis. Intră din nou din Setări, la IA.",
- "Tu plan de Claude ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Planul tău Claude a ajuns la limită deocamdată. Încearcă mai târziu sau alege altă IA.",
  "Claude no ha podido responder. Prueba otra vez.": "Claude nu a putut răspunde. Încearcă din nou.",
  "Falta conectar tu cuenta de Claude. Ábrela en Ajustes, en IA.": "Contul tău Claude nu este conectat. Deschide-l în Setări, la IA.",
  "Falta conectar tu cuenta de ChatGPT. Ábrela en Ajustes, en IA.": "Contul tău ChatGPT nu este conectat. Deschide-l în Setări, la IA.",
@@ -1928,5 +1926,18 @@
  "No he enviado tu contraseña. Tu antivirus ({0}) revisa el correo y dice que no puede comprobar {1}. Actualiza o reinstala el antivirus y vuelve a probar.": "Nu ți-am trimis parola. Antivirusul tău ({0}) verifică e-mailul și spune că nu poate confirma {1}. Actualizează sau reinstalează antivirusul și încearcă din nou.",
  "No he enviado tu contraseña. {0} no demuestra que sea quien dice ser: su certificado no es válido.": "Nu ți-am trimis parola. {0} nu dovedește că este cine spune: certificatul lui nu este valid.",
  "Microsoft no ha dado permiso para leer ese correo. Vuelve a intentarlo.": "Microsoft nu a dat permisiunea de a citi acest e-mail. Încearcă din nou.",
- "{0} · Solo lectura{1}": "{0} · Doar citire{1}"
+ "{0} · Solo lectura{1}": "{0} · Doar citire{1}",
+ "{0} ha llegado a su límite.": "{0} a ajuns la limită.",
+ "La sesión de {0} se ha cerrado.": "Sesiunea {0} s-a închis.",
+ "{0} no responde ahora mismo.": "{0} nu răspunde acum.",
+ "Volveré a probar: {0}": "Încerc din nou: {0}",
+ "Tienes {0} y {1} conectados. Si una falla o llega a su límite, ¿sigo con la otra? Se le enviaría lo mismo que a la primera: lo que hablemos, tu agenda, tus metas y, si lo has permitido, tus correos.": "Ai conectate {0} și {1}. Dacă una nu merge sau ajunge la limită, continui cu cealaltă? Ar primi același lucru ca prima: ce vorbim, agenda ta, obiectivele tale și, dacă ai permis, e-mailurile tale.",
+ "Sí, cambia sola": "Da, schimbă singură",
+ "Sigo con {0}.": "Continui cu {0}.",
+ "Seguir con {0}": "Continuă cu {0}",
+ "Conecta también la otra cuenta: si la primera falla o se queda sin uso, podré seguir con ella.": "Conectează și celălalt cont: dacă primul nu merge sau ajunge la limită, voi putea continua cu el.",
+ "Si una IA falla o llega a su límite, seguir con la otra. Se le envía lo mismo que a la primera, también los correos si lo has permitido.": "Dacă o IA nu merge sau ajunge la limită, continuă cu cealaltă. Primește același lucru ca prima, inclusiv e-mailurile, dacă ai permis.",
+ "Usar para eso también mis claves API, que se pagan aparte.": "Folosește pentru asta și cheile mele API, care se plătesc separat.",
+ "Tu plan de {0} ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Planul tău {0} a ajuns la limită deocamdată. Încearcă mai târziu sau alege altă IA.",
+ "Tu sesión de {0} se ha cerrado. Entra otra vez en Ajustes, en IA.": "Sesiunea ta {0} s-a închis. Intră din nou din Setări, la IA."
 }

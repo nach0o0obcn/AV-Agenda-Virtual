@@ -1542,8 +1542,6 @@
  "Falta una foto de la copia.": "Falta uma foto da cópia.",
  "La IA ha tardado demasiado. Prueba otra vez.": "A IA demorou demasiado. Tenta outra vez.",
  "No encuentro Codex, el programa de ChatGPT. Instálalo desde su web y vuelve a pulsar.": "Não encontro o Codex, o programa do ChatGPT. Instala-o a partir do site e volta a carregar.",
- "Tu sesión de Claude se ha cerrado. Entra otra vez en Ajustes, en IA.": "A tua sessão do Claude fechou-se. Entra outra vez em Definições, IA.",
- "Tu plan de Claude ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "O teu plano do Claude chegou ao limite por agora. Tenta mais tarde ou escolhe outra IA.",
  "Claude no ha podido responder. Prueba otra vez.": "O Claude não conseguiu responder. Tenta outra vez.",
  "Falta conectar tu cuenta de Claude. Ábrela en Ajustes, en IA.": "Falta ligar a tua conta Claude. Abre-a em Definições, IA.",
  "Falta conectar tu cuenta de ChatGPT. Ábrela en Ajustes, en IA.": "Falta ligar a tua conta ChatGPT. Abre-a em Definições, IA.",
@@ -1928,5 +1926,18 @@
  "No he enviado tu contraseña. Tu antivirus ({0}) revisa el correo y dice que no puede comprobar {1}. Actualiza o reinstala el antivirus y vuelve a probar.": "Não enviei a tua palavra-passe. O teu antivírus ({0}) verifica o email e diz que não consegue confirmar {1}. Atualiza ou reinstala o antivírus e tenta de novo.",
  "No he enviado tu contraseña. {0} no demuestra que sea quien dice ser: su certificado no es válido.": "Não enviei a tua palavra-passe. {0} não prova ser quem diz ser: o certificado não é válido.",
  "Microsoft no ha dado permiso para leer ese correo. Vuelve a intentarlo.": "A Microsoft não deu autorização para ler esse email. Tenta de novo.",
- "{0} · Solo lectura{1}": "{0} · Só leitura{1}"
+ "{0} · Solo lectura{1}": "{0} · Só leitura{1}",
+ "{0} ha llegado a su límite.": "{0} chegou ao limite.",
+ "La sesión de {0} se ha cerrado.": "A sessão do {0} fechou-se.",
+ "{0} no responde ahora mismo.": "{0} não responde neste momento.",
+ "Volveré a probar: {0}": "Volto a tentar: {0}",
+ "Tienes {0} y {1} conectados. Si una falla o llega a su límite, ¿sigo con la otra? Se le enviaría lo mismo que a la primera: lo que hablemos, tu agenda, tus metas y, si lo has permitido, tus correos.": "Tens {0} e {1} ligados. Se uma falhar ou chegar ao limite, continuo com a outra? Receberia o mesmo que a primeira: o que conversarmos, a tua agenda, as tuas metas e, se o permitiste, os teus emails.",
+ "Sí, cambia sola": "Sim, muda sozinha",
+ "Sigo con {0}.": "Continuo com {0}.",
+ "Seguir con {0}": "Continuar com {0}",
+ "Conecta también la otra cuenta: si la primera falla o se queda sin uso, podré seguir con ella.": "Liga também a outra conta: se a primeira falhar ou chegar ao limite, poderei continuar com ela.",
+ "Si una IA falla o llega a su límite, seguir con la otra. Se le envía lo mismo que a la primera, también los correos si lo has permitido.": "Se uma IA falhar ou chegar ao limite, continuar com a outra. Recebe o mesmo que a primeira, também os emails se o permitiste.",
+ "Usar para eso también mis claves API, que se pagan aparte.": "Usar para isso também as minhas chaves API, que se pagam à parte.",
+ "Tu plan de {0} ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "O teu plano do {0} chegou ao limite por agora. Tenta mais tarde ou escolhe outra IA.",
+ "Tu sesión de {0} se ha cerrado. Entra otra vez en Ajustes, en IA.": "A tua sessão do {0} fechou-se. Entra outra vez em Definições, IA."
 }

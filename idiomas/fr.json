@@ -1542,8 +1542,6 @@
  "Falta una foto de la copia.": "Il manque une photo de la copie.",
  "La IA ha tardado demasiado. Prueba otra vez.": "L’IA a mis trop de temps. Réessaie.",
  "No encuentro Codex, el programa de ChatGPT. Instálalo desde su web y vuelve a pulsar.": "Je ne trouve pas Codex, le programme de ChatGPT. Installe-le depuis son site et appuie à nouveau.",
- "Tu sesión de Claude se ha cerrado. Entra otra vez en Ajustes, en IA.": "Ta session Claude s’est fermée. Reconnecte-toi dans Réglages, IA.",
- "Tu plan de Claude ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Ton forfait Claude a atteint sa limite pour l’instant. Réessaie plus tard ou choisis une autre IA.",
  "Claude no ha podido responder. Prueba otra vez.": "Claude n’a pas pu répondre. Réessaie.",
  "Falta conectar tu cuenta de Claude. Ábrela en Ajustes, en IA.": "Il faut encore connecter ton compte Claude. Ouvre-le dans Réglages, IA.",
  "Falta conectar tu cuenta de ChatGPT. Ábrela en Ajustes, en IA.": "Il faut encore connecter ton compte ChatGPT. Ouvre-le dans Réglages, IA.",
@@ -1928,5 +1926,18 @@
  "No he enviado tu contraseña. Tu antivirus ({0}) revisa el correo y dice que no puede comprobar {1}. Actualiza o reinstala el antivirus y vuelve a probar.": "Je n’ai pas envoyé ton mot de passe. Ton antivirus ({0}) surveille les e-mails et dit ne pas pouvoir vérifier {1}. Mets à jour ou réinstalle l’antivirus, puis réessaie.",
  "No he enviado tu contraseña. {0} no demuestra que sea quien dice ser: su certificado no es válido.": "Je n’ai pas envoyé ton mot de passe. {0} ne prouve pas son identité : son certificat n’est pas valide.",
  "Microsoft no ha dado permiso para leer ese correo. Vuelve a intentarlo.": "Microsoft n’a pas donné l’autorisation de lire cette messagerie. Réessaie.",
- "{0} · Solo lectura{1}": "{0} · Lecture seule{1}"
+ "{0} · Solo lectura{1}": "{0} · Lecture seule{1}",
+ "{0} ha llegado a su límite.": "{0} a atteint sa limite.",
+ "La sesión de {0} se ha cerrado.": "La session {0} s’est fermée.",
+ "{0} no responde ahora mismo.": "{0} ne répond pas pour l’instant.",
+ "Volveré a probar: {0}": "Je réessaierai : {0}",
+ "Tienes {0} y {1} conectados. Si una falla o llega a su límite, ¿sigo con la otra? Se le enviaría lo mismo que a la primera: lo que hablemos, tu agenda, tus metas y, si lo has permitido, tus correos.": "{0} et {1} sont connectées. Si l’une tombe en panne ou atteint sa limite, je continue avec l’autre ? Elle recevrait la même chose que la première : ce dont nous parlons, ton agenda, tes objectifs et, si tu l’as permis, tes e-mails.",
+ "Sí, cambia sola": "Oui, change toute seule",
+ "Sigo con {0}.": "Je continue avec {0}.",
+ "Seguir con {0}": "Continuer avec {0}",
+ "Conecta también la otra cuenta: si la primera falla o se queda sin uso, podré seguir con ella.": "Connecte aussi l’autre compte : si le premier tombe en panne ou atteint sa limite, je pourrai continuer avec lui.",
+ "Si una IA falla o llega a su límite, seguir con la otra. Se le envía lo mismo que a la primera, también los correos si lo has permitido.": "Si une IA tombe en panne ou atteint sa limite, continuer avec l’autre. Elle reçoit la même chose que la première, e-mails compris si tu l’as permis.",
+ "Usar para eso también mis claves API, que se pagan aparte.": "Utiliser aussi mes clés API pour cela, facturées à part.",
+ "Tu plan de {0} ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Ton forfait {0} a atteint sa limite pour l’instant. Réessaie plus tard ou choisis une autre IA.",
+ "Tu sesión de {0} se ha cerrado. Entra otra vez en Ajustes, en IA.": "Ta session {0} s’est fermée. Reconnecte-toi dans Réglages, IA."
 }

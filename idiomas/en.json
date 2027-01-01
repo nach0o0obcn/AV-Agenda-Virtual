@@ -1542,8 +1542,6 @@
  "Falta una foto de la copia.": "A photo is missing from the backup.",
  "La IA ha tardado demasiado. Prueba otra vez.": "The AI has taken too long. Try again.",
  "No encuentro Codex, el programa de ChatGPT. Instálalo desde su web y vuelve a pulsar.": "I can’t find Codex, ChatGPT’s program. Install it from its website and press again.",
- "Tu sesión de Claude se ha cerrado. Entra otra vez en Ajustes, en IA.": "Your Claude session has closed. Sign in again in Settings, under AI.",
- "Tu plan de Claude ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Your Claude plan has reached its limit for now. Try later or choose another AI.",
  "Claude no ha podido responder. Prueba otra vez.": "Claude couldn’t answer. Try again.",
  "Falta conectar tu cuenta de Claude. Ábrela en Ajustes, en IA.": "Your Claude account still needs connecting. Open it in Settings, under AI.",
  "Falta conectar tu cuenta de ChatGPT. Ábrela en Ajustes, en IA.": "Your ChatGPT account still needs connecting. Open it in Settings, under AI.",
@@ -1928,5 +1926,18 @@
  "No he enviado tu contraseña. Tu antivirus ({0}) revisa el correo y dice que no puede comprobar {1}. Actualiza o reinstala el antivirus y vuelve a probar.": "I haven’t sent your password. Your antivirus ({0}) checks your email and says it can’t verify {1}. Update or reinstall the antivirus and try again.",
  "No he enviado tu contraseña. {0} no demuestra que sea quien dice ser: su certificado no es válido.": "I haven’t sent your password. {0} can’t prove it is who it says it is: its certificate isn’t valid.",
  "Microsoft no ha dado permiso para leer ese correo. Vuelve a intentarlo.": "Microsoft hasn’t given permission to read that email. Try again.",
- "{0} · Solo lectura{1}": "{0} · Read only{1}"
+ "{0} · Solo lectura{1}": "{0} · Read only{1}",
+ "{0} ha llegado a su límite.": "{0} has reached its limit.",
+ "La sesión de {0} se ha cerrado.": "Your {0} session has closed.",
+ "{0} no responde ahora mismo.": "{0} isn’t responding right now.",
+ "Volveré a probar: {0}": "I’ll try again: {0}",
+ "Tienes {0} y {1} conectados. Si una falla o llega a su límite, ¿sigo con la otra? Se le enviaría lo mismo que a la primera: lo que hablemos, tu agenda, tus metas y, si lo has permitido, tus correos.": "You have {0} and {1} connected. If one fails or reaches its limit, shall I carry on with the other? It would be sent the same as the first: what we talk about, your diary, your goals and, if you’ve allowed it, your emails.",
+ "Sí, cambia sola": "Yes, switch by yourself",
+ "Sigo con {0}.": "Carrying on with {0}.",
+ "Seguir con {0}": "Carry on with {0}",
+ "Conecta también la otra cuenta: si la primera falla o se queda sin uso, podré seguir con ella.": "Connect the other account too: if the first one fails or runs out, I can carry on with it.",
+ "Si una IA falla o llega a su límite, seguir con la otra. Se le envía lo mismo que a la primera, también los correos si lo has permitido.": "If one AI fails or reaches its limit, carry on with the other. It is sent the same as the first, including emails if you’ve allowed it.",
+ "Usar para eso también mis claves API, que se pagan aparte.": "Use my API keys for this too, which are billed separately.",
+ "Tu plan de {0} ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Your {0} plan has reached its limit for now. Try later or choose another AI.",
+ "Tu sesión de {0} se ha cerrado. Entra otra vez en Ajustes, en IA.": "Your {0} session has closed. Sign in again in Settings, under AI."
 }

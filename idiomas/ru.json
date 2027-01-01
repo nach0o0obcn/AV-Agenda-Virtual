@@ -1542,8 +1542,6 @@
  "Falta una foto de la copia.": "В копии не хватает фото.",
  "La IA ha tardado demasiado. Prueba otra vez.": "ИИ отвечал слишком долго. Попробуй ещё раз.",
  "No encuentro Codex, el programa de ChatGPT. Instálalo desde su web y vuelve a pulsar.": "Не нахожу Codex, программу ChatGPT. Установи её с сайта и нажми снова.",
- "Tu sesión de Claude se ha cerrado. Entra otra vez en Ajustes, en IA.": "Твой сеанс Claude закрылся. Войди снова в Настройках, в разделе ИИ.",
- "Tu plan de Claude ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Твоя подписка Claude пока достигла лимита. Попробуй позже или выбери другой ИИ.",
  "Claude no ha podido responder. Prueba otra vez.": "Claude не смог ответить. Попробуй ещё раз.",
  "Falta conectar tu cuenta de Claude. Ábrela en Ajustes, en IA.": "Твой аккаунт Claude ещё не подключён. Открой его в Настройках, в разделе ИИ.",
  "Falta conectar tu cuenta de ChatGPT. Ábrela en Ajustes, en IA.": "Твой аккаунт ChatGPT ещё не подключён. Открой его в Настройках, в разделе ИИ.",
@@ -1928,5 +1926,18 @@
  "No he enviado tu contraseña. Tu antivirus ({0}) revisa el correo y dice que no puede comprobar {1}. Actualiza o reinstala el antivirus y vuelve a probar.": "Пароль не отправлен. Твой антивирус ({0}) проверяет почту и сообщает, что не может подтвердить {1}. Обнови или переустанови антивирус и попробуй снова.",
  "No he enviado tu contraseña. {0} no demuestra que sea quien dice ser: su certificado no es válido.": "Пароль не отправлен. {0} не может подтвердить, что это действительно он: сертификат недействителен.",
  "Microsoft no ha dado permiso para leer ese correo. Vuelve a intentarlo.": "Microsoft не дал разрешения читать эту почту. Попробуй ещё раз.",
- "{0} · Solo lectura{1}": "{0} · Только чтение{1}"
+ "{0} · Solo lectura{1}": "{0} · Только чтение{1}",
+ "{0} ha llegado a su límite.": "{0}: достигнут лимит.",
+ "La sesión de {0} se ha cerrado.": "Сеанс {0} закрылся.",
+ "{0} no responde ahora mismo.": "{0} сейчас не отвечает.",
+ "Volveré a probar: {0}": "Попробую снова: {0}",
+ "Tienes {0} y {1} conectados. Si una falla o llega a su límite, ¿sigo con la otra? Se le enviaría lo mismo que a la primera: lo que hablemos, tu agenda, tus metas y, si lo has permitido, tus correos.": "Подключены {0} и {1}. Если один ИИ откажет или достигнет лимита, продолжить с другим? Он получит то же, что и первый: наши разговоры, твоё расписание, цели и, если это разрешено, твою почту.",
+ "Sí, cambia sola": "Да, переключай сам",
+ "Sigo con {0}.": "Продолжаю с {0}.",
+ "Seguir con {0}": "Продолжить с {0}",
+ "Conecta también la otra cuenta: si la primera falla o se queda sin uso, podré seguir con ella.": "Подключи и другой аккаунт: если первый откажет или достигнет лимита, я смогу продолжить с ним.",
+ "Si una IA falla o llega a su límite, seguir con la otra. Se le envía lo mismo que a la primera, también los correos si lo has permitido.": "Если один ИИ откажет или достигнет лимита, продолжать с другим. Он получает то же, что и первый, включая почту, если это разрешено.",
+ "Usar para eso también mis claves API, que se pagan aparte.": "Использовать для этого и мои ключи API, которые оплачиваются отдельно.",
+ "Tu plan de {0} ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Твоя подписка {0} пока достигла лимита. Попробуй позже или выбери другой ИИ.",
+ "Tu sesión de {0} se ha cerrado. Entra otra vez en Ajustes, en IA.": "Твой сеанс {0} закрылся. Войди снова в Настройках, в разделе ИИ."
 }

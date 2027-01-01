@@ -1542,8 +1542,6 @@
  "Falta una foto de la copia.": "प्रति में एक फ़ोटो कम है।",
  "La IA ha tardado demasiado. Prueba otra vez.": "AI ने बहुत देर लगा दी। फिर से कोशिश करें।",
  "No encuentro Codex, el programa de ChatGPT. Instálalo desde su web y vuelve a pulsar.": "ChatGPT का प्रोग्राम Codex नहीं मिला। उसे उसकी वेबसाइट से इंस्टॉल करें और फिर से दबाएँ।",
- "Tu sesión de Claude se ha cerrado. Entra otra vez en Ajustes, en IA.": "आपका Claude सत्र बंद हो गया है। सेटिंग्स में, AI में फिर से प्रवेश करें।",
- "Tu plan de Claude ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "आपके Claude प्लान की सीमा फ़िलहाल पूरी हो गई है। बाद में कोशिश करें या दूसरा AI चुनें।",
  "Claude no ha podido responder. Prueba otra vez.": "Claude जवाब नहीं दे पाया। फिर से कोशिश करें।",
  "Falta conectar tu cuenta de Claude. Ábrela en Ajustes, en IA.": "आपका Claude खाता अभी नहीं जुड़ा है। उसे सेटिंग्स में, AI में खोलें।",
  "Falta conectar tu cuenta de ChatGPT. Ábrela en Ajustes, en IA.": "आपका ChatGPT खाता अभी नहीं जुड़ा है। उसे सेटिंग्स में, AI में खोलें।",
@@ -1928,5 +1926,18 @@
  "No he enviado tu contraseña. Tu antivirus ({0}) revisa el correo y dice que no puede comprobar {1}. Actualiza o reinstala el antivirus y vuelve a probar.": "आपका पासवर्ड नहीं भेजा गया। आपका एंटीवायरस ({0}) ईमेल जाँचता है और कहता है कि वह {1} की पुष्टि नहीं कर सकता। एंटीवायरस को अपडेट या दोबारा इंस्टॉल करके फिर कोशिश करें।",
  "No he enviado tu contraseña. {0} no demuestra que sea quien dice ser: su certificado no es válido.": "आपका पासवर्ड नहीं भेजा गया। {0} अपनी पहचान साबित नहीं करता: उसका प्रमाणपत्र मान्य नहीं है।",
  "Microsoft no ha dado permiso para leer ese correo. Vuelve a intentarlo.": "Microsoft ने वह ईमेल पढ़ने की अनुमति नहीं दी। फिर कोशिश करें।",
- "{0} · Solo lectura{1}": "{0} · सिर्फ़ पढ़ना{1}"
+ "{0} · Solo lectura{1}": "{0} · सिर्फ़ पढ़ना{1}",
+ "{0} ha llegado a su límite.": "{0} की सीमा पूरी हो गई है।",
+ "La sesión de {0} se ha cerrado.": "{0} का सत्र बंद हो गया है।",
+ "{0} no responde ahora mismo.": "{0} अभी जवाब नहीं दे रहा।",
+ "Volveré a probar: {0}": "फिर कोशिश करूँगा: {0}",
+ "Tienes {0} y {1} conectados. Si una falla o llega a su límite, ¿sigo con la otra? Se le enviaría lo mismo que a la primera: lo que hablemos, tu agenda, tus metas y, si lo has permitido, tus correos.": "आपके {0} और {1} दोनों जुड़े हैं। अगर एक काम न करे या उसकी सीमा पूरी हो जाए, तो क्या दूसरे से जारी रखूँ? उसे वही भेजा जाएगा जो पहले को: हमारी बातचीत, आपकी दिनचर्या, लक्ष्य और, अनुमति दी हो तो, आपके ईमेल।",
+ "Sí, cambia sola": "हाँ, खुद बदलो",
+ "Sigo con {0}.": "{0} के साथ जारी रखता हूँ।",
+ "Seguir con {0}": "{0} के साथ जारी रखें",
+ "Conecta también la otra cuenta: si la primera falla o se queda sin uso, podré seguir con ella.": "दूसरा खाता भी जोड़ें: पहला काम न करे या उसकी सीमा पूरी हो जाए, तो मैं उससे जारी रख सकूँगा।",
+ "Si una IA falla o llega a su límite, seguir con la otra. Se le envía lo mismo que a la primera, también los correos si lo has permitido.": "अगर एक AI काम न करे या उसकी सीमा पूरी हो जाए, तो दूसरे से जारी रखें। उसे वही भेजा जाता है जो पहले को, अनुमति दी हो तो ईमेल भी।",
+ "Usar para eso también mis claves API, que se pagan aparte.": "इसके लिए मेरी API कुंजियाँ भी इस्तेमाल करें, जिनका भुगतान अलग होता है।",
+ "Tu plan de {0} ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "आपके {0} प्लान की सीमा फ़िलहाल पूरी हो गई है। बाद में कोशिश करें या दूसरा AI चुनें।",
+ "Tu sesión de {0} se ha cerrado. Entra otra vez en Ajustes, en IA.": "आपका {0} सत्र बंद हो गया है। सेटिंग्स में, AI में फिर से प्रवेश करें।"
 }

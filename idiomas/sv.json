@@ -1542,8 +1542,6 @@
  "Falta una foto de la copia.": "Ett foto saknas i kopian.",
  "La IA ha tardado demasiado. Prueba otra vez.": "AI:n tog för lång tid. Försök igen.",
  "No encuentro Codex, el programa de ChatGPT. Instálalo desde su web y vuelve a pulsar.": "Jag hittar inte Codex, ChatGPT:s program. Installera det från deras webbplats och tryck igen.",
- "Tu sesión de Claude se ha cerrado. Entra otra vez en Ajustes, en IA.": "Din Claude-inloggning har stängts. Logga in igen i Inställningar, under AI.",
- "Tu plan de Claude ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Din Claude-plan har nått sin gräns för tillfället. Försök senare eller välj en annan AI.",
  "Claude no ha podido responder. Prueba otra vez.": "Claude kunde inte svara. Försök igen.",
  "Falta conectar tu cuenta de Claude. Ábrela en Ajustes, en IA.": "Ditt Claude-konto är inte anslutet. Öppna det i Inställningar, under AI.",
  "Falta conectar tu cuenta de ChatGPT. Ábrela en Ajustes, en IA.": "Ditt ChatGPT-konto är inte anslutet. Öppna det i Inställningar, under AI.",
@@ -1928,5 +1926,18 @@
  "No he enviado tu contraseña. Tu antivirus ({0}) revisa el correo y dice que no puede comprobar {1}. Actualiza o reinstala el antivirus y vuelve a probar.": "Jag har inte skickat ditt lösenord. Ditt antivirus ({0}) granskar e-posten och säger att det inte kan verifiera {1}. Uppdatera eller installera om antivirusprogrammet och försök igen.",
  "No he enviado tu contraseña. {0} no demuestra que sea quien dice ser: su certificado no es válido.": "Jag har inte skickat ditt lösenord. {0} kan inte bevisa vem den är: certifikatet är ogiltigt.",
  "Microsoft no ha dado permiso para leer ese correo. Vuelve a intentarlo.": "Microsoft har inte gett tillstånd att läsa den e-posten. Försök igen.",
- "{0} · Solo lectura{1}": "{0} · Bara läsning{1}"
+ "{0} · Solo lectura{1}": "{0} · Bara läsning{1}",
+ "{0} ha llegado a su límite.": "{0} har nått sin gräns.",
+ "La sesión de {0} se ha cerrado.": "Inloggningen hos {0} har stängts.",
+ "{0} no responde ahora mismo.": "{0} svarar inte just nu.",
+ "Volveré a probar: {0}": "Jag försöker igen: {0}",
+ "Tienes {0} y {1} conectados. Si una falla o llega a su límite, ¿sigo con la otra? Se le enviaría lo mismo que a la primera: lo que hablemos, tu agenda, tus metas y, si lo has permitido, tus correos.": "Du har {0} och {1} anslutna. Om den ena inte fungerar eller når sin gräns, ska jag fortsätta med den andra? Den får samma saker som den första: det vi pratar om, din dagsplan, dina mål och dina mejl, om du har tillåtit det.",
+ "Sí, cambia sola": "Ja, byt själv",
+ "Sigo con {0}.": "Jag fortsätter med {0}.",
+ "Seguir con {0}": "Fortsätt med {0}",
+ "Conecta también la otra cuenta: si la primera falla o se queda sin uso, podré seguir con ella.": "Anslut det andra kontot också: om det första inte fungerar eller når sin gräns kan jag fortsätta med det.",
+ "Si una IA falla o llega a su límite, seguir con la otra. Se le envía lo mismo que a la primera, también los correos si lo has permitido.": "Om en AI inte fungerar eller når sin gräns, fortsätt med den andra. Den får samma saker som den första, även mejl om du har tillåtit det.",
+ "Usar para eso también mis claves API, que se pagan aparte.": "Använd även mina API-nycklar till detta. De betalas separat.",
+ "Tu plan de {0} ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Din {0}-plan har nått sin gräns för tillfället. Försök senare eller välj en annan AI.",
+ "Tu sesión de {0} se ha cerrado. Entra otra vez en Ajustes, en IA.": "Din {0}-inloggning har stängts. Logga in igen i Inställningar, under AI."
 }

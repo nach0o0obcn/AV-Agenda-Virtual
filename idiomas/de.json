@@ -1542,8 +1542,6 @@
  "Falta una foto de la copia.": "In der Kopie fehlt ein Foto.",
  "La IA ha tardado demasiado. Prueba otra vez.": "Die KI hat zu lange gebraucht. Versuch es noch einmal.",
  "No encuentro Codex, el programa de ChatGPT. Instálalo desde su web y vuelve a pulsar.": "Ich finde Codex, das Programm von ChatGPT, nicht. Installiere es von seiner Website und drück noch einmal.",
- "Tu sesión de Claude se ha cerrado. Entra otra vez en Ajustes, en IA.": "Deine Claude-Sitzung wurde beendet. Melde dich unter Einstellungen, KI neu an.",
- "Tu plan de Claude ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Dein Claude-Tarif hat vorerst sein Limit erreicht. Versuch es später oder wähle eine andere KI.",
  "Claude no ha podido responder. Prueba otra vez.": "Claude konnte nicht antworten. Versuch es noch einmal.",
  "Falta conectar tu cuenta de Claude. Ábrela en Ajustes, en IA.": "Dein Claude-Konto muss noch verbunden werden. Öffne es unter Einstellungen, KI.",
  "Falta conectar tu cuenta de ChatGPT. Ábrela en Ajustes, en IA.": "Dein ChatGPT-Konto muss noch verbunden werden. Öffne es unter Einstellungen, KI.",
@@ -1928,5 +1926,18 @@
  "No he enviado tu contraseña. Tu antivirus ({0}) revisa el correo y dice que no puede comprobar {1}. Actualiza o reinstala el antivirus y vuelve a probar.": "Ich habe dein Passwort nicht gesendet. Dein Virenschutz ({0}) prüft E-Mails und kann {1} nach eigener Angabe nicht bestätigen. Aktualisiere den Virenschutz oder installiere ihn neu und versuche es noch einmal.",
  "No he enviado tu contraseña. {0} no demuestra que sea quien dice ser: su certificado no es válido.": "Ich habe dein Passwort nicht gesendet. {0} kann sich nicht ausweisen: Das Zertifikat ist ungültig.",
  "Microsoft no ha dado permiso para leer ese correo. Vuelve a intentarlo.": "Microsoft hat das Lesen dieses Postfachs nicht erlaubt. Versuche es noch einmal.",
- "{0} · Solo lectura{1}": "{0} · Nur Lesen{1}"
+ "{0} · Solo lectura{1}": "{0} · Nur Lesen{1}",
+ "{0} ha llegado a su límite.": "{0} hat das Limit erreicht.",
+ "La sesión de {0} se ha cerrado.": "Die Sitzung bei {0} wurde beendet.",
+ "{0} no responde ahora mismo.": "{0} antwortet gerade nicht.",
+ "Volveré a probar: {0}": "Nächster Versuch: {0}",
+ "Tienes {0} y {1} conectados. Si una falla o llega a su límite, ¿sigo con la otra? Se le enviaría lo mismo que a la primera: lo que hablemos, tu agenda, tus metas y, si lo has permitido, tus correos.": "Du hast {0} und {1} verbunden. Wenn eine ausfällt oder ihr Limit erreicht, soll ich mit der anderen weitermachen? Sie erhält dasselbe wie die erste: worüber wir sprechen, deinen Kalender, deine Ziele und, falls erlaubt, deine E-Mails.",
+ "Sí, cambia sola": "Ja, selbst wechseln",
+ "Sigo con {0}.": "Ich mache mit {0} weiter.",
+ "Seguir con {0}": "Mit {0} weitermachen",
+ "Conecta también la otra cuenta: si la primera falla o se queda sin uso, podré seguir con ella.": "Verbinde auch das andere Konto: Wenn das erste ausfällt oder sein Limit erreicht, kann ich damit weitermachen.",
+ "Si una IA falla o llega a su límite, seguir con la otra. Se le envía lo mismo que a la primera, también los correos si lo has permitido.": "Wenn eine KI ausfällt oder ihr Limit erreicht, mit der anderen weitermachen. Sie erhält dasselbe wie die erste, auch E-Mails, falls erlaubt.",
+ "Usar para eso también mis claves API, que se pagan aparte.": "Dafür auch meine API-Schlüssel nutzen, die extra abgerechnet werden.",
+ "Tu plan de {0} ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Dein {0}-Tarif hat vorerst sein Limit erreicht. Versuch es später oder wähle eine andere KI.",
+ "Tu sesión de {0} se ha cerrado. Entra otra vez en Ajustes, en IA.": "Deine {0}-Sitzung wurde beendet. Melde dich unter Einstellungen, KI neu an."
 }

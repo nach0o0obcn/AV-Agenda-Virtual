@@ -1542,8 +1542,6 @@
  "Falta una foto de la copia.": "Kopyada bir fotoğraf eksik.",
  "La IA ha tardado demasiado. Prueba otra vez.": "Yapay zekâ çok uzun sürdü. Yeniden dene.",
  "No encuentro Codex, el programa de ChatGPT. Instálalo desde su web y vuelve a pulsar.": "ChatGPT’nin programı Codex’i bulamıyorum. Web sitesinden kur ve yeniden bas.",
- "Tu sesión de Claude se ha cerrado. Entra otra vez en Ajustes, en IA.": "Claude oturumun kapandı. Ayarlar’da, YZ bölümünde yeniden gir.",
- "Tu plan de Claude ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Claude planın şimdilik sınırına ulaştı. Daha sonra dene ya da başka bir yapay zekâ seç.",
  "Claude no ha podido responder. Prueba otra vez.": "Claude yanıt veremedi. Yeniden dene.",
  "Falta conectar tu cuenta de Claude. Ábrela en Ajustes, en IA.": "Claude hesabın henüz bağlı değil. Onu Ayarlar’da, YZ bölümünde aç.",
  "Falta conectar tu cuenta de ChatGPT. Ábrela en Ajustes, en IA.": "ChatGPT hesabın henüz bağlı değil. Onu Ayarlar’da, YZ bölümünde aç.",
@@ -1928,5 +1926,18 @@
  "No he enviado tu contraseña. Tu antivirus ({0}) revisa el correo y dice que no puede comprobar {1}. Actualiza o reinstala el antivirus y vuelve a probar.": "Parolanı göndermedim. Antivirüsün ({0}) e-postayı denetliyor ve {1} sunucusunu doğrulayamadığını söylüyor. Antivirüsü güncelle veya yeniden yükle ve tekrar dene.",
  "No he enviado tu contraseña. {0} no demuestra que sea quien dice ser: su certificado no es válido.": "Parolanı göndermedim. {0} kim olduğunu kanıtlamıyor: sertifikası geçerli değil.",
  "Microsoft no ha dado permiso para leer ese correo. Vuelve a intentarlo.": "Microsoft bu e-postayı okuma izni vermedi. Tekrar dene.",
- "{0} · Solo lectura{1}": "{0} · Yalnızca okuma{1}"
+ "{0} · Solo lectura{1}": "{0} · Yalnızca okuma{1}",
+ "{0} ha llegado a su límite.": "{0} sınırına ulaştı.",
+ "La sesión de {0} se ha cerrado.": "{0} oturumu kapandı.",
+ "{0} no responde ahora mismo.": "{0} şu anda yanıt vermiyor.",
+ "Volveré a probar: {0}": "Yeniden deneyeceğim: {0}",
+ "Tienes {0} y {1} conectados. Si una falla o llega a su límite, ¿sigo con la otra? Se le enviaría lo mismo que a la primera: lo que hablemos, tu agenda, tus metas y, si lo has permitido, tus correos.": "{0} ve {1} bağlı. Biri çalışmazsa ya da sınırına ulaşırsa diğeriyle devam edeyim mi? İlkine gönderilenlerin aynısı ona da gönderilir: konuştuklarımız, ajandan, hedeflerin ve izin verdiysen e-postaların.",
+ "Sí, cambia sola": "Evet, kendin değiştir",
+ "Sigo con {0}.": "Şununla devam ediyorum: {0}.",
+ "Seguir con {0}": "Şununla devam et: {0}",
+ "Conecta también la otra cuenta: si la primera falla o se queda sin uso, podré seguir con ella.": "Diğer hesabı da bağla: ilki çalışmazsa ya da sınırına ulaşırsa onunla devam edebilirim.",
+ "Si una IA falla o llega a su límite, seguir con la otra. Se le envía lo mismo que a la primera, también los correos si lo has permitido.": "Bir yapay zekâ çalışmazsa ya da sınırına ulaşırsa diğeriyle devam et. İlkine gönderilenlerin aynısı gönderilir, izin verdiysen e-postalar da.",
+ "Usar para eso también mis claves API, que se pagan aparte.": "Bunun için ayrıca ödenen API anahtarlarımı da kullan.",
+ "Tu plan de {0} ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "{0} planın şimdilik sınırına ulaştı. Daha sonra dene ya da başka bir yapay zekâ seç.",
+ "Tu sesión de {0} se ha cerrado. Entra otra vez en Ajustes, en IA.": "{0} oturumun kapandı. Ayarlar’da, YZ bölümünde yeniden gir."
 }

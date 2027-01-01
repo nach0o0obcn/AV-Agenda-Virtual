@@ -1542,8 +1542,6 @@
  "Falta una foto de la copia.": "백업에 사진 하나가 빠졌어요.",
  "La IA ha tardado demasiado. Prueba otra vez.": "AI가 너무 오래 걸렸어요. 다시 해 보세요.",
  "No encuentro Codex, el programa de ChatGPT. Instálalo desde su web y vuelve a pulsar.": "ChatGPT 프로그램인 Codex를 찾지 못했어요. 웹사이트에서 설치하고 다시 누르세요.",
- "Tu sesión de Claude se ha cerrado. Entra otra vez en Ajustes, en IA.": "Claude 세션이 끝났어요. 설정의 AI에서 다시 로그인하세요.",
- "Tu plan de Claude ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Claude 요금제가 지금은 한도에 이르렀어요. 나중에 다시 하거나 다른 AI를 고르세요.",
  "Claude no ha podido responder. Prueba otra vez.": "Claude가 답하지 못했어요. 다시 해 보세요.",
  "Falta conectar tu cuenta de Claude. Ábrela en Ajustes, en IA.": "Claude 계정이 아직 연결되지 않았어요. 설정의 AI에서 여세요.",
  "Falta conectar tu cuenta de ChatGPT. Ábrela en Ajustes, en IA.": "ChatGPT 계정이 아직 연결되지 않았어요. 설정의 AI에서 여세요.",
@@ -1928,5 +1926,18 @@
  "No he enviado tu contraseña. Tu antivirus ({0}) revisa el correo y dice que no puede comprobar {1}. Actualiza o reinstala el antivirus y vuelve a probar.": "비밀번호를 보내지 않았어요. 백신({0})이 메일을 검사하면서 {1}을(를) 확인할 수 없다고 해요. 백신을 업데이트하거나 다시 설치한 뒤 다시 시도하세요.",
  "No he enviado tu contraseña. {0} no demuestra que sea quien dice ser: su certificado no es válido.": "비밀번호를 보내지 않았어요. {0}이(가) 진짜인지 증명하지 못해요. 인증서가 유효하지 않아요.",
  "Microsoft no ha dado permiso para leer ese correo. Vuelve a intentarlo.": "Microsoft가 그 메일을 읽도록 허용하지 않았어요. 다시 시도하세요.",
- "{0} · Solo lectura{1}": "{0} · 읽기 전용{1}"
+ "{0} · Solo lectura{1}": "{0} · 읽기 전용{1}",
+ "{0} ha llegado a su límite.": "{0}의 한도에 이르렀어요.",
+ "La sesión de {0} se ha cerrado.": "{0} 세션이 끝났어요.",
+ "{0} no responde ahora mismo.": "{0}에서 지금 응답이 없어요.",
+ "Volveré a probar: {0}": "다시 시도할 시각: {0}",
+ "Tienes {0} y {1} conectados. Si una falla o llega a su límite, ¿sigo con la otra? Se le enviaría lo mismo que a la primera: lo que hablemos, tu agenda, tus metas y, si lo has permitido, tus correos.": "{0}, {1}에 연결되어 있어요. 하나가 안 되거나 한도에 이르면 다른 쪽으로 이어 갈까요? 처음 AI와 같은 내용이 전송돼요: 나눈 대화, 일정, 목표, 그리고 허용했다면 메일도요.",
+ "Sí, cambia sola": "네, 알아서 바꿔요",
+ "Sigo con {0}.": "다음 AI로 이어 갈게요: {0}.",
+ "Seguir con {0}": "이어서 사용: {0}",
+ "Conecta también la otra cuenta: si la primera falla o se queda sin uso, podré seguir con ella.": "다른 계정도 연결하세요. 처음 AI가 안 되거나 한도에 이르면 그쪽으로 이어 갈 수 있어요.",
+ "Si una IA falla o llega a su límite, seguir con la otra. Se le envía lo mismo que a la primera, también los correos si lo has permitido.": "한 AI가 안 되거나 한도에 이르면 다른 AI로 이어 가기. 처음 AI와 같은 내용이 전송되고, 허용했다면 메일도 포함돼요.",
+ "Usar para eso también mis claves API, que se pagan aparte.": "따로 요금을 내는 내 API 키도 여기에 사용하기.",
+ "Tu plan de {0} ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "{0} 요금제가 지금은 한도에 이르렀어요. 나중에 다시 하거나 다른 AI를 고르세요.",
+ "Tu sesión de {0} se ha cerrado. Entra otra vez en Ajustes, en IA.": "{0} 세션이 끝났어요. 설정의 AI에서 다시 로그인하세요."
 }

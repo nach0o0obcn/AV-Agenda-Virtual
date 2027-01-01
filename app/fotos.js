@@ -15,7 +15,7 @@ async function candidates(g, used) { // fotos entre las que elige la IA, sin ago
 }
 async function selected(list, used) { // la IA lee títulos y etiquetas, y ordena las que de verdad cuentan cada meta; sin respuesta para una meta, decide la búsqueda sencilla
   const c = {}; for (const g of list) try { const l = await candidates(g, used); if (l.length) c[g.id] = l; } catch { break; }
-  const L = list.filter(g => c[g.id]); if (!L.length) return {}; const r = await api.pickPhotos(main(), L.map(g => ({ id: g.id, meta: g.n, detalle: g.x || '', foto_ideal: g.e || '', fotos: c[g.id].map((f, n) => ({ n, titulo: f.titulo, etiquetas: f.pista || '' })) })));
+  const L = list.filter(g => c[g.id]); if (!L.length) return {}; const r = await api.pickPhotos(turno(), L.map(g => ({ id: g.id, meta: g.n, detalle: g.x || '', foto_ideal: g.e || '', fotos: c[g.id].map((f, n) => ({ n, titulo: f.titulo, etiquetas: f.pista || '' })) })));
   return Object.fromEntries(L.filter(g => r[g.id]).map(g => [g.id, r[g.id].map(n => c[g.id][n]).filter(Boolean)]));
 }
 async function putFrom(g, l, used) {
@@ -31,7 +31,7 @@ async function fillPhotos(list = S.goals.filter(g => !g.p)) {
   try {
     const used = new Set(S.goals.map(g => g.pc?.id).filter(Boolean)); let best = {};
     if (main() !== 'no') { // si la IA falla, sirve la búsqueda sencilla
-      const sin = list.filter(g => !g.q?.length); if (sin.length) try { const plan = await api.plan(main(), sin.map(g => ({ id: g.id, meta: g.n, detalle: g.x || '' }))); for (const g of sin) if (plan[g.id]?.length) g.q = plan[g.id]; } catch { }
+      const sin = list.filter(g => !g.q?.length); if (sin.length) try { const plan = await api.plan(turno(), sin.map(g => ({ id: g.id, meta: g.n, detalle: g.x || '' }))); for (const g of sin) if (plan[g.id]?.length) g.q = plan[g.id]; } catch { }
       try { best = await selected(list, used); } catch { }
     }
     for (const g of list) { if (g.p || !S.goals.includes(g)) continue; const l = best[g.id]; try { if (l && await putFrom(g, l, used) || !(l && !l.length) && await putPhoto(g, queries(g), used)) ok++; } catch (e) { err = e.message; break; } }
@@ -41,7 +41,7 @@ async function fillPhotos(list = S.goals.filter(g => !g.p)) {
 function openPhotos(g) { photoGoal = g; $('fq').value = queries(g)[0]; $('fgrid').innerHTML = ''; $('fmsg').textContent = ''; $('fotosd').showModal(); if ($('fq').value) searchPhotos(); else $('fq').focus(); }
 async function searchPhotos(escrita) { // lo que escribe la persona, en español y con sus palabras, lo convierte la IA en una buena búsqueda
   const n = ++seek; let q = $('fq').value.trim(); if (!q) return; $('fmsg').textContent = tr('Buscando…'); $('fgrid').innerHTML = '';
-  if (escrita && main() !== 'no') { try { q = (await api.plan(main(), [{ id: 'x', meta: q, detalle: '' }])).x?.[0] || q; } catch { } if (n !== seek) return; }
+  if (escrita && main() !== 'no') { try { q = (await api.plan(turno(), [{ id: 'x', meta: q, detalle: '' }])).x?.[0] || q; } catch { } if (n !== seek) return; }
   try { const l = await api.findPhotos(q, true); if (n !== seek) return; $('fmsg').textContent = l.length ? tr('Pulsa la que más te guste. Son fotos libres de Openverse y Wikimedia.') : tr('No hay fotos con esas palabras. Prueba con otras, mejor en inglés.'); $('fgrid').innerHTML = l.map((f, i) => `<button type="button" data-f="${i}" title="${esc(`${f.titulo} · ${f.autor}`)}" aria-label="${esc(f.titulo || tr`Foto ${i + 1}`)}"><img src="${f.ver}" alt=""></button>`).join(''); $('fgrid').list = l; }
   catch (e) { if (n === seek) $('fmsg').textContent = e.message; }
 }

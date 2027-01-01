@@ -1542,8 +1542,6 @@
  "Falta una foto de la copia.": "Satu foto tiada dalam sandaran.",
  "La IA ha tardado demasiado. Prueba otra vez.": "AI mengambil masa terlalu lama. Cuba sekali lagi.",
  "No encuentro Codex, el programa de ChatGPT. Instálalo desde su web y vuelve a pulsar.": "Saya tidak menemui Codex, program ChatGPT. Pasangkannya dari laman webnya dan tekan semula.",
- "Tu sesión de Claude se ha cerrado. Entra otra vez en Ajustes, en IA.": "Sesi Claude anda telah ditutup. Log masuk semula di Tetapan, AI.",
- "Tu plan de Claude ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Pelan Claude anda telah mencapai hadnya buat masa ini. Cuba kemudian atau pilih AI lain.",
  "Claude no ha podido responder. Prueba otra vez.": "Claude tidak dapat menjawab. Cuba sekali lagi.",
  "Falta conectar tu cuenta de Claude. Ábrela en Ajustes, en IA.": "Akaun Claude anda belum disambungkan. Buka di Tetapan, AI.",
  "Falta conectar tu cuenta de ChatGPT. Ábrela en Ajustes, en IA.": "Akaun ChatGPT anda belum disambungkan. Buka di Tetapan, AI.",
@@ -1928,5 +1926,18 @@
  "No he enviado tu contraseña. Tu antivirus ({0}) revisa el correo y dice que no puede comprobar {1}. Actualiza o reinstala el antivirus y vuelve a probar.": "Kata laluan anda tidak dihantar. Antivirus anda ({0}) memeriksa e-mel dan menyatakan ia tidak dapat mengesahkan {1}. Kemas kini atau pasang semula antivirus dan cuba lagi.",
  "No he enviado tu contraseña. {0} no demuestra que sea quien dice ser: su certificado no es válido.": "Kata laluan anda tidak dihantar. {0} tidak membuktikan identitinya: sijilnya tidak sah.",
  "Microsoft no ha dado permiso para leer ese correo. Vuelve a intentarlo.": "Microsoft tidak memberi kebenaran membaca e-mel itu. Cuba lagi.",
- "{0} · Solo lectura{1}": "{0} · Baca sahaja{1}"
+ "{0} · Solo lectura{1}": "{0} · Baca sahaja{1}",
+ "{0} ha llegado a su límite.": "{0} telah mencapai hadnya.",
+ "La sesión de {0} se ha cerrado.": "Sesi {0} telah ditutup.",
+ "{0} no responde ahora mismo.": "{0} tidak memberi respons sekarang.",
+ "Volveré a probar: {0}": "Saya akan cuba lagi: {0}",
+ "Tienes {0} y {1} conectados. Si una falla o llega a su límite, ¿sigo con la otra? Se le enviaría lo mismo que a la primera: lo que hablemos, tu agenda, tus metas y, si lo has permitido, tus correos.": "{0} dan {1} telah disambungkan. Jika satu gagal atau mencapai hadnya, perlukah saya teruskan dengan yang lain? Ia akan menerima perkara yang sama seperti yang pertama: perbualan kita, jadual, matlamat dan, jika anda benarkan, e-mel anda.",
+ "Sí, cambia sola": "Ya, tukar sendiri",
+ "Sigo con {0}.": "Saya teruskan dengan {0}.",
+ "Seguir con {0}": "Teruskan dengan {0}",
+ "Conecta también la otra cuenta: si la primera falla o se queda sin uso, podré seguir con ella.": "Sambungkan juga akaun yang lain: jika yang pertama gagal atau mencapai hadnya, saya boleh teruskan dengannya.",
+ "Si una IA falla o llega a su límite, seguir con la otra. Se le envía lo mismo que a la primera, también los correos si lo has permitido.": "Jika satu AI gagal atau mencapai hadnya, teruskan dengan yang lain. Ia menerima perkara yang sama seperti yang pertama, termasuk e-mel jika anda benarkan.",
+ "Usar para eso también mis claves API, que se pagan aparte.": "Gunakan juga kunci API saya untuk ini, yang dibayar berasingan.",
+ "Tu plan de {0} ha llegado a su límite por ahora. Prueba más tarde o elige otra IA.": "Pelan {0} anda telah mencapai hadnya buat masa ini. Cuba kemudian atau pilih AI lain.",
+ "Tu sesión de {0} se ha cerrado. Entra otra vez en Ajustes, en IA.": "Sesi {0} anda telah ditutup. Log masuk semula di Tetapan, AI."
 }
