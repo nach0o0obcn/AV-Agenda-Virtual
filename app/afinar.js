@@ -1,7 +1,7 @@
 'use strict';
 // Don Sol con IA, siempre opcional: unas preguntas a partir de lo que la persona ha escrito y una propuesta que revisa antes de crear nada.
 // Las respuestas no se guardan. Los datos de nacimiento, la carta y el diario de Don Sol no se envían.
-const iaLista = () => main() !== 'no' ? main() : S.noai ? '' : conf.cuentas?.cuenta.on ? 'cuenta' : conf.cuentas?.codex.on ? 'codex' : '';
+const iaLista = () => main() !== 'no' ? main() : S.noai ? '' : conf.cuentas?.cuenta.on && !conf.cuentas.cuenta.pago ? 'cuenta' : conf.cuentas?.codex.on ? 'codex' : '';
 const afinarMetas = () => A.pick.map(id => { const a = area(id), v = A.ans[id] || {}, m = typeof a[6] === 'function' ? a[6](+v.n || 0) : a[6]; return { id, area: a[1], meta: v.q, por_que: v.w || '', que_la_frena: v.obstacle || '', primer_paso: v.tiny || '', fecha: v.f || '', medida: Array.isArray(m) ? 'pasos' : m.k, ...(!Array.isArray(m) && { cantidad: m.t, unidad: m.u }) }; });
 const afinarInfo = tipo => ({ entrevista: tipo, hoy: now, persona: { le_da_fuerzas: A.yo.fuerza || '', la_suele_frenar: A.yo.freno || '', rinde_mejor: A.yo.rinde || '' }, ...(A.modo === 'mas' && { metas_que_ya_tiene: S.goals.map(g => g.n) }), metas: afinarMetas() });
 function afinar() { // si cambia lo escrito antes, las preguntas ya no valen

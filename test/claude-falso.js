@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Imita a Claude Code en las pruebas: usa de verdad el servidor de herramientas de la aplicación.
 const fs = require('fs'), a = process.argv.slice(2), log = process.env.HOME + '/claude-falso.log', val = n => { const i = a.indexOf(n); return i < 0 ? undefined : a[i + 1]; };
-if (a[0] === 'auth') { console.log(JSON.stringify({ loggedIn: !fs.existsSync(process.env.HOME + '/fuera') })); process.exit(); }
+if (a[0] === 'auth') { console.log(JSON.stringify({ loggedIn: !fs.existsSync(process.env.HOME + '/fuera'), authMethod: 'claude.ai', apiKeySource: process.env.ANTHROPIC_API_KEY ? 'ANTHROPIC_API_KEY' : undefined })); process.exit(); }
 let q = ''; process.stdin.on('data', d => { q += d; }).on('end', async () => {
   const say = (result, extra = {}) => { console.log(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result, session_id: 'sesion-1', ...extra })); };
   const hay = f => fs.existsSync(process.env.HOME + '/' + f), mal = t => say(t, { is_error: true }); // como el programa real: «success» con is_error

@@ -19,7 +19,7 @@ if (process.env.AGENDA_DATOS) app.setPath('userData', process.env.AGENDA_DATOS);
 
 const WEBS = {
   chatgpt: 'https://chatgpt.com/', claude: 'https://claude.ai/', ollama: 'https://ollama.com/download', tailscale: 'https://tailscale.com/download',
-  claveClaude: 'https://platform.claude.com/settings/keys', claveOpenai: 'https://platform.openai.com/api-keys',
+  ayuda: 'https://findahelpline.com/', claudeCode: 'https://code.claude.com/docs/en/setup', claveClaude: 'https://platform.claude.com/settings/keys', claveOpenai: 'https://platform.openai.com/api-keys',
   gProyecto: 'https://console.cloud.google.com/projectcreate', gGmail: 'https://console.cloud.google.com/apis/library/gmail.googleapis.com', gCalendar: 'https://console.cloud.google.com/apis/library/calendar-json.googleapis.com',
   gPermiso: 'https://console.cloud.google.com/auth/overview', gPublicar: 'https://console.cloud.google.com/auth/audience', gCliente: 'https://console.cloud.google.com/auth/clients',
   claveApple: 'https://account.apple.com/account/manage', claveYahoo: 'https://login.yahoo.com/account/security', claveAol: 'https://login.aol.com/account/security',
@@ -68,6 +68,7 @@ ipcMain.handle('photo:set', (_e, id, url) => {
   return true;
 });
 ipcMain.on('idioma', e => { e.returnValue = idioma.idioma(); });
+ipcMain.on('pais', e => { e.returnValue = process.env.AGENDA_DATOS ? process.env.PRUEBA_PAIS || 'ES' : app.getLocaleCountryCode(); }); // para los teléfonos de ayuda; no sale del ordenador
 ipcMain.on('mira', e => { e.returnValue = atenta.mira(); });
 ipcMain.handle('open', (_e, name) => Object.hasOwn(WEBS, name) && shell.openExternal(WEBS[name]));
 

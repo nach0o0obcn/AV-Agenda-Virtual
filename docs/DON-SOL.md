@@ -74,7 +74,7 @@ La IA recibe la conversación, tu nombre, tu signo, tus metas con su siguiente p
 
 Las últimas 80 frases y 12 notas semanales se guardan en la agenda local y en sus copias hasta que pulses **Borrar toda la conversación**. Las copias anteriores pueden conservarlas. Volta no las lee.
 
-Don Sol no predice hechos ni promete resultados, y no aconseja sobre salud, dinero, leyes o pareja a partir de los astros. Si alguien cuenta que piensa en hacerse daño, deja la astrología y le orienta hacia ayuda urgente.
+Don Sol no predice hechos ni promete resultados, y no aconseja sobre salud, dinero, leyes o pareja a partir de los astros. Si alguien cuenta que piensa en hacerse daño, deja la astrología y enseña los teléfonos de ayuda del país del ordenador, también con la IA conectada. Cómo se eligen y se repasan: [Antes de publicar AV](PUBLICAR.md#teléfonos-de-ayuda).
 
 ## Preguntas con IA
 

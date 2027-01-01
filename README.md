@@ -78,7 +78,7 @@ AV consulta en GitHub una vez al día si hay una versión nueva con su instalado
 - Las copias diarias nuevas incluyen las fotos de las metas, las del mural y el fondo. Se conservan 14 copias diarias y hasta 10 especiales. Para protegerte de un fallo del disco, exporta también a otra unidad privada.
 - La agenda básica funciona sin IA. Las consultas a proveedores externos comparten contexto con ellos. El acceso de la IA al correo es opcional. El correo se consulta en modo de lectura y Google Calendar permite modificar citas. El permiso de correo de la IA es distinto de la consulta local del correo.
 - Volta trabaja mientras AV está abierta o atenta junto al reloj, con el ordenador encendido y sin suspender. No se sincronizan automáticamente las agendas completas de dos ordenadores.
-- Revisa las condiciones y límites de [Claude](https://code.claude.com/docs/en/legal-and-compliance) y [ChatGPT](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) antes de conectar cuentas. Las API de pago son opcionales.
+- Revisa las condiciones y límites de [Claude](https://code.claude.com/docs/en/legal-and-compliance) y [ChatGPT](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) antes de conectar cuentas. Las API de pago son opcionales. AV no es un producto de Anthropic ni de OpenAI.
 - Si conectas Claude y ChatGPT, AV puede cambiar sola de una a otra cuando la elegida falla o llega a su límite, y vuelve a ella cuando se recupera. Está apagado hasta que lo aceptas en Ajustes → IA, porque la segunda recibe lo mismo que la primera. Detalles: [Conexiones](docs/CONEXIONES.md#cuándo-cambia-av-de-ia).
 - La búsqueda de fotos utiliza servicios externos. La carta natal se calcula localmente y la búsqueda de ciudades consulta Open-Meteo.
 
@@ -88,6 +88,7 @@ AV consulta en GitHub una vez al día si hay una versión nueva con su instalado
 
 - [Diseño, datos, límites y próximos pasos](docs/PILOTO.md)
 - [Pruebas reproducibles a partir de la versión 4](docs/PRUEBAS.md)
+- [Antes de publicar: teléfonos de ayuda y condiciones de las IA](docs/PUBLICAR.md)
 - [Plantilla de uso durante 14 días](docs/DIARIO.md). Rellena una copia privada fuera del repositorio.
 
 ## Para desarrollar

@@ -63,6 +63,12 @@ Si Google rechaza la autorización, comprueba el proyecto y la cuenta de prueba.
 - **IA y correo** se gestiona por separado en **Ajustes → Volta → Secretario**. Es una opción global para todas las cuentas, incluidas las nuevas. Las tareas y resúmenes guardados pueden formar parte del contexto de la agenda. Desconectar una cuenta no borra el historial local.
 - **Otros conectores y API** abre las opciones de Claude, ChatGPT, claves de Anthropic y OpenAI, y Ollama. Las API de pago son opcionales. No se admiten direcciones de API arbitrarias.
 
+## Claude Code y ChatGPT
+
+AV usa los programas oficiales que instales tú: [Claude Code](https://code.claude.com/docs/en/setup), de Anthropic, y Codex, de ChatGPT. En **Ajustes → Volta → IA**, **Abrir Claude Code** abre el programa en su propia ventana. Entra como prefieras, con tu plan, con una clave o con tu empresa; si ya estaba abierto sin sesión, escribe `/login`. AV no ve tu contraseña y se conecta sola al terminar.
+
+Si Claude Code está usando una clave que se paga por uso, AV te lo dice y espera a que pulses **Usar mi cuenta**. Las claves configuradas solo en los archivos de ajustes de Claude Code no funcionan en AV.
+
 ## Cuándo cambia AV de IA
 
 Con Claude y ChatGPT conectados, **Ajustes → Volta → IA** permite seguir con la otra cuando la elegida no está disponible. AV lo pregunta una vez y no cambia hasta que aceptas: la segunda IA recibe lo mismo que la primera, también los correos si lo has permitido en Secretario.
