@@ -8,7 +8,7 @@ const permiso = require('./lib/permiso');
 const cuenta = require('./lib/cuenta');
 const fotos = require('./lib/fotos');
 const carta = require('./lib/carta');
-const copias = require('./lib/copias');
+const copias = require('./lib/copias'), caja = require('./lib/caja');
 const anterior = require('./lib/anterior');
 const version = require('./lib/version');
 const movil = require('./lib/movil');
@@ -38,37 +38,33 @@ const photos = () => path.join(dir(), 'fotos');
 const okId = id => /^[a-z0-9]{1,40}$/.test(String(id));
 let win;
 
-function write(target, text) { // escritura segura: nunca deja el archivo a medias
-  fs.writeFileSync(target + '.tmp', text);
-  fs.renameSync(target + '.tmp', target);
-}
+const foto = id => okId(id) ? caja.lee(path.join(photos(), `${id}.jpg`)) : null;
 function load() {
   for (const f of [file(), file() + '.copia']) {
-    if (!fs.existsSync(f)) continue;
+    if (!caja.hay(f)) continue;
     try {
-      const data = JSON.parse(fs.readFileSync(f, 'utf8'));
-      if (f === file()) { try { fs.copyFileSync(f, file() + '.copia'); } catch { win?.webContents.send('backup:error'); } }
+      const text = caja.lee(f).toString(), data = JSON.parse(text);
+      if (f === file()) { try { caja.pon(file() + '.copia', text); } catch { win?.webContents.send('backup:error'); } }
       return data;
     } catch {
-      fs.copyFileSync(f, `${f}.danado-${Date.now()}`); // se conserva por si se puede recuperar
+      fs.copyFileSync(caja.real(f), `${caja.real(f)}.danado-${Date.now()}`); // se conserva por si se puede recuperar
     }
   }
   return null;
 }
 
-ipcMain.handle('load', () => { const d = load(); try { copias.hacer(dir(), file()); } catch { win?.webContents.send('backup:error'); } return d; });
+ipcMain.handle('load', () => { if (caja.estado().modo === 'cerrada') return { cerrada: true }; const d = load(); try { copias.hacer(dir(), file()); } catch { win?.webContents.send('backup:error'); } return d; });
 ipcMain.on('save', (e, text) => {
-  try { JSON.parse(text); write(file(), text); e.returnValue = true; } catch { e.returnValue = false; }
+  try { JSON.parse(text); caja.pon(file(), text); e.returnValue = true; } catch { e.returnValue = false; }
 });
 ipcMain.handle('photo:get', (_e, id) => {
-  const f = path.join(photos(), `${id}.jpg`);
-  return okId(id) && fs.existsSync(f) ? 'data:image/jpeg;base64,' + fs.readFileSync(f, 'base64') : null;
+  try { const b = foto(id); return b && 'data:image/jpeg;base64,' + b.toString('base64'); } catch { return null; }
 });
 ipcMain.handle('photo:set', (_e, id, url) => {
   const head = 'data:image/jpeg;base64,';
   if (!okId(id) || !String(url).startsWith(head)) return false;
   fs.mkdirSync(photos(), { recursive: true });
-  fs.writeFileSync(path.join(photos(), `${id}.jpg`), Buffer.from(url.slice(head.length), 'base64'));
+  caja.pon(path.join(photos(), `${id}.jpg`), Buffer.from(url.slice(head.length), 'base64'));
   return true;
 });
 ipcMain.on('idioma', e => { e.returnValue = idioma.idioma(); });
@@ -110,6 +106,10 @@ safe('copias', () => copias.lista(dir()));
 safe('copias:hacer', m => copias.hacer(dir(), file(), /^[a-z-]{1,30}$/.test(m) ? m : 'a-mano'));
 safe('copias:faltan', () => copias.faltan(file(), photos()));
 safe('copias:volver', n => copias.restaurar(dir(), file(), String(n)));
+// El cifrado de los datos. La clave de recuperación solo sale hacia la ventana cuando la persona pide verla.
+const CAJA = { estado: () => caja.estado(), crea: () => caja.crea(), ver: () => caja.ver(), cifra: () => caja.cifra(), descifra: () => caja.descifra(), entra: s => caja.entra(s), reintenta: () => { caja.setup(dir()); if (caja.estado().modo === 'cerrada') throw new Error(tr('Tus datos están cerrados')); }, aparta: () => caja.aparta() };
+safe('caja', (op, v) => { if (!Object.hasOwn(CAJA, op)) return; const r = CAJA[op](v); return r ?? caja.estado(); });
+safe('copiar', t => clipboard.writeText(String(t).slice(0, 200)));
 safe('anterior', () => anterior.ver());
 safe('anterior:traer', () => anterior.traer(dir(), file(), photos()));
 safe('version', () => version.mirar());
@@ -131,7 +131,7 @@ safe('portapapeles', () => { const i = clipboard.readImage(); return i.isEmpty()
 safe('fotos:google', q => googleImages(String(q)));
 safe('carta', d => carta.calcular(d));
 safe('carta:lugares', q => carta.lugares(q));
-safe('cfg', () => ({ ai: ai.status(), google: google.status(), correo: correo.status(), cuentas: cuenta.status(), movil: movil.status(), atenta: atenta.estado(), descansan: relevo.estado() }));
+safe('cfg', () => ({ ai: ai.status(), google: google.status(), correo: correo.status(), cuentas: cuenta.status(), movil: movil.status(), atenta: atenta.estado(), descansan: relevo.estado(), caja: caja.estado() }));
 safe('ai:connect', (p, key) => ai.connect(p, key));
 safe('ai:model', (p, m) => ai.model(p, m));
 safe('ai:remove', p => ai.remove(p));
@@ -189,7 +189,7 @@ function create() {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', e => e.preventDefault());
   win.loadFile(path.join(__dirname, 'app', 'index.html'), {hash: process.argv.includes('--av-gmail') ? 'gmail' : ''});
-  movil.setup({ pide: pideMovil, foto: id => { const f = path.join(photos(), `${id}.jpg`); return okId(id) && fs.existsSync(f) ? fs.readFileSync(f) : null; }, cambia: () => pideMovil('emparejado').catch(() => { }) }); ritmo();
+  movil.setup({ pide: pideMovil, foto: id => { try { return foto(id); } catch { return null; } }, cambia: () => pideMovil('emparejado').catch(() => { }) }); ritmo();
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -197,10 +197,10 @@ else {
   app.on('second-instance', (_event, argv) => { if (!win || argv.includes(atenta.ARG)) return; if (argv.includes('--av-gmail')) win.webContents.send('gmail:setup'); atenta.muestra(); });
   app.whenReady().then(() => {
     const daily = setInterval(() => {
-      try { copias.hacer(dir(), file()); }
+      try { if (caja.estado().modo !== 'cerrada') copias.hacer(dir(), file()); }
       catch { win?.webContents.send('backup:error'); }
     }, 30 * 60 * 1000);
     daily.unref();
-    menu(); atenta.abre(dir()); create(); });
+    menu(); atenta.abre(dir()); caja.setup(dir()); create(); });
   app.on('window-all-closed', () => app.quit()); app.on('will-quit', () => { movil.cierra(); cuenta.stop(); });
 }

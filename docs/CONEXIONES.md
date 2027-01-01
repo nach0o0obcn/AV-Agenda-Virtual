@@ -60,12 +60,12 @@ Si Google rechaza la autorización, comprueba el proyecto y la cuenta de prueba.
 
 - **Gmail** usa [gmail.readonly](https://developers.google.com/workspace/gmail/api/auth/scopes). AV consulta mensajes recientes para sugerir tareas. Al probar Gmail solo comprueba el perfil.
 - **Calendar** se elige por cuenta. El permiso [calendar.events](https://developers.google.com/workspace/calendar/api/auth) admite lectura y edición. AV trabaja con el calendario principal. El botón Probar realiza una consulta sin cambiar citas. Puedes añadir Calendar después. Para volver a solo correo, desconecta esa cuenta, revisa los permisos en Google y vuelve a conectarla sin Calendar.
-- **IA y correo** se gestiona por separado en **Ajustes → Secretario**. Es una opción global para todas las cuentas, incluidas las nuevas. Las tareas y resúmenes guardados pueden formar parte del contexto de la agenda. Desconectar una cuenta no borra el historial local.
+- **IA y correo** se gestiona por separado en **Ajustes → Volta → Secretario**. Es una opción global para todas las cuentas, incluidas las nuevas. Las tareas y resúmenes guardados pueden formar parte del contexto de la agenda. Desconectar una cuenta no borra el historial local.
 - **Otros conectores y API** abre las opciones de Claude, ChatGPT, claves de Anthropic y OpenAI, y Ollama. Las API de pago son opcionales. No se admiten direcciones de API arbitrarias.
 
 ## Cuándo cambia AV de IA
 
-Con Claude y ChatGPT conectados, **Ajustes → IA** permite seguir con la otra cuando la elegida no está disponible. AV lo pregunta una vez y no cambia hasta que aceptas: la segunda IA recibe lo mismo que la primera, también los correos si lo has permitido en Secretario.
+Con Claude y ChatGPT conectados, **Ajustes → Volta → IA** permite seguir con la otra cuando la elegida no está disponible. AV lo pregunta una vez y no cambia hasta que aceptas: la segunda IA recibe lo mismo que la primera, también los correos si lo has permitido en Secretario.
 
 - **Cambia** si la IA llega a su límite, se cierra la sesión, el servicio falla, tarda demasiado o no hay conexión con ella. Volta lo dice en la conversación y firma la respuesta con la IA que contesta.
 - **No cambia** si la IA se niega a algo, si responde de forma extraña o si pulsas **Parar**.

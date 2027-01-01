@@ -72,6 +72,7 @@ const ofreceAtenta = () => { const a = conf.atenta; return a?.puede && !a.inicio
 const ponAtenta = (k, v) => api.attentive(k, v).then(() => { paneMsg = ''; }, e => { paneMsg = e.message; }).then(refreshConf);
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (/^at-(si|no)$/.test(b.id)) DIA.oferta = now; // una propuesta al día
   if (b.id === 'at-si') { b.disabled = true; try { await api.attentive('inicio', true); await api.attentive('cerrar', true); S.me.av.on = true; save(true); DIA.msg = tr('Hecho. Si cierras la ventana, sigo junto al reloj. Se cambia en Ajustes, Avisos.'); } catch (x) { DIA.msg = x.message; } await refreshConf(); drawDia(true); }
   else if (b.id === 'at-no') { S.me.av.no = true; save(true); drawDia(true); $('diaok')?.focus(); }
   else if (b.id === 'at-prueba') doing(b, () => api.testNotice()); else if (b.id === 'at-voz') ponAtenta('silencio', false);

@@ -17,13 +17,13 @@ AV puede arrancar con el ordenador, quedarse junto al reloj aunque cierres la ve
 
 ## Mi ruta personal
 
-[Guía de las nueve secciones y hoja de ruta](docs/MI-RUTA.md). Configura hábitos, divisa, referencias de salud, luz del paisaje y pantalla inicial en **Ajustes → Mi ruta**. Los registros de salud y finanzas son manuales y forman parte de la agenda local y sus copias sin cifrar. En **Metas** cada meta tiene un objetivo al mes, enlazado con los hitos de cada trimestre.
+[Guía de las nueve secciones y hoja de ruta](docs/MI-RUTA.md). El inicio enseña lo de hoy, tu próximo paso, Don Sol y tus hábitos. Los demás paneles siguen en **Todos mis paneles**. La pantalla inicial y la divisa están en **Ajustes → Mi perfil**, junto con los hábitos y las referencias de salud, y la luz del paisaje en **Aspecto**. Los registros de salud y finanzas son manuales y forman parte de la agenda local y sus copias. En **Metas** cada meta tiene un objetivo al mes, enlazado con los hitos de cada trimestre.
 
 ## Centro de mando
 
 El botón **Centro de mando** enseña qué necesita una decisión tuya: metas paradas, sin fecha o fuera de plazo, objetivos del mes anterior sin cumplir, tareas atrasadas, pendientes del correo y la revisión semanal.
 
-- **Seguimiento de metas:** cada meta muestra su estado, el motivo y los días con avance de las últimas ocho semanas. Si una se para, Volta te pregunta como mucho una vez al día y una vez por semana para cada meta. Se apaga en **Ajustes → Secretario**.
+- **Seguimiento de metas:** cada meta muestra su estado, el motivo y los días con avance de las últimas ocho semanas. Si una se para, Volta te pregunta como mucho una vez al día y una vez por semana para cada meta. Se apaga en **Ajustes → Volta → Secretario**.
 - **Sin IA:** los estados y las preguntas los calcula la app. Si tienes una IA conectada, «Es demasiado grande» y «Repasarlas con Volta» sí la usan.
 - **Se puede deshacer:** lo que cambies desde ahí queda en «Lo último que han hecho». Descartar un pendiente del correo no se deshace.
 
@@ -74,7 +74,7 @@ AV consulta en GitHub una vez al día si hay una versión nueva con su instalado
 ## Datos y conexiones
 
 - El piloto utiliza su propia carpeta de datos «AV - Agenda Virtual» en el perfil del sistema. El repositorio solo contiene código, pruebas ficticias y documentación.
-- La agenda, las fotos, los resúmenes y copias no están cifrados. Guarda las exportaciones en privado. Las credenciales se protegen con el almacén del sistema.
+- La agenda, las fotos y las copias se guardan sin cifrar hasta que pulsas **Cifrar mis datos**, en **Ajustes → Mis datos**. AV te enseña antes una clave de recuperación: guárdala fuera del ordenador, porque sin ella y sin tu usuario nadie puede abrir los datos. [Cómo funciona y qué no protege](docs/CIFRADO.md). Las credenciales se protegen siempre con el almacén del sistema.
 - Las copias diarias nuevas incluyen las fotos de las metas, las del mural y el fondo. Se conservan 14 copias diarias y hasta 10 especiales. Para protegerte de un fallo del disco, exporta también a otra unidad privada.
 - La agenda básica funciona sin IA. Las consultas a proveedores externos comparten contexto con ellos. El acceso de la IA al correo es opcional. El correo se consulta en modo de lectura y Google Calendar permite modificar citas. El permiso de correo de la IA es distinto de la consulta local del correo.
 - Volta trabaja mientras AV está abierta o atenta junto al reloj, con el ordenador encendido y sin suspender. No se sincronizan automáticamente las agendas completas de dos ordenadores.

@@ -15,11 +15,11 @@ const Ruta = (() => {
   const icon=id=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${id==='dots'?3.6:1.75}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]||tabs.find(t=>t[0]===id)?.[3]||paths.star}"/></svg>`;
   const HABITOS=['Un momento de calma','Beber agua','Leer un poco','Salir a caminar'], verHabito=h=>HABITOS.includes(h.name)?tr(h.name):h.name; // los ejemplos se guardan en español y se enseñan en el idioma elegido
   const defaults=()=>({habits:HABITOS.map((name,i)=>({name,id:'h'+i})),
-    days:{},entries:[],months:{},years:{},mode:'auto',unit:'EUR',water:8,sleep:8,steps:8000,workouts:3,start:'home',language:'es'});
+    days:{},entries:[],months:{},years:{},mode:'auto',unit:'EUR',water:8,sleep:8,steps:8000,workouts:3,start:'home'});
   const data=()=>S.ruta ||= defaults();
   const dayLog=k=>data().days[k]||{};
   const updateDay=k=>data().days[k] ||= {};
-  const labels=t=>IDIOMA.cod!=='es'?tr(t[1]):t[data().language==='en'?2:1];
+  const labels=t=>tr(t[1]);
   const options=(a,v)=>a.map(([k,t])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(t)}</option>`).join('');
   const title=(name,action='')=>`<div class="rTitle"><h2>${name}</h2>${action}</div>`;
   const link=(r,txt)=>`<button class="txt" data-route="${r}">${txt} ↗</button>`;
@@ -34,7 +34,7 @@ const Ruta = (() => {
   const pct=(v,m)=>Math.round(frac(v,m)*100);
   const palette=['#ed795c','#6a9cdb','#409d88','#bf85b9'];
   const unitList=['EUR','USD','GBP','CHF','MXN','COP','ARS','PEN','BRL','CAD','AUD'];
-  let page='home', healthDay, year, period, lens='all',ready=false, timer, habitFilter='all', calMode='month', tablero='mural';
+  let page='home', healthDay, year, period, lens='all',ready=false, timer, calMode='month', tablero='mural';
   const routeNow=()=>date(now).getFullYear();
   const monthName=m=>fmt(date(m+'-01'),{month:'long',year:'numeric'});
   const monthShift=(m,n)=>{const d=date(m+'-01'); d.setMonth(d.getMonth()+n);return key(d).slice(0,7);};
@@ -70,7 +70,7 @@ const Ruta = (() => {
     }
     $('routeHeading').textContent=labels(tabs.find(t=>t[0]===page));
     $('rClock').textContent=fmt(date(now),{weekday:'long',day:'numeric',month:'long'});
-    $('sizes').hidden=page!=='home';
+    $('sizes').hidden=page!=='home'||!S.paneles;
     $('focusNow').hidden=$('diago').hidden=!['home','calendar'].includes(page);
     appearance();
   }
@@ -82,30 +82,43 @@ const Ruta = (() => {
       <h2>${greeting}${S.me.name?IDIOMA.coma.trim()+'<br>'+esc(S.me.name):''}</h2>
       <button data-route="goals">${esc(wish)}　↗</button>
     </div><button class="skyPill" data-act="chart">${icon('moon')}${S.me.carta?esc(verSigno(S.me.carta.planetas[0])):tr('Mi carta natal')}</button></div>
-    <div id="habitCards"></div><div id="pulse"></div>`;
+    <div class="hoy"><article>${title(tr('Agenda'),link('calendar',tr('Abrir')))}<strong id="hoyCuenta"></strong><div id="hoyBarra"></div><ul id="hoyLista"></ul>
+      <form id="hoyForm"><input type="text" id="hoyX" placeholder="Nueva tarea" aria-label="Nueva tarea" maxlength="160"><button class="go">Añadir</button></form></article>
+    <div><article id="hoyPaso"></article><article class="hoySol"><button type="button" class="solHome" data-act="sol">${solScene}<span class="solText"><span id="hoySol"></span></span></button>
+      <div class="row"><button type="button" class="soft" data-act="maestro">Hablar con Don Sol</button><button type="button" class="txt" data-si="abre">Tu signo hoy</button></div></article></div></div>
+    <div id="habitCards"></div>
+    <div class="masPaneles"><button type="button" class="soft" data-act="paneles" aria-expanded="${!!S.paneles}">${tr('Todos mis paneles')}</button></div>`;
   }
   function habits(){
     const r=data(), checked=dayLog(now).done||[], all=r.habits.filter(h=>!h.archived);
-    const list=all.filter(h=>habitFilter==='all'||checked.includes(h.id)===(habitFilter==='done'));
-    $('habitCards').innerHTML=tr`${title(tr('Mis hábitos'),`<div class="rNav">${[['all',tr('Todos')],['pending',tr('Pendientes')],['done',tr('Hechos')]].map(([k,t])=>`<button data-filter="${k}" aria-pressed="${habitFilter===k}">${t}</button>`).join('')}</div>`)}<div class="habits">${list.map(item=>{
+    $('habitCards').innerHTML=tr`${title(tr('Mis hábitos'),tr`<span class="note">${all.filter(h=>checked.includes(h.id)).length} de ${all.length} hábitos de hoy</span><button class="txt" data-act="config">Editar hábitos</button>`)}<div class="habits">${all.map(item=>{
         const i=r.habits.indexOf(item)%4;
         const days=Array.from({length:7},(_,i)=>NEXT(i-6));
         return tr`<button class="habit hue${i}" data-habit="${esc(item.id)}" aria-pressed="${checked.includes(item.id)}">
-          <span>${icon(['leaf','drop','book','walk'][i])}<i>${icon('check')}</i></span>
-          <strong>${esc(verHabito(item))}</strong><small>7 días <span>${days.map(k=>`<i class="${dayLog(k).done?.includes(item.id)?'filled':''}"></i>`).join('')}</span></small></button>`;
-      }).join('') || tr('<p class="note">Nada que marcar aquí.</p>')}</div>
-      <div class="rTitle"><span class="note">${all.filter(h=>checked.includes(h.id)).length} de ${all.length} hábitos de hoy</span><button class="txt" data-act="config">Editar hábitos</button></div>`;
+          <span>${icon(['leaf','drop','book','walk'][i])}<strong>${esc(verHabito(item))}</strong><i>${icon('check')}</i></span><small>7 días <span>${days.map(k=>`<i class="${dayLog(k).done?.includes(item.id)?'filled':''}"></i>`).join('')}</span></small></button>`;
+      }).join('')}</div>`;
   }
-  function pulse(){
-    if(!$('pulse'))return;
-    const list=on(now), pending=list.filter(t=>!t.done.includes(now)), next=pending[0], done=list.length-pending.length;
-    const g=S.goals.find(g=>!finished(g)), d=dayLog(now), r=data();
-    $('pulse').innerHTML=tr`<div class="rGrid thirds">
-    <article>${title(tr('Agenda'),link('calendar',tr('Abrir')))}<strong>${list.length?tr`${done} de ${list.length} tareas`:tr('Tu día está libre')}</strong>${bar(done,list.length)}
-      <p>${next?esc(next.x):tr('Sin tareas pendientes')} · ${evOn(now).length} ${evOn(now).length===1?'cita':tr('citas')}</p></article>
-    <article>${title(tr('Salud'),link('health',tr('Registrar')))}<strong>${d.water??'—'} vasos · ${d.sleep??'—'} h de sueño</strong>${bar(d.water||0,r.water,palette[1])}<p>${d.steps??'—'} pasos</p></article>
-    <article>${title(tr('Mi próximo paso'),link('goals',tr('Ver ruta')))}<strong>${g?esc(g.n):tr('Elige una meta')}</strong><p>${esc(g&&nextOf(g)?.x||tr('Define una acción pequeña para hoy.'))}</p></article></div>`;
+  function pulse(){ // lo que hay que hacer hoy, el paso de una meta y Don Sol; se repinta sin tocar lo que se está escribiendo
+    if(!$('hoyLista'))return;
+    const list=on(now), done=list.filter(t=>t.done.includes(now)).length, foco=document.activeElement?.dataset?.hoy;
+    const filas=[...overdue().map(t=>({t,o:0,sub:TIPO.atraso})),...list.map(t=>({t,h:t.h,o:1,ok:t.done.includes(now),sub:goal(t.m)?.n})),...evOn(now).map(e=>({h:e.h,x:e.x,o:1,sub:tr('Cita')}))]
+      .sort((a,b)=>a.o-b.o||(a.h||'99').localeCompare(b.h||'99'));
+    const ver=filas.length>7?[...filas.filter(f=>!f.ok),...filas.filter(f=>f.ok)].slice(0,7):filas; // lo hecho se queda en su sitio: si saltara, un doble clic marcaría la siguiente
+    $('hoyCuenta').textContent=list.length?tr`${done} de ${list.length} tareas`:filas.length?'':tr('Tu día está libre');
+    $('hoyBarra').innerHTML=list.length?bar(done,list.length):'';
+    $('hoyLista').innerHTML=ver.map(f=>`<li class="${f.o?'':'atras'}">${f.h?`<time>${f.h}</time>`:''}${f.t?box('hoy',f.t.id,f.t.x,f.ok,f.sub):`<span class="cita">${esc(f.x)}<small class="gtag">${esc(f.sub)}</small></span>`}</li>`).join('')
+      +(filas.length>ver.length?`<li><button type="button" class="txt" data-route="calendar">+ ${filas.length-ver.length} ↗</button></li>`:'');
+    if(foco)$('hoyLista').querySelector(`[data-hoy="${foco}"]`)?.focus();
+    const g=S.goals.find(g=>!finished(g)), s=S.goals[S.sel];
+    $('hoyPaso').innerHTML=tr`${title(tr('Mi próximo paso'),link('goals',tr('Ver ruta')))}<strong>${g?esc(nextOf(g)?.x||g.n):tr('Elige una meta')}</strong>${g?bar(progress(g)[0]*100,100):''}<p>${g?`${esc(g.n)} · ${esc(progress(g)[1])}`:tr('Define una acción pequeña para hoy.')}</p>`;
+    $('hoySol').textContent=!s||S.sol?.paused?tr('Toca para hablar conmigo.'):solMessage(s);
   }
+  const escribe=(foco=true)=>{ // lleva a donde se escribe una tarea, aunque los paneles estén recogidos
+    const cerca=page==='calendar'||page==='home'&&S.paneles;
+    if(foco&&page==='home'&&!S.paneles)return $('hoyX').focus();
+    if(!cerca)visit('calendar');
+    if(foco)$('tt').focus();
+  };
 
   function healthHistory(){
     const dates=Array.from({length:28},(_,i)=>addDays(healthDay,i-27));
@@ -257,22 +270,21 @@ const Ruta = (() => {
     ${calMode==='month'?'':tr`<div class="rNav"><button data-act="earlier" aria-label="Anterior">‹</button><button data-rdate="${now}">Hoy</button><button data-act="later" aria-label="Siguiente">›</button></div>`}</div>
     ${calMode==='week'?`<div class="rWeek">${dates.map(k=>tr`<button aria-pressed="${k===day}" data-rdate="${k}"><small>${fmt(date(k),{weekday:'short'})}</small><strong>${+k.slice(-2)}</strong><small>${on(k).length+evOn(k).length} en agenda</small></button>`).join('')}</div>`:''}`;
   }
+  const campo=(t,id,l,v)=>`<label>${t}<select id="${id}">${options(l,v)}</select></label>`;
+  const perfil=()=>`<div class="two">${campo(tr('Al abrir AV'),'rStart',tabs.slice(0,-1).map(t=>[t[0],labels(t)]),data().start)}${campo(tr('Divisa del registro'),'rUnit',unitList.map(x=>[x,x]),data().unit)}</div><p class="note">${tr('Cambiar de divisa muestra el registro de esa moneda sin convertir importes.')}</p>`;
+  const luz=()=>campo(tr('Luz del paisaje'),'rMode',[['auto',tr('Automática')],['day',tr('Día')],['night',tr('Noche')]],data().mode);
   function preferences(){
     const r=data();
     return tr`<form id="rPreferences" class="rForm">
-    <label class="rField">Al abrir AV<select id="rStart">${options(tabs.slice(0,-1).map(t=>[t[0],labels(t)]),r.start)}</select></label>
-    ${IDIOMA.cod==='es'?tr`<label class="rField">Nombres del menú<select id="rLang">${options([['es','Español'],['en','English']],r.language)}</select></label>`:''}
-    <label class="rField">Luz del paisaje<select id="rMode">${options([['auto',tr('Automática')],['day',tr('Día')],['night',tr('Noche')]],r.mode)}</select></label>
-    <label class="rField">Divisa del registro<select id="rUnit">${options(unitList.map(x=>[x,x]),r.unit)}</select></label>
+    <div class="rFull">${title(tr('Hábitos diarios'))}<p class="note">Cambia los ejemplos. Si dejas una línea vacía, se archiva el hábito y se conserva el historial.</p></div>
+    ${r.habits.filter(h=>!h.archived).map((h,i)=>edit(tr`Hábito ${i+1}`,'habitName'+i,verHabito(h),'text','maxlength="48"')).join('')}
+    ${edit(tr('Añadir hábito'),'newHabit','','text',`maxlength="48" placeholder="${esc(tr('Otro hábito'))}"`)}
+    <div class="rFull">${title(tr('Salud'))}<p class="note">Las cifras de salud son ejemplos editables.</p></div>
     ${edit(tr('Agua · vasos al día'),'prefWater',r.water,'number','min="1" max="200" required')}
     ${edit(tr('Sueño · horas'),'prefSleep',r.sleep,'number','min=".1" max="24" step=".1" required')}
     ${edit(tr('Pasos diarios'),'prefSteps',r.steps,'number','min="1" max="999999" required')}
     ${edit(tr('Entrenamientos por semana'),'prefWork',r.workouts,'number','min="1" max="7" required')}
-    <div class="rFull">${title(tr('Hábitos diarios'))}<p class="note">Cambia los ejemplos. Si dejas una línea vacía, se archiva el hábito y se conserva el historial.</p></div>
-    ${r.habits.filter(h=>!h.archived).map((h,i)=>edit(tr`Hábito ${i+1}`,'habitName'+i,verHabito(h),'text','maxlength="48"')).join('')}
-    ${edit(tr('Añadir hábito'),'newHabit','','text',`maxlength="48" placeholder="${esc(tr('Otro hábito'))}"`)}
-    <button class="go">Guardar preferencias</button>
-    <p class="note rFull">Las cifras de salud son ejemplos editables. Cambiar de divisa muestra el registro de esa moneda sin convertir importes. La agenda y sus copias locales incluyen tus registros sin cifrar.</p></form>`;
+    <button class="go rFull">Guardar preferencias</button></form>`;
   }
   function render(){
     if(!ready)return;
@@ -282,7 +294,7 @@ const Ruta = (() => {
     if(page==='goals')drawPlan();
     if(page==='reset'){S.goals.forEach(syncYear);monthGoals();}
     if(page==='vision'&&tablero==='mural')Mural.pinta();
-    $('grid').hidden=!['home','calendar','vision','goals'].includes(page)||page==='vision'&&tablero==='mural';
+    $('grid').hidden=!['home','calendar','vision','goals'].includes(page)||page==='vision'&&tablero==='mural'||page==='home'&&!S.paneles;
     if(page==='vision'||page==='home')requestAnimationFrame(sizeBoard);
   }
   function refresh(){
@@ -304,8 +316,8 @@ const Ruta = (() => {
     if(!editing&&(page==='calendar'||page==='home'))goTo(k||now);
     render();window.scrollTo(0,0);
   }
-  function settings(){
-    openBot(false);tab='ruta';paneMsg='';openSettings();
+  function settings(t='ruta'){
+    openBot(false);tab=t;paneMsg='';openSettings();
   }
   function remember(msg){
     if(save()){render();message(msg);}
@@ -320,14 +332,14 @@ const Ruta = (() => {
   }
   function saveSettings(){
     const r=data();
-    Object.assign(r,{start:$('rStart').value,language:$('rLang')?.value||r.language,mode:$('rMode').value,unit:$('rUnit').value,
-      water:+$('prefWater').value,sleep:+$('prefSleep').value,steps:+$('prefSteps').value,workouts:+$('prefWork').value});
+    Object.assign(r,{water:+$('prefWater').value,sleep:+$('prefSleep').value,steps:+$('prefSteps').value,workouts:+$('prefWork').value});
     r.habits.filter(h=>!h.archived).forEach((h,i)=>{const v=$('habitName'+i).value.trim(); if(!v)h.archived=true;else if(v!==verHabito(h))h.name=v;});
     const add=$('newHabit').value.trim();if(add)r.habits.push({name:add,id:uid()});
-    if(save()){$('set').close();habitFilter='all';render();message(tr('Preferencias guardadas'));}
+    if(save()){$('set').close();render();message(tr('Preferencias guardadas'));}
   }
   function submit(e){
     const id=e.target.id;
+    if(id==='hoyForm'){const x=$('hoyX').value.trim();if(x){addTask(x,now);$('hoyX').value='';paint();pulse();}return $('hoyX').focus();}
     if(!['rPreferences','healthForm','cashForm','budgetForm','rReset','roadForm'].includes(id))return;
     e.preventDefault();
     const r=data();
@@ -376,7 +388,6 @@ const Ruta = (() => {
       if(i<0)done.push(d.habit);else done.splice(i,1);
       save();habits();return;
     }
-    if(d.filter){habitFilter=d.filter;habits();return;}
     if(d.healthday){healthDay=d.healthday;render();window.scrollTo(0,0);return;}
     if(d.editentry){
       const x=data().entries.find(v=>v.id===d.editentry);if(!x)return;
@@ -402,6 +413,9 @@ const Ruta = (() => {
     switch(d.act){
       case 'menu': document.body.classList.toggle('showSide');return;
       case 'config':return settings();
+      case 'perfil':document.body.classList.remove('showSide');return settings('yo');
+      case 'sol':return S.goals.length?solOpen():abreMaestro();
+      case 'paneles':if(document.body.classList.contains('sizing'))sizing(false);S.paneles=!S.paneles;save(true);render();if(S.paneles)$('grid').scrollIntoView({block:'start'});$('routeBody').querySelector('[data-act=paneles]').focus({preventScroll:true});return;
       case 'noSpend':{
         const r=data(),items=updateDay(now).noSpend ||= [];
         const i=items.indexOf(r.unit);if(i<0)items.push(r.unit);else items.splice(i,1);
@@ -430,6 +444,9 @@ const Ruta = (() => {
     document.addEventListener('submit',submit);
     document.addEventListener('change',e=>{
       if(/^link\d$/.test(e.target.id))return hits();
+      const campo={rStart:'start',rUnit:'unit',rMode:'mode'}[e.target.id];
+      if(campo){data()[campo]=e.target.value;save(true);if(campo==='mode')appearance();if(campo!=='start')render();return;}
+      if(e.target.dataset.hoy){const t=S.tasks.find(t=>t.id===e.target.dataset.hoy);if(t){setDone(t,!t.r&&t.d<now?t.d:now,e.target.checked);paint();pulse();}return;}
       if(e.target.dataset.rmonth!=null){const i=e.target.dataset.rmonth;setObj(S.month[period][+i],e.target.checked);paint();monthGoals();document.querySelector(`[data-rmonth="${i}"]`)?.focus();return;}
       if(e.target.id==='healthDate'&&e.target.checkValidity()){healthDay=e.target.value;render();}
     });
@@ -441,5 +458,5 @@ const Ruta = (() => {
     let stamp=now+clock().slice(0,2);
     setInterval(()=>{const next=now+clock().slice(0,2);if(next!==stamp){stamp=next;navigation();if(page==='home')render();}},30000);
   }
-  return {init,preferences,refresh,visit,render,hits};
+  return {init,preferences,perfil,luz,escribe,refresh,visit,render,hits};
 })();

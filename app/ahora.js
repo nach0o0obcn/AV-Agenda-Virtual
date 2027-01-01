@@ -92,7 +92,7 @@
     tick();
     if (now !== selectedDay) return drawChoice();
     dlg.close();
-    if (!selected) { goTo(now); resetTask(); $('tt').focus(); return; }
+    if (!selected) { goTo(now); resetTask(); Ruta.escribe(); return; }
     if (!on(now).includes(selected) || selected.done.includes(now)) return;
     const before = JSON.stringify(S);
     setDone(selected, now, true);

@@ -199,7 +199,7 @@ function solOpen(weekly=false) {
     <div id="solReply" hidden aria-live="polite">
     <label>¿Te representa esta lectura?<select id="solMood">${Object.entries(solMood).map(([k,v])=>tr`<option value="${k}">${v[0]}</option>`).join('')}</select></label>
     <p id="solAdvice"></p><p id="solThought"></p>
-    <p class="note">Al guardar conservo fecha y emoción elegida de las últimas ocho revisiones en la agenda local y sus copias sin cifrar. Puedes omitirlo.</p>
+    <p class="note">Al guardar conservo fecha y emoción elegida de las últimas ocho revisiones en la agenda local y sus copias. Puedes omitirlo.</p>
     <button id="solKeep" class="go">Guardar mi elección</button></div>
     <button id="solLater" class="txt">Omitir esta semana</button>
     <p id="solHistory" class="note"></p><button id="solForget" class="txt">Borrar historial local</button></details>

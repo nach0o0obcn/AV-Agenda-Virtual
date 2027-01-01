@@ -74,9 +74,6 @@ function connectionsPane() {
         <li>${link('gCliente',tr('Crea un cliente OAuth'))} de tipo «Aplicación de escritorio» y descarga el JSON. No compartas el archivo.</li></ol>
       </details>
     </details>
-    <h3>Otros conectores y API</h3>
-    <p class="note">Puedes usar cuentas compatibles, claves API de OpenAI y Anthropic o un modelo local con Ollama. Las API de pago son opcionales.</p>
-    <button id="gProviders" class="soft" data-tab="ia">Gestionar IA y claves API</button>
   </div>`;
 }
 
@@ -149,7 +146,6 @@ document.addEventListener('click',e=>{
   else if (d.cprueba) googleAction('check',async()=>{ await api.mailCheck(d.cprueba); return tr`${d.cprueba} · Conectado, solo para leer.`; });
   else if (d.ccambia) { const x=suya(d.ccambia); if(x.t==='microsoft') return entraMicrosoft(x.a,true); paso={...x,cambia:true}; escrito=''; removeAccount=''; googleNote=''; drawPane(); $('cPass').focus(); }
   else if (d.cquita) googleAction('remove',async()=>{ await api.mailRemove(d.cquita); return tr('Cuenta desconectada.'); });
-  else if (b.id==='gProviders') { const more=$('pane').querySelector('details.more'); if(more) more.open=true; }
   else if (b.id==='gfile') googleAction('file',async()=>await api.gClient()?tr('Archivo configurado. Ya puedes iniciar sesión.'):'');
   else if (b.id==='gadd') connectGmail(addCalendar);
   else if (b.id==='gCancel') api.gCancel();

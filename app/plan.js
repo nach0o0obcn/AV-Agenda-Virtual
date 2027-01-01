@@ -41,7 +41,7 @@ function drawNext(g) {
     + (g.f || g.si ? `<p class="note">${g.f ? tr`Fecha límite: ${bajaFecha(fmt(date(g.f), { day: 'numeric', month: 'long', year: 'numeric' }))}${finished(g) ? '' : d < 0 ? tr` (pasó hace ${-d} días)` : d === 0 ? tr(' (hoy)') : tr` (faltan ${d} días)`}. ` : ''}${g.si ? tr`Si ${esc(g.si)}, haré esto: ${esc(g.haz)}.` : ''}</p>` : tr('<button class="txt" id="gfull">Añadir fecha límite y plan</button>'));
 }
 function planGoal(g) {
-  if (document.body.dataset.page==='vision') Ruta.visit('calendar');
+  Ruta.escribe(false);
   const n = nextOf(g); if (!n) return; let k = now, h = ''; for (let i = 0; i < 7 && !h; i++) { k = NEXT(i); h = slot(k); }
   resetTask(); goTo(k); $('tt').value = n.x; $('td').value = k; $('th').value = h; $('tc').value = catOf(g); $('tmeta').value = g.id; $('tmeta').dataset.p = n.p; $('tt').scrollIntoView({ block: 'center' }); $('tgo').focus(); message(tr('Te propongo este hueco. Cámbialo si quieres y pulsa «Agendar».'));
 }
@@ -178,7 +178,7 @@ document.addEventListener('click', e => {
 });
 
 /* Mis datos: copias */
-const WHY = { 'antes-de-rehacer': tr('antes de rehacer las preguntas'), 'antes-de-restaurar': tr('antes de volver a otra copia'), 'a-mano': tr('hecha por ti') };
+const WHY = { 'antes-de-rehacer': tr('antes de rehacer las preguntas'), 'antes-de-restaurar': tr('antes de volver a otra copia'), 'a-mano': tr('hecha por ti'), 'otra-version': tr('de una versión anterior de AV') };
 let copies = [], missing = [];
 const missingText = () => { const l = [...S.goals.filter(g => missing.includes(g.p)).map(g => `«${g.n}»`), ...(missing.includes(S.bg) ? [tr('el fondo')] : []), ...(S.mural?.p || []).filter(p => missing.includes(p.p) && !S.goals.some(g => g.p === p.p)).map(p => `«${p.n || tr('Mi mural')}»`)]; return l.length ? tr`No encuentro la foto de ${l.join(IDIOMA.coma)}. Las copias guardan todo lo demás. Elige otra foto o vuelve a una copia que la tenga.` : ''; };
 async function checkPhotos() { missing = await api.copyMissing().catch(() => []); return missingText(); }
@@ -201,8 +201,10 @@ async function checkVersion() { // sin internet no molesta; cada versión se anu
   if (!version?.nueva || !S.onb || S.ver === version.nueva) return; S.ver = version.nueva; save(true); openBot();
   say(tr`Hay una versión nueva de AV, la ${version.nueva}. Se instala encima y tus datos se conservan.`, [[tr('Descargarla'), () => api.openVersion(version.nueva)], [tr('Más tarde'), () => { }]]);
 }
-const dataPane = () => tr`${missingText() ? `<p class="err" role="alert">${esc(missingText())}</p>` : ''}<p>Tus metas, fotos, tareas y ajustes viven solo en este ordenador. El repositorio de GitHub guarda el programa, nunca tus datos. Guarda los archivos en privado porque no están cifrados.</p><div class="two"><button class="go" id="csave">Guardar todo en un archivo</button><button class="soft" id="copen">Abrir un archivo guardado</button></div><p class="note">Ese archivo sirve para llevar tu agenda a otro ordenador. No incluye claves ni cuentas: se conectan allí de nuevo. Guárdalo en un sitio privado.</p><h3>Copias automáticas</h3><ul>${copies.slice(0, 20).map(c => tr`<li><label>${fmt(date(c.dia), LONG)}${c.hora ? ', ' + c.hora : ''}<small class="gtag">${WHY[c.motivo] || tr('copia del día')}</small></label><button class="soft" data-cb="${esc(c.n)}">Volver a esta</button></li>`).join('') || tr('<li class="no">La primera se hace al abrir la aplicación mañana.</li>')}</ul><button class="soft" id="cnow">Hacer una copia ahora</button>${oldPane()}${versionPane()}`;
-async function loadCopies() { copies = await api.copies().catch(() => []); await checkPhotos(); await checkOld(); if (tab === 'datos') drawPane(); }
+const faltaFoto = () => { const t = missingText(); return t ? `<p class="err" role="alert">${esc(t)}</p>` : ''; }; // en las dos secciones: se ve al entrar y se arregla en las copias
+const dataPane = () => tr`${faltaFoto()}<p>Tus metas, fotos, tareas y ajustes viven solo en este ordenador.</p><div class="softBox caja">${cajaPane()}</div><div class="two"><button class="go" id="csave">Guardar todo en un archivo</button><button class="soft" id="copen">Abrir un archivo guardado</button></div><p class="note">Ese archivo sirve para llevar tu agenda a otro ordenador. No incluye claves ni cuentas: se conectan allí de nuevo. Guarda los archivos en privado porque no están cifrados.</p>${oldPane()}${versionPane()}`;
+const copiasPane = () => tr`${faltaFoto()}<ul>${copies.slice(0, 20).map(c => tr`<li><label>${fmt(date(c.dia), LONG)}${c.hora ? ', ' + c.hora : ''}<small class="gtag">${WHY[c.motivo] || tr('copia del día')}</small></label><button class="soft" data-cb="${esc(c.n)}">Volver a esta</button></li>`).join('') || tr('<li class="no">La primera se hace al abrir la aplicación mañana.</li>')}</ul><button class="soft" id="cnow">Hacer una copia ahora</button>`;
+async function loadCopies() { copies = await api.copies().catch(() => []); await checkPhotos(); await checkOld(); if (/^(datos|copias)$/.test(tab)) drawPane(); }
 const restart = () => { save = () => { }; api.reload(); }; // para no pisar lo recién recuperado
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const go = async f => { b.disabled = true; try { await f(); } catch (x) { paneMsg = x.message; drawPane(); } b.disabled = false; };

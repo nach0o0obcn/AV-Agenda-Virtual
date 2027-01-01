@@ -20,8 +20,8 @@ run('Copias sin una foto', async () => {
 
   // en la aplicación: avisa al abrir y en Mis datos, copia igualmente y recupera la foto
   const [a, p] = await open(d); await p.waitForFunction(() => /No encuentro la foto de «Meta uno»/.test($('tmsg').textContent) && !$('toast').hidden);
-  await p.evaluate(() => { openBot(false); tab = 'datos'; openSettings(); return loadCopies(); }); assert.match(await p.innerText('#pane [role=alert]'), /«Meta uno»/);
+  await p.evaluate(() => { openBot(false); tab = 'copias'; openSettings(); return loadCopies(); }); assert.match(await p.innerText('#pane [role=alert]'), /«Meta uno»/);
   const n = await p.locator('[data-cb]').count(); await p.click('#cnow'); await p.waitForFunction(n => document.querySelectorAll('[data-cb]').length > n, n);
   await p.click(`[data-cb="${buena}"]`); await p.click(`[data-cb="${buena}"]`); await p.waitForFunction(() => typeof S === 'object' && S && pics.fotouno); assert(fs.existsSync(foto('fotouno')));
-  await p.evaluate(() => { openBot(false); tab = 'datos'; openSettings(); return loadCopies(); }); assert.equal(await p.locator('#pane [role=alert]').count(), 0); await a.close();
+  await p.evaluate(() => { openBot(false); tab = 'copias'; openSettings(); return loadCopies(); }); assert.equal(await p.locator('#pane [role=alert]').count(), 0); await a.close();
 });

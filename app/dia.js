@@ -56,7 +56,7 @@ function drawDia(forzar) {
   ${p.fuera.length ? tr`<h3>Se queda para otro día</h3><p class="note">Guardo algo de margen por si surge un imprevisto. Marca lo que quieras hacer hoy de todas formas.</p><ul class="dl">${p.fuera.map(i => tr`<li class="df ${i.k}"><input type="checkbox" data-dc="${esc(i.id)}" aria-label="Hacerlo hoy: ${esc(i.x)}"><p><b>${esc(i.x)}</b><small>${sub(i)}</small>${i.no ? tr('<small class="err">Hoy no queda un hueco tan largo.</small>') : ''}</p><select data-dl="${esc(i.id)}" aria-label="Duración de ${esc(i.x)}">${largos(i.len)}</select></li>`).join('')}</ul>` : ''}
   <label class="chk"><input type="checkbox" data-db ${DIA.baja ? 'checked' : ''}><span>Hoy tengo poca energía</span></label>
   ${fraseSigno() ? `<button type="button" class="siDia" data-si="abre"><small>${tr('Tu signo hoy')}</small>${esc(fraseSigno())}</button>` : ''}
-  ${ofreceAtenta()}
+  ${ofreceAtenta() || ofreceCifrar()}
   <div class="row dp">${n ? tr('<button class="go" id="diaok">Aprobar mi día</button>') : ''}<button class="soft" id="dianow">${n ? tr('Ahora no') : tr('Cerrar')}</button>${cambiado ? tr('<button class="txt" id="diare">Volver a la propuesta</button>') : ''}</div>`;
   if (!forzar && $('diab').dataset.h === html) return; const vuelve = en && [...foco.attributes].map(a => a.name).find(a => /^data-d[chlb]$|^id$/.test(a)), valor = vuelve && foco.getAttribute(vuelve);
   $('diab').innerHTML = html; $('diab').dataset.h = html; if (vuelve) ([...$('diab').querySelectorAll(`[${vuelve}]`)].find(x => x.getAttribute(vuelve) === valor) || $('diaclose')).focus();

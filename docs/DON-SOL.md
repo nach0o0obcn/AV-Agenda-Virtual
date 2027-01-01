@@ -26,7 +26,7 @@ Cada imagen permanece vinculada a la meta. Al repetir zona se añade otra fila c
 
 El tablero tiene dos pestañas: **Mi mural**, que es libre, y **Metas**, con las viñetas de siempre. Borrar una pieza del mural no borra la meta.
 
-- **Poner imágenes:** desde el ordenador, arrastrándolas, copiadas (Ctrl+V o **Pegar**), buscadas en internet o con **Traer mis metas**. Las de internet guardan su autor y su licencia. Todas se guardan en la carpeta local de fotos y entran en las copias de seguridad, sin cifrar.
+- **Poner imágenes:** desde el ordenador, arrastrándolas, copiadas (Ctrl+V o **Pegar**), buscadas en internet o con **Traer mis metas**. Las de internet guardan su autor y su licencia. Todas se guardan en la carpeta local de fotos y entran en las copias de seguridad.
 - **Colocarlas:** se mueven con el ratón, el dedo o las flechas; las dos asas giran y cambian el tamaño. Hay cinco acabados para las fotos, tres para las palabras y cuatro fondos. **Deshacer** recupera los cambios de esa sesión.
 - **La ruta de Don Sol:** 14 pasos. Los dos primeros explican qué es un vision board y ayudan a hacer sitio. Los nueve siguientes recorren las zonas del mapa: qué imagen buscar, dónde va y por qué. Los tres últimos son las palabras, un paso para cada imagen y dos minutos cada mañana. Puedes saltártelos o cambiar el orden.
 - **Por qué ahí:** las razones vienen de los ocho trigramas del bagua (viento, fuego, tierra, trueno, lago, montaña, agua y cielo) y del centro. Es una tradición, no una regla.
@@ -72,7 +72,7 @@ Se abre con **Hablar con Don Sol**, junto a la escena del tablero, o con **¿Có
 
 La IA recibe la conversación, tu nombre, tu signo, tus metas con su siguiente paso, el cielo del día y las notas de tus semanas. Las posiciones de tu carta natal, solo si lo activas; tu fecha, hora y lugar de nacimiento, nunca. El texto que se lee en voz alta no sale del ordenador.
 
-Las últimas 80 frases y 12 notas semanales se guardan en la agenda local y en sus copias, sin cifrar, hasta que pulses **Borrar toda la conversación**. Las copias anteriores pueden conservarlas. Volta no las lee.
+Las últimas 80 frases y 12 notas semanales se guardan en la agenda local y en sus copias hasta que pulses **Borrar toda la conversación**. Las copias anteriores pueden conservarlas. Volta no las lee.
 
 Don Sol no predice hechos ni promete resultados, y no aconseja sobre salud, dinero, leyes o pareja a partir de los astros. Si alguien cuenta que piensa en hacerse daño, deja la astrología y le orienta hacia ayuda urgente.
 

@@ -52,9 +52,9 @@ run('Mi ruta · navegación, hábitos, salud, finanzas, año y cierre',async()=>
   await section('reset');await fill('reset-priority','Leer cada semana');await p.check('#toMonth');await send('rReset');
   await p.check('#toMonth');await send('rReset');assert.equal(await p.evaluate(()=>S.month['2028-01'].length),1);
   await shot('cierre');
-  await p.click('#settings');await p.click('[data-tab="ruta"]');await fill('newHabit','Escribir');await p.selectOption('#rLang','en');await p.selectOption('#rStart','health');await shot('ajustes');await send('rPreferences');
+  await p.click('#settings');await p.selectOption('#rStart','health');await p.click('[data-tab="ruta"]');await fill('newHabit','Escribir');await shot('ajustes');await send('rPreferences');
   await section('home');assert.equal(await p.locator('[data-habit]').count(),5);
-  assert.match(await p.innerText('#nav-health'),/Health/);
+  assert.equal(await p.evaluate(()=>S.ruta.start),'health');
   await size(p,644,771);
   await p.waitForTimeout(650);await shot('compacto');
   for(const id of ['home','calendar','health','finance','goals','vision','dots','reset']){
