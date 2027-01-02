@@ -79,7 +79,7 @@ const Ruta = (() => {
     const wish=goalTheme(routeNow()) || S.goals[S.sel]?.n || tr('¿Qué quieres conseguir este año?');
     return tr`<div class="summit">${vistaDelValle()}<div class="summitText">
       <small>MI RUTA · ${routeNow()}</small>
-      <h2>${greeting}${S.me.name?IDIOMA.coma.trim()+'<br>'+esc(S.me.name):''}</h2>
+      <h2>${greeting}${S.me.name?IDIOMA.coma+'<br>'+esc(S.me.name):''}</h2>
       <button data-route="goals">${esc(wish)}　↗</button>
     </div><button class="skyPill" data-act="chart">${icon('moon')}${S.me.carta?esc(verSigno(S.me.carta.planetas[0])):tr('Mi carta natal')}</button></div>
     <div class="hoy"><article>${title(tr('Agenda'),link('calendar',tr('Abrir')))}<strong id="hoyCuenta"></strong><div id="hoyBarra"></div><ul id="hoyLista"></ul>
@@ -458,5 +458,5 @@ const Ruta = (() => {
     let stamp=now+clock().slice(0,2);
     setInterval(()=>{const next=now+clock().slice(0,2);if(next!==stamp){stamp=next;navigation();if(page==='home')render();}},30000);
   }
-  return {init,preferences,perfil,luz,escribe,refresh,visit,render,hits};
+  return {init,preferences,perfil,luz,escribe,refresh,visit,render,hits,appearance};
 })();

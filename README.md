@@ -1,6 +1,6 @@
 # AV · Agenda Virtual
 
-**8.0.0 · Aplicación de escritorio en 41 idiomas para Windows y macOS.** El tablero de fotos conecta cada meta con un próximo paso. Volta ayuda a elegir qué hacer, ordenar el día y revisar la semana.
+**8.0.1 · Aplicación de escritorio en 41 idiomas para Windows y macOS.** El tablero de fotos conecta cada meta con un próximo paso. Volta ayuda a elegir qué hacer, ordenar el día y revisar la semana.
 
 ## Mi día
 
@@ -12,8 +12,13 @@ AV puede arrancar con el ordenador, quedarse junto al reloj aunque cierres la ve
 
 - **Avisos de Windows y macOS:** llegan cuando no estás mirando AV. Eliges con cuánta antelación, puedes silenciarlos hasta mañana desde el icono y marcar una tarea como hecha o retrasarla en el propio aviso. El nombre de la tarea se ve en él. Si tienes activado «No molestar», el sistema los guarda sin enseñarlos.
 - **Lo atrasado:** si una tarea de hoy se queda sin marcar, Volta le busca otro hueco. Con la autonomía baja lo propone y espera tu respuesta. Con la media o la total la mueve una vez, te lo cuenta y puedes deshacerlo; lo que está en Google Calendar solo se mueve sin preguntar con la total.
+- **Poco gasto:** Volta y Don Sol se mueven mientras usas AV y descansan cuando no la tocas. Así, con la ventana abierta casi no gasta procesador ni batería.
 - **Cerrarla del todo:** pulsa el icono con el botón derecho y elige **Salir de AV - Agenda Virtual**. Al desinstalar en Windows se quita también el arranque.
 - **Límites:** el ordenador tiene que estar encendido y sin suspender. Arrancar con él solo funciona con la aplicación instalada.
+
+## El chat de Volta
+
+Pulsa el robot y el chat se abre en el centro. Estíralo por cualquier borde o esquina, o amplíalo con el botón de las flechas: AV recuerda el tamaño. Cada mensaje de Volta acaba en un altavoz para escucharlo. La voz la pone el ordenador y el texto no sale de él.
 
 ## Mi ruta personal
 
@@ -40,7 +45,7 @@ Está apagado hasta que lo actives. Solo escucha en tu red privada de Tailscale,
 
 ## Correo y conexiones
 
-En **Ajustes → Conexiones** escribe tu dirección y AV te dice cómo conectarla: Gmail, Outlook, iCloud, Yahoo, AOL o tu propio dominio. Puedes tener varias y todas se leen sin poder enviar, mover ni borrar nada. Las contraseñas se guardan cifradas en tu ordenador. Outlook exige registrar AV una vez en Microsoft; Proton y Tuta no se pueden conectar.
+En **Ajustes → Conexiones** escribe tu dirección y AV te dice cómo conectarla: Gmail, Outlook, iCloud, Yahoo, AOL o tu propio dominio. Puedes tener varias y todas se leen sin poder enviar, mover ni borrar nada. Las contraseñas se guardan cifradas en tu ordenador. Gmail pide preparar un archivo gratuito en Google para cada cuenta y Outlook, registrar AV una vez en Microsoft. Proton y Tuta no se pueden conectar.
 
 En el instalador de Windows puedes marcar **Configurar Gmail al abrir AV**. También puedes hacerlo en la bienvenida o en **Ajustes → Conexiones**. Cada cuenta tiene su propia autorización. Gmail se consulta en modo de lectura y Calendar es opcional. [Preparar Google, probar las cuentas y gestionar las API](docs/CONEXIONES.md).
 
@@ -58,7 +63,7 @@ Pulsa **Crear con Don Sol** en el tablero para empezar la entrevista con el guí
 
 En **Ajustes → Idiomas** eliges español, inglés, francés, alemán, italiano, portugués, chino simplificado, japonés, árabe, neerlandés, polaco, ruso, turco, coreano, hindi, indonesio, vietnamita, sueco, danés, noruego, finés, checo, rumano, ucraniano, griego, húngaro, búlgaro, croata, serbio, eslovaco, catalán, chino tradicional, tailandés, bengalí, urdu, tamil, telugu, maratí, persa, hebreo o malayo. También puedes elegirlo en la primera pantalla de la bienvenida. Las traducciones van dentro de la aplicación, así que funcionan sin internet ni IA, y también cambian la página del iPhone, las fechas y las órdenes que entiende Volta. Lo que hayas escrito tú no se traduce.
 
-La voz de Don Sol depende de las voces instaladas en el ordenador para cada idioma. Cómo añadir un idioma: [Idiomas](docs/IDIOMAS.md).
+Las voces de Don Sol y de Volta dependen de las que tenga instaladas el ordenador para cada idioma. Cómo añadir un idioma: [Idiomas](docs/IDIOMAS.md).
 
 ## Empezar
 

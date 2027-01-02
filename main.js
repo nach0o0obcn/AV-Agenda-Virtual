@@ -21,7 +21,7 @@ const WEBS = {
   chatgpt: 'https://chatgpt.com/', claude: 'https://claude.ai/', ollama: 'https://ollama.com/download', tailscale: 'https://tailscale.com/download',
   ayuda: 'https://findahelpline.com/', claudeCode: 'https://code.claude.com/docs/en/setup', claveClaude: 'https://platform.claude.com/settings/keys', claveOpenai: 'https://platform.openai.com/api-keys',
   gProyecto: 'https://console.cloud.google.com/projectcreate', gGmail: 'https://console.cloud.google.com/apis/library/gmail.googleapis.com', gCalendar: 'https://console.cloud.google.com/apis/library/calendar-json.googleapis.com',
-  gPermiso: 'https://console.cloud.google.com/auth/overview', gPublicar: 'https://console.cloud.google.com/auth/audience', gCliente: 'https://console.cloud.google.com/auth/clients',
+  gPermiso: 'https://console.cloud.google.com/auth/overview', gPersonal: 'https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent('https://console.cloud.google.com/auth/overview/personal?apis=ws&clientType=desktop'), /* primero pregunta con qué cuenta; «ws» activa las API de Gmail y Calendar en el proyecto de la persona */ gPublicar: 'https://console.cloud.google.com/auth/audience', gCliente: 'https://console.cloud.google.com/auth/clients',
   claveApple: 'https://account.apple.com/account/manage', claveYahoo: 'https://login.yahoo.com/account/security', claveAol: 'https://login.aol.com/account/security',
   msAzure: 'https://azure.microsoft.com/free/', msRegistro: 'https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade', msPermisos: 'https://account.live.com/consent/Manage', msReenvio: 'https://outlook.live.com/mail/0/options/mail/forwarding', codex: 'https://developers.openai.com/codex/cli'
 };
@@ -139,12 +139,12 @@ safe('ai:remove', p => ai.remove(p));
 safe('ai:chat', (p, text, tools) => ai.chat(p, text, tools, runTool));
 safe('ai:brief', (p, info) => ai.brief(p, info));
 safe('g:client', async () => {
-  const r = await dialog.showOpenDialog(win, { title: tr('Elige el archivo JSON de Google'), filters: [{ name: 'JSON', extensions: ['json'] }], properties: ['openFile'] });
+  const r = await dialog.showOpenDialog(win, { title: tr('Elige el archivo JSON de Google'), defaultPath: app.getPath('downloads'), filters: [{ name: 'JSON', extensions: ['json'] }], properties: ['openFile'] });
   if (r.canceled) return false; google.setClient(fs.readFileSync(r.filePaths[0], 'utf8')); return true;
 });
 safe('g:cancel', () => permiso.cancel());
 safe('g:check', a => google.check(a));
-safe('g:add', async (calendar, expected) => { const a = await google.add(u => process.env.PRUEBA_GOOGLE && process.env.AGENDA_DATOS ? fetch(u) : shell.openExternal(u), calendar === true, expected); win?.focus(); return a; });
+safe('g:add', async (calendar, expected, pista) => { const a = await google.add(u => process.env.PRUEBA_GOOGLE && process.env.AGENDA_DATOS ? fetch(u) : shell.openExternal(u), calendar === true, expected, String(pista || '')); win?.focus(); return a; });
 safe('g:remove', a => google.remove(a));
 // Los demás correos, siempre solo para leer. La contraseña entra por aquí una vez y no vuelve a salir hacia la ventana.
 const navega = u => process.env.PRUEBA_MICROSOFT && process.env.AGENDA_DATOS ? fetch(u) : shell.openExternal(u);

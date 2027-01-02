@@ -5,7 +5,7 @@
 :root[data-light=day][data-skin=rosa]{--wall:linear-gradient(120deg,#fbe0e6,#e9e7fa,#faf0ed)}
 :root[data-light=day][data-skin=amanecer]{--wall:linear-gradient(140deg,#f8d3b8,#f5e1dc,#fcefd6)}
 :root[data-light=day][data-skin=oceano]{--wall:linear-gradient(130deg,#d3e2f5,#dfebf7,#dcf0e9)}
-:root[data-light=night]{color-scheme:dark;--glass:#28283dc9;--ink:#f7f4ff;--top:var(--ink);--sub:#c0bed2;--card:#26283df2;--line:#ece5ff22;--soft:#a5abed1e;--elev:0 16px 38px -20px #000b,inset 0 1px #ffffff18;--wall:radial-gradient(ellipse at 70% 105%,#834a4d,transparent 62%),linear-gradient(158deg,#111728,#36213c);--sky:#182448;--horizon:#876c99;--mist:#9286ab;--water:#433f73;--veil:#1b2441;--far:#5d5d89;--rock:#72749e;--shadowrock:#383e6a;--ice:#e1dcf3;--ridge:#434770;--forest:#282e59;--pine:#121f3e;--grass:#55517c;--meadow:#484d79}
+:root[data-light=night]{color-scheme:dark;--at:#e1d8ff;--glass:#28283dc9;--ink:#f7f4ff;--top:var(--ink);--sub:#c0bed2;--card:#26283df2;--line:#ece5ff22;--soft:#a5abed1e;--elev:0 16px 38px -20px #000b,inset 0 1px #ffffff18;--wall:radial-gradient(ellipse at 70% 105%,#834a4d,transparent 62%),linear-gradient(158deg,#111728,#36213c);--sky:#182448;--horizon:#876c99;--mist:#9286ab;--water:#433f73;--veil:#1b2441;--far:#5d5d89;--rock:#72749e;--shadowrock:#383e6a;--ice:#e1dcf3;--ridge:#434770;--forest:#282e59;--pine:#121f3e;--grass:#55517c;--meadow:#484d79}
 body{padding:18px 0 0;padding-inline:calc(var(--side) + 2 * var(--gutter)) var(--gutter);font:15px/1.45 Figtree,"Segoe UI",sans-serif}
 .hills{display:none}
 button{transition:background .16s,box-shadow .16s,transform .15s}
@@ -13,7 +13,7 @@ button:hover:not(:disabled){filter:brightness(.97)}
 button:active:not(:disabled){transform:scale(.985)}
 section,dialog,#sideAV,.summit,.habit,.rMetric,#routeBody article,.rWeek{border-radius:24px;box-shadow:var(--elev);border:1px solid #ffffff50}
 [data-light=night] :is(section,dialog,#sideAV,.summit,.rMetric,#routeBody article,.rWeek){border-color:#ffffff12}
-[data-light=night] :is(.txt,.gtag){color:#e1d8ff}
+[data-light=night] .gtag{color:var(--at)}
 [data-light=night] .cal .now{box-shadow:inset 0 0 0 2px #c6b3f4}
 [data-light=night] option{background:#24263d;color:white}
 #sideAV{position:fixed;inset-inline-start:var(--gutter);top:20px;bottom:20px;width:var(--side);padding:22px 13px 12px;z-index:15;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin;background:var(--glass);backdrop-filter:blur(28px) saturate(135%)}
@@ -116,7 +116,7 @@ body:not([data-page=home]) #routeBody{padding-bottom:18px}
 .rDotMonth button{border-radius:50%;aspect-ratio:1;background:var(--line);font-weight:550}
 .rDotMonth .future{background:var(--soft);color:var(--sub)}
 .rDotMonth .marked{background:var(--ac);color:white}
-.rDotMonth .dotToday,.rDotMonth button:hover{outline:2px solid var(--ac);outline-offset:1px}
+.rDotMonth .dotToday{outline:2px solid var(--ac);outline-offset:1px}.rDotMonth button:hover:not(.dotToday){outline:2px solid var(--sub);outline-offset:1px}
 .rWeek{grid-template-columns:repeat(7,1fr);padding:10px;gap:5px}
 .rWeek button{display:grid;gap:3px;border-radius:15px;padding:9px 0}
 .rWeek button[aria-pressed=true]{background:var(--ac);color:#fff}
@@ -159,7 +159,7 @@ body.sizing #grid{margin-top:0}
 #sideAV button>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sideAV button>span:not(#navProfile){white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.25}/* un nombre largo pasa a dos líneas: cada ordenador pone su letra para algunos idiomas */
 #sideAV [aria-current=page]{font-weight:700}
-[data-light=night] #sideAV [aria-current=page]{background:#ffffff21}
+[data-light=night] :is(#sideAV [aria-current=page],.rNav [aria-pressed=true]){background:#ffffff21}
 #sideAV{scrollbar-width:none}
 body{scrollbar-color:#8795a15e transparent;scrollbar-width:thin}
 html{scrollbar-width:thin;scrollbar-color:#8795a15e transparent}
@@ -171,7 +171,9 @@ dialog::backdrop{background:#101b343f;backdrop-filter:blur(5px)}
 .history28 small{position:absolute;top:104%;width:100%;text-align:center;font-size:12px}
 #routeBody article li button.x{width:30px}
 #routeBody article li button.x svg{width:15px}
-@media(max-height:740px){#sideAV{padding-top:12px;padding-bottom:6px}#sideAV .yearBrand{font-size:36px}#sideAV #hi{padding-bottom:12px}#sideAV button{min-height:39px}#rLinks{gap:2px;padding-bottom:5px}#sideAV #whoAV{padding:7px;margin-top:3px}.summit{min-height:clamp(180px,14vw,230px)}#habitCards>.rTitle:first-child{margin:16px 0 12px}}
+@media(max-height:740px){#sideAV{padding-top:12px;padding-bottom:6px}#sideAV .yearBrand{font-size:36px}#sideAV #hi{padding-bottom:12px}#sideAV button{min-height:39px}#rLinks{gap:2px;padding-bottom:5px}#sideAV #whoAV{padding:7px;margin-top:3px}#habitCards>.rTitle:first-child{margin:16px 0 12px}}
+/* En una ventana baja el paisaje se encoge: lo primero es ver el día entero */
+@media(max-height:740px) and (min-width:741px){.summit{min-height:132px;padding-block:15px}.summitText{width:58%;max-width:none}.summitText h2{font-size:clamp(28px,2.3vw,38px);margin:3px 0 10px}.summitText h2 br{display:none}}
 @media(max-width:1090px){#sideAV .yearBrand{font-size:22px}}
 @media(max-width:740px){.history28 button:nth-child(even) small{display:none}.history28{gap:2px}body.showSide #sideAV button>span{overflow:visible}}
 
@@ -226,7 +228,7 @@ body[data-page=goals] #seeplan{display:none}
 .aten{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border-radius:14px;background:var(--soft);margin-top:12px}.aten p{margin:0;flex:1 1 260px;line-height:1.4}.aten b{display:block}
 /* Inicio en una pantalla: lo de hoy, el próximo paso y Don Sol. Los paneles se abren aparte */
 .hoy{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-top:16px}.hoy>div{display:grid;gap:16px;align-content:start}.hoy>article{display:flex;flex-direction:column}
-#hoyLista{margin:8px 0 12px;flex:1}#hoyLista li{min-height:46px}#hoyLista time{font-weight:700;font-variant-numeric:tabular-nums;min-width:46px}#hoyLista .cita{flex:1;padding-block:5px;overflow-wrap:anywhere}#hoyLista .atras .gtag{color:var(--ac);font-weight:650}
+#hoyLista{margin:8px 0 12px;flex:1}#hoyLista li{min-height:46px}#hoyLista time{font-weight:700;font-variant-numeric:tabular-nums;min-width:46px}#hoyLista .cita{flex:1;padding-block:5px;overflow-wrap:anywhere}#hoyLista .atras .gtag{color:var(--at);font-weight:650}
 #hoyForm{display:flex;gap:10px}#hoyForm input{flex:1;width:auto}#hoyPaso strong{display:block;font-size:17px;overflow-wrap:anywhere}#hoyPaso p{margin:8px 0 0;color:var(--sub);font-size:14px}#hoyPaso .rBar{margin-top:10px}
 #routeBody .hoySol{padding:10px}.hoySol .solHome{margin:0 0 8px;border:0;container-type:inline-size}.hoySol .solHome .skySol{height:clamp(78px,20cqw,120px)}.hoySol .row{margin:0;justify-content:space-between}
 #habitCards .rTitle .note{margin-inline-start:auto}
@@ -237,3 +239,4 @@ body[data-page=goals] #seeplan{display:none}
 #pane .caja{display:grid;gap:12px;margin:0}
 .clave{display:block;padding:14px 16px;border-radius:14px;background:var(--soft);font:600 17px/1.6 Consolas,Menlo,monospace;letter-spacing:.5px;text-align:center;user-select:all;overflow-wrap:break-word}
 @media(max-width:1000px){.hoy{grid-template-columns:minmax(0,1fr)}}
+@media(max-height:740px){.hoy{margin-top:12px}#hoyLista{margin:4px 0 8px}#hoyLista li{min-height:42px}}

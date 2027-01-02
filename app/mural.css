@@ -62,9 +62,9 @@
 #mGrande{border:0;padding:0;background:none;box-shadow:none;width:min(96vw,146vh);max-width:none;max-height:none;overflow:visible;text-align:center}
 #mGrande::backdrop{background:#0d0a14e0}#mGrande button{margin-top:12px}
 #signoD section{padding:14px 18px;margin-top:10px}#signoD section h3{margin-top:0}
-.siCab{display:flex;gap:12px;align-items:center}.siCab>b{font-size:40px;line-height:1;color:var(--ac)}.siCab span{display:grid}.siCab small{color:var(--sub);font-size:14px}
+.siCab{display:flex;gap:12px;align-items:center}.siCab>b{font-size:40px;line-height:1;color:var(--at)}.siCab span{display:grid}.siCab small{color:var(--sub);font-size:14px}
 .siPar [aria-pressed=true]{background:var(--ac);color:#fff}
-.siDia{display:block;width:100%;text-align:start;white-space:normal;padding:12px 14px;border-radius:14px;background:var(--soft);margin-top:12px;line-height:1.4}.siDia small{display:block;color:var(--ac);font-weight:700}
+.siDia{display:block;width:100%;text-align:start;white-space:normal;padding:12px 14px;border-radius:14px;background:var(--soft);margin-top:12px;line-height:1.4}.siDia small{display:block;color:var(--at);font-weight:700}
 #signoD .msGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:12px 0}
 @media(max-width:1180px){#mural{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.mp{transition:box-shadow .2s}}

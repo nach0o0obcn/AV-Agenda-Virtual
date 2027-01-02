@@ -68,7 +68,7 @@ Se abre con **Hablar con Don Sol**, junto a la escena del tablero, o con **¿Có
 - **Una enseñanza al día:** hay 36, sobre signos, planetas, casas, aspectos y ciclos. Avanza una cada día que lo abres y después vuelve a empezar, con otra mirada para tu signo. Añade la fase y el signo de la Luna de ese día, calculados en el ordenador.
 - **Seguimiento semanal:** cada siete días te hace tres preguntas y se queda con una nota breve, que recuerda la semana siguiente.
 - **Con IA o sin ella:** sin IA responde de memoria sobre signos, planetas, casas, la Luna y tus pasos. Con una IA conectada, y si lo aceptas, conversa con libertad. Los tránsitos los calcula AV, con un margen de 2,5 grados; la IA solo los explica.
-- **Su voz:** el icono del altavoz, al final de cada mensaje suyo, lo lee en voz alta. Usa una voz de hombre del ordenador, más grave y pausada. En Windows en español suele ser Pablo. Si no hay ninguna, usa otra más grave y te dice cómo añadirla. Se cambia en **Su voz y su memoria**.
+- **Su voz:** el icono del altavoz, al final de cada mensaje suyo, lo lee en voz alta. Usa una voz de hombre del ordenador, más grave y pausada. En Windows en español suele ser Pablo. Si no hay ninguna, usa otra más grave y te dice cómo añadirla. Se cambia en **Su voz y su memoria**. Los mensajes de Volta también acaban en un altavoz y, si el ordenador tiene más de una voz en tu idioma, suenan con otra distinta.
 
 La IA recibe la conversación, tu nombre, tu signo, tus metas con su siguiente paso, el cielo del día y las notas de tus semanas. Las posiciones de tu carta natal, solo si lo activas; tu fecha, hora y lugar de nacimiento, nunca. El texto que se lee en voz alta no sale del ordenador.
 

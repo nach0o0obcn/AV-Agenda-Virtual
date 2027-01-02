@@ -66,23 +66,6 @@ async function hablaConSol(texto) {
 }
 function paraMaestro() { if (!mEspera) return; mEspera = 0; api.aiStop().catch(() => { }); pintaMaestro(); }
 
-/* La voz: la pone el propio ordenador, sin enviar el texto a nadie */
-const VOZ_MAYOR = /\b(grandpa|abuelo|großvater|grand-père|nonno|avô)\b/i, VOZ_HOMBRE = /\b(pablo|ra[uú]l|jorge|juan|diego|[aá]lvaro|carlos|enrique|george|david|mark|ryan|daniel|james|guy|stefan|conrad|markus|paul|claude|henri|thomas|cosimo|luca|frank|maarten|xander|bengt|mattias|tolga|cem|duarte|ant[oó]nio|adam|jakub|pavel|dmitry|yuri|ivan|andrei|stefanos|filip|szabolcs|jon|asaf|naayf|hemant|ravi|oskar|jeppe|magnus|finn|henrik|harri|onni|anton[ií]n|emil|ostap|nestoras|nikos|valluvar|ichiro|keita|kangkang|yunyang|zhiwei|danny|pattara|andika|rizwan|eddy|reed|rocko|guillaume|bernd|hamed|hattan|coen|krzysztof|marek|maxim|ahmet|injoon|hyunsu|madhur|prabhat|rishi|ardi|namminh|an|tam[aá]s|borislav|matej|sre[cć]ko|nicholas|luk[aá][sš]|enric|yunjhe|niwat|bashkar|pradeep|asad|salman|kumar|anbu|mohan|manohar|farid|avri|osman)\b/i;
-let vozN = 0, vozEn = null;
-const vocesDe = l => { // en chino tradicional, antes las voces de Taiwán
-  const de = v => v.lang.toLowerCase().replace('_', '-'), todas = speechSynthesis.getVoices().filter(v => v.localService !== false && de(v).split('-')[0] === l.split('-')[0]), tw = l === 'zh-TW' ? todas.filter(v => /tw|hant/.test(de(v))) : []; return tw.length ? tw : todas;
-};
-function vozDeSol(l = IDIOMA.cod) { const v = vocesDe(l), n = S.sol?.voz; return v.find(x => x.name === n) || v.find(x => VOZ_MAYOR.test(x.name)) || v.find(x => VOZ_HOMBRE.test(x.name)) || v[0] || null; }
-function callaVoz() { vozN++; vozEn = null; speechSynthesis.cancel(); pintaVoces(); }
-function leeEnAlto(id, texto) { // frase a frase: así suena con pausas y se puede cortar
-  if (vozEn === id) return callaVoz(); speechSynthesis.cancel(); const v = vozDeSol(), n = ++vozN; if (!v) { vozEn = null; const a = $('ms-voz') || $('mAviso'); if (a) a.textContent = AVISO_VOZ; return pintaVoces(); }
-  const l = texto.replace(/[«»*_#]|\p{Extended_Pictographic}|\uFE0E/gu, '').split(/(?<=[.!?…:؟।])\s+|(?<=[。!?])|\n+/).map(x => x.trim()).filter(Boolean).flatMap(x => x.match(/.{1,220}(?:\s|$)|.{1,220}/g)); if (!l.length) return; vozEn = id; pintaVoces();
-  l.forEach((x, i) => { const u = new SpeechSynthesisUtterance(x); u.voice = v; u.lang = v.lang; u.pitch = VOZ_MAYOR.test(v.name) ? 1 : VOZ_HOMBRE.test(v.name) ? .6 : .3; u.rate = S.sol?.vel || .85; const fin = () => { if (n === vozN && (i === l.length - 1)) { vozEn = null; pintaVoces(); } }; u.onend = fin; u.onerror = e => { if (n !== vozN || e.error === 'canceled' || e.error === 'interrupted') return; vozN++; vozEn = null; speechSynthesis.cancel(); pintaVoces(); $('ms-voz') && ($('ms-voz').textContent = tr('La voz del ordenador no ha respondido. Prueba otra vez.')); }; speechSynthesis.speak(u); });
-}
-const AVISO_VOZ = tr('Tu ordenador no tiene ninguna voz en este idioma. En Windows se añade en Configuración, Hora e idioma, Voz.');
-const ALTAVOZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/><path d="M16 8.5q2.6 3.5 0 7M18.6 6q4.4 6 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>', PARAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>';
-function pintaVoces() { for (const b of document.querySelectorAll('[data-voz]')) { const s = vozEn === b.dataset.voz; if (b.getAttribute('aria-pressed') === String(s) && b.innerHTML) continue; b.setAttribute('aria-pressed', s); b.setAttribute('aria-label', s ? tr('Parar la voz') : tr('Escuchar este mensaje')); b.title = s ? tr('Parar') : tr('Escuchar'); b.innerHTML = s ? PARAR : ALTAVOZ; } }
-
 /* La ventana */
 const permisoSol = () => { const p = iaLista(), n = AIS[p], nueva = main() === 'no'; return tr`<div class="msg"><b>¿Hablamos con libertad?</b>\n\nCon ${n} puedo responder a lo que me cuentes. Se le envían esta conversación, tu nombre, tu signo, tus metas con su siguiente paso y lo que recuerde de tus semanas. Tu carta natal, solo si la activas abajo.${nueva ? tr` Volta también usará esa cuenta: se le enviará lo que habléis, tu agenda, tus metas, lo que recuerde de ti y las posiciones de tu carta natal si lo permitiste.` : ''}\n\nSin IA respondo con lo que sé de memoria.<div class="row"><button class="go" data-ms="ia">${nueva ? tr`Usar mi cuenta de ${n}` : tr`Hablar con ${n}`}</button><button class="soft" data-ms="sinia">Seguir sin IA</button></div></div>`; };
 function pintaMaestro() {
