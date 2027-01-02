@@ -4,12 +4,20 @@ Entra en **Ajustes → Conexiones**, escribe tu dirección en **Añadir un corre
 
 | Tu correo | Qué necesitas |
 |---|---|
-| Gmail o Google Workspace | El archivo de cliente de Google, una sola vez. Está explicado más abajo |
+| Gmail o Google Workspace | Un archivo de permiso de Google para cada cuenta. Es gratis y está [explicado más abajo](#gmail) |
 | Outlook, Hotmail, Live o Microsoft 365 | Registrar AV en Microsoft, una sola vez |
 | iCloud | Una [contraseña específica para apps](https://support.apple.com/es-es/102654) de Apple, que pide tener la autenticación de doble factor |
 | Yahoo o AOL | Una [contraseña de aplicación](https://help.yahoo.com/kb/SLN15241.html). Yahoo no la ofrece en todas las cuentas |
 | Tu propio dominio | El servidor IMAP, que AV intenta encontrar, y la contraseña del buzón |
 | Proton o Tuta | No se pueden conectar: cifran los mensajes y AV no puede leerlos |
+
+Junto a cada dirección AV enseña si puede leerla:
+
+- **Falta conectar**: has escrito la dirección, pero AV aún no puede leerla. Termina los pasos de su tarjeta.
+- **Conectado**: AV puede leerla.
+- **Sin acceso**: estaba conectada y el proveedor ya no deja entrar. Pulsa **Reconectar** o **Cambiar contraseña**. Si no funciona, desconéctala y vuelve a añadirla. Tus tareas no se pierden.
+
+El resultado de cada botón sale en la tarjeta de ese correo. Si la red se corta un momento, AV vuelve a intentar la lectura una vez; un cambio en Google Calendar no lo repite nunca, para no crear la cita dos veces.
 
 ## Outlook y Microsoft 365
 
@@ -44,17 +52,39 @@ En Windows marca **Configurar Gmail al abrir AV después de instalar** y deja ac
 
 La autorización se realiza en el navegador de Google. AV no pide tu contraseña de Gmail. El conector de Google de otra aplicación no da permiso a AV.
 
-### Preparar el cliente de Google
+### Preparar el archivo de Google
 
-Solo se necesita un archivo de cliente OAuth para las distintas cuentas de este equipo. Si ya está configurado, pasa a la siguiente sección.
+Google pide un archivo de permiso para que un programa lea Gmail. Se crea en su [modo personal](https://support.google.com/cloud/answer/15544987#personal-mode-onboarding): es gratis, no hay que publicar ni verificar nada y el permiso no caduca a los siete días. Ese archivo solo sirve para la cuenta que lo crea, así que cada Gmail necesita el suyo. AV guarda el de cada cuenta.
 
-1. Abre [Google Cloud](https://console.cloud.google.com/projectcreate) y selecciona un proyecto propio o crea uno.
-2. Activa [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com) y, si quieres incluir Calendar, [Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com).
-3. Configura la aplicación y su audiencia en [Google Auth Platform](https://console.cloud.google.com/auth/overview). Si se encuentra en pruebas, añade las cuentas admitidas en [Usuarios de prueba](https://console.cloud.google.com/auth/audience).
-4. En [Clientes](https://console.cloud.google.com/auth/clients) crea un cliente OAuth de tipo **Aplicación de escritorio** y descarga el JSON. En AV pulsa **Elegir JSON de Google**. Guárdalo fuera del repositorio y no lo envíes por chat.
-5. Pulsa **Conectar Gmail**, elige una cuenta en Google y revisa los permisos. Vuelve a AV y pulsa **Probar**. Añade las demás con **Añadir otra cuenta de Gmail**.
+1. Escribe tu dirección en **Añadir un correo**, pulsa **Continuar** y después **Abrir la página de Google**.
+2. Elige en Google esa misma cuenta. Puede pedirte antes que actives la [verificación en dos pasos](https://docs.cloud.google.com/docs/authentication/mfa-requirement). Si nunca ha usado Google Cloud, sale una bienvenida: comprueba tu país, lee sus condiciones, márcalas si estás de acuerdo y baja hasta **Aceptar y continuar**. No hace falta **Comenzar gratis**, que pide una tarjeta.
+3. Deja marcados **Crear un proyecto nuevo** y **App de escritorio**. Lee la política de datos de Google, acéptala si estás de acuerdo y pulsa **Continuar**.
+4. Pulsa **Descargar JSON** antes de cerrar la ventana. Google [no lo vuelve a ofrecer](https://support.google.com/cloud/answer/15549257). Si lo pierdes, repite los pasos.
+5. En AV pulsa **Elegir el archivo**, marca el calendario si lo quieres y pulsa **Conectar Gmail**. Elige la misma cuenta y acepta el permiso.
+6. Cuando la dirección diga **Conectado**, borra el archivo de tus descargas: AV ya lo tiene guardado y cifrado. No lo envíes por chat ni lo subas a ningún repositorio.
 
-Si Google rechaza la autorización, comprueba el proyecto y la cuenta de prueba. En una organización el administrador puede restringir el acceso. El botón **Reconectar** permite renovar el acceso de la misma cuenta. Para sustituir un proyecto por otro, desconecta las cuentas anteriores.
+El proyecto que crea Google es tuyo. La página activa en él las API de Google Workspace, pero AV solo pide leer Gmail y, si lo marcas, tu calendario.
+
+### Otra forma: un archivo para varias cuentas
+
+Con un proyecto **externo** un mismo archivo sirve para varios Gmail. A cambio, mientras la aplicación esté en pruebas, Google [corta el permiso cada siete días](https://developers.google.com/identity/protocols/oauth2#expiration) y hay que pulsar **Reconectar**.
+
+1. [Crea un proyecto](https://console.cloud.google.com/projectcreate) en Google Cloud o usa uno tuyo.
+2. Activa [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com) y, si quieres incluir el calendario, [Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com).
+3. Configura [Google Auth Platform](https://console.cloud.google.com/auth/overview) con el tipo **Externo**. En [Público](https://console.cloud.google.com/auth/audience) añade tus direcciones en **Usuarios de prueba** y comprueba que aparecen en la lista después de guardar.
+4. En [Clientes](https://console.cloud.google.com/auth/clients) crea un cliente de tipo **App de escritorio** y descarga el JSON en ese momento.
+5. En AV escribe tu dirección, pulsa **Elegir el archivo** y después **Conectar Gmail**. Con las demás cuentas pulsa **Usar el archivo que ya tengo**.
+
+Para quitar el límite de los siete días hay que publicar la aplicación, y Google exige una página web y una [política de privacidad](https://support.google.com/cloud/answer/15549049) públicas. Un proyecto externo no se puede pasar al modo personal.
+
+### Si Google no te deja entrar
+
+- **`client_user_mismatch`**: el archivo es de otra cuenta. Prepara uno con la cuenta que quieres conectar.
+- **La aplicación está en pruebas**: falta tu dirección en **Usuarios de prueba**.
+- **AV dice que la API de Gmail no está activada**: actívala en tu proyecto. Los cambios en Google pueden tardar desde cinco minutos hasta unas horas.
+- **Cuenta de empresa o de estudios**: el administrador de Google Workspace puede tener que permitir el acceso.
+
+Google también corta el permiso si cambias la contraseña de tu cuenta o lo quitas en [tus conexiones](https://myaccount.google.com/connections). Pulsa **Reconectar** y AV usará el archivo que ya guarda. Para cambiar el archivo de una cuenta, desconéctala y añádela otra vez.
 
 ## Qué puede hacer cada conexión
 
@@ -84,7 +114,7 @@ Con Claude y ChatGPT conectados, **Ajustes → Volta → IA** permite seguir con
 
 El flujo para [aplicaciones de escritorio](https://developers.google.com/identity/protocols/oauth2/native-app) utiliza el navegador, PKCE y una dirección local temporal. Las credenciales se guardan mediante el almacén del sistema, por separado de la agenda. Las copias de la agenda contienen datos locales sin cifrar. Revisa [las conexiones de tu cuenta de Google](https://myaccount.google.com/connections) si la revocación no se confirma.
 
-Con las dependencias instaladas, ejecuta `node test/gmail.js` o pasa la ruta del ejecutable como argumento. Se simulan las respuestas de Google en un perfil temporal. La prueba incluye permisos parciales, cancelación, dos buzones con el mismo identificador de mensaje, conexión de Calendar posterior, cambio de cuenta equivocado, desconexión y reapertura. Para la prueba completa usa `npm test`.
+Con las dependencias instaladas, ejecuta `node test/gmail.js` o pasa la ruta del ejecutable como argumento. Se simulan las respuestas de Google en un perfil temporal. La prueba incluye permisos parciales, cancelación, dos buzones con el mismo identificador de mensaje, conexión de Calendar posterior, cambio de cuenta equivocado, un archivo distinto por cuenta, permiso cortado, cortes de red, desconexión y reapertura, y mira que cada aviso salga a la vista en su tarjeta. Para la prueba completa usa `npm test`.
 
 `node test/relevo.js` prueba el cambio entre Claude y ChatGPT con programas falsos que imitan sus mensajes de límite, sesión cerrada y avería. No usa cuentas reales.
 

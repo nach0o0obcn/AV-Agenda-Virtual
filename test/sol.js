@@ -68,6 +68,7 @@ run('Don Sol · mapa, carta, pasos, tiempo y reflexión privada',async()=>{
     await p.click('#solHome');
     await p.locator('#solDialog details').last().locator('summary').click();
     await p.check('#solStill');
+    assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.walkerSol')].map(e=>e.getAnimations({subtree:true}).length)),[0,0],'quieto en el panel y en el inicio');
     await p.check('#solPause');
     await p.selectOption('#solMove','3');
     assert.equal(await p.locator('[data-tile="0"] .zoneSol').innerText(),'Raíces');

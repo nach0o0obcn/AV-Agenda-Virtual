@@ -27,7 +27,7 @@ async function putFrom(g, l, used) {
   return false;
 }
 async function fillPhotos(list = S.goals.filter(g => !g.p)) {
-  if (filling || !list.length) return; filling = true; drawBoard(); let ok = 0, err = ''; const note = say(tr`Busco fotos reales para ${list.length === 1 ? tr('tu meta') : tr`tus ${list.length} metas`} y las recorto a su medida…`);
+  if (filling || !list.length) return; filling = true; drawBoard(); let ok = 0, err = ''; const note = say(tr`Busco fotos reales para ${list.length === 1 ? tr('tu meta') : tr`tus ${list.length} metas`} y las recorto a su medida…`, [], '', false);
   try {
     const used = new Set(S.goals.map(g => g.pc?.id).filter(Boolean)); let best = {};
     if (main() !== 'no') { // si la IA falla, sirve la búsqueda sencilla

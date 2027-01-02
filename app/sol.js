@@ -168,6 +168,7 @@ function solMessage(g) {
 
 function drawSol(force=false) {
   if (!S || !$('solHome')) return;
+  document.documentElement.classList.toggle('solStill',!!S.sol?.still);
   const g=S.goals[S.sel];
   $('solHome').hidden=!g; $('solWeekly').hidden=!g;
   if (!g) return;
@@ -175,7 +176,6 @@ function drawSol(force=false) {
   const frame=[now,solIndex(),g.id,S.sol?.paused,solWeekDue()].join('/');
   if (!force && frame===solFrame) return;
   solFrame=frame;
-  $('solHome').classList.toggle('solStill',!!S.sol?.still);
   $('solWeekly').textContent=solWeekDue()?tr('¿Cómo estás esta semana?'):tr('Mi semana');
   $('solHeader').textContent=tr`Don Sol · ${S.sol?.paused?tr('En pausa'):solIndex()?tr('Una pausa'):tr('Tu día')}  ↗`;
   $('solSay').textContent=S.sol?.paused?tr('Toca para hablar conmigo.'):solMessage(g);

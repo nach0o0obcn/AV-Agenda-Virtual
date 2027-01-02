@@ -4,13 +4,27 @@
 .gmailPanel h3{margin:18px 0 6px}
 .gmailPanel p,.gmailPanel li{line-height:1.45;margin:6px 0 10px}
 .gmailPanel .txt{padding:2px 3px}
-.gmailPanel details{margin:14px 0}
-.gmailPanel summary{font-weight:700;cursor:pointer}
+#pane .gmailPanel summary{display:flex;align-items:center;gap:12px;margin:0}
+#pane .gmailPanel summary::after{content:'';flex:none;width:7px;height:7px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+#pane .gmailPanel details[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
 .gmailPanel .gmailOption{display:flex;align-items:center;gap:8px;font-weight:650;margin:15px 0 0}
 .gmailPanel #gCalendar{width:18px;height:18px;flex-shrink:0;accent-color:var(--ac)}
 .gmailActions{display:flex;flex-wrap:wrap;gap:6px}
 .gmailActions button{font-size:14px;padding:7px 10px}
 .gmailRow{margin:10px 0}
+/* Cada dirección dice si AV puede leerla; la que está a medias se distingue también por el borde */
+.cCab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;width:100%}
+.cCab strong{min-width:0;overflow-wrap:anywhere}
+.estado{border:1px solid;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700}
+.estado.si{color:light-dark(#3f6b4b,#a9d3b4)}.estado.si::before{content:'✓ ' / ''}
+.estado.falta{color:light-dark(#874c00,#ffcf8a)}.estado.falta::before{content:'○ ' / ''}
+.estado.no{color:light-dark(#9c2a1c,#ffb4a6)}.estado.no::before{content:'! ' / ''}
+.gmailRow.cpaso{background:none;border:1px dashed light-dark(#874c0099,#ffcf8a99)}
+/* El resultado, junto a lo que se ha pulsado */
+.cAviso{display:grid;gap:8px;width:100%;margin:10px 0;scroll-margin:18px}
+.cAviso button{justify-self:start}
+.gmailRow .cAviso{margin:0}
+.gmailRow .gmailNote{background:none;border:0;padding:0}
 #tabs{flex-wrap:wrap}
 #tabs button{white-space:nowrap}
 
@@ -20,5 +34,7 @@
 .cpaso{gap:10px}
 .cpaso ol{width:100%}
 #pane .cpaso li{margin:0}
+#pane .cGuia{gap:14px}
+#pane .cGuia p{margin:6px 0 0}
 #pane .gmailPanel h3{margin:18px 0 6px}
 #pane .gmailPanel h3:first-child{margin-top:4px}

@@ -1,6 +1,6 @@
 'use strict';
 // Volta: el robot, el secretario (correo, citas, resumen) y los ajustes.
-let conf = { ai: {}, google: { client: false, accounts: [] }, correo: { microsoft: false, cuentas: [] } }, busy = false, tab = 'aspecto', paneMsg = '', syncing = null, secErr = '', told = new Set(), botAt = 'dock', free = null;
+let conf = { ai: {}, google: { client: false, accounts: [], perdidas: [] }, correo: { microsoft: false, cuentas: [] } }, busy = false, tab = 'aspecto', paneMsg = '', syncing = null, secErr = '', told = new Set(), botAt = 'dock', free = null;
 const AIS = { cuenta: 'Claude', codex: 'ChatGPT', claude: tr('Claude (clave)'), openai: tr('ChatGPT (clave)'), local: tr('IA local') };
 const isC = () => conf.ai.cuenta ? 'cuenta' : 'claude', isG = () => conf.ai.codex ? 'codex' : 'openai'; let own = false, poll = null;
 const WHO = () => [['no', tr('Sin IA')], ...Object.keys(AIS).filter(p => conf.ai[p]).map(p => [p, AIS[p]]), ...(conf.ai[isC()] && conf.ai[isG()] ? [['ambas', tr('Los dos')]] : [])];
@@ -34,22 +34,44 @@ function place() {
   b.style.transform = `translate(${x}px,${y}px)`;
 }
 let asks = [];
-function openBot(o = true) { if (!o) { asks.forEach(f => f(false)); asks = []; } $('bubble').hidden = !o; $('bot').classList.toggle('open', o); $('robot').setAttribute('aria-label', o ? tr('Cerrar a Volta') : tr('Abrir a Volta, tu asistente')); if (o) drawWho(); place(); if (o) { $('robot').classList.add('hello'); setTimeout(() => $('robot').classList.remove('hello'), 2600); $('log').scrollTop = 1e6; } }
+function openBot(o = true) { if (!o) { asks.forEach(f => f(false)); asks = []; if (vozEn?.startsWith('volta')) callaVoz(); } $('bubble').hidden = !o; $('bot').classList.toggle('open', o); $('robot').setAttribute('aria-label', o ? tr('Cerrar a Volta') : tr('Abrir a Volta, tu asistente')); if (o) drawWho(); mideChat(); if (o) { $('robot').classList.add('hello'); setTimeout(() => $('robot').classList.remove('hello'), 2600); $('log').scrollTop = 1e6; } }
+/* El tamaño del chat: se estira por cualquier borde o esquina, o con su botón, y se recuerda */
+const CHAT = [720, 760], flechas = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`, AMPLIAR = flechas('M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7'), REDUCIR = flechas('M19 11h-6V5M13 11l7-7M5 13h6v6M11 13l-7 7');
+const cabeChat = () => [Math.round(innerWidth * .94), innerHeight - 24], esGrande = () => { const b = $('bubble'), [w, h] = cabeChat(); return b.offsetWidth >= Math.min(w, 1100) - 4 && b.offsetHeight >= h - 4; };
+function mideChat() {
+  if ($('bubble').hidden) return place(); const [w, h] = S?.chat || CHAT, b = $('bubble').style; b.setProperty('--cw', w + 'px'); b.setProperty('--ch', h + 'px');
+  const g = esGrande(), t = g ? tr('Reducir el chat') : tr('Ampliar el chat'); $('botsize').innerHTML = g ? REDUCIR : AMPLIAR; $('botsize').title = t; $('botsize').setAttribute('aria-label', t); const [mw, mh] = cabeChat(); $('botsize').hidden = g && CHAT[0] >= Math.min(mw, 1100) - 4 && CHAT[1] >= mh - 4; /* en una ventana pequeña ya sale tan grande como puede */ place();
+}
+const borde = e => { // por dónde se ha cogido: -1, 0 o 1 en cada sentido; en las esquinas, los dos
+  const r = $('bubble').getBoundingClientRect(), lado = m => [[e.clientX - r.left, r.right - e.clientX], [e.clientY - r.top, r.bottom - e.clientY]].map(([a, b]) => a < m ? -1 : b < m ? 1 : 0), l = lado(28);
+  return e.target.closest('button,input') ? [0, 0] : l[0] && l[1] ? l : lado(10);
+};
+let tira = null;
+$('bubble').addEventListener('pointerdown', e => { const [x, y] = borde(e), b = $('bubble'); if (e.button || !x && !y) return; e.preventDefault(); tira = { x, y, a: e.clientX, b: e.clientY, w: b.offsetWidth, h: b.offsetHeight }; b.setPointerCapture(e.pointerId); $('bot').classList.add('drag'); });
+$('bubble').addEventListener('pointermove', e => {
+  if (!tira) { const [x, y] = borde(e); $('bubble').style.cursor = x && y ? x === y ? 'nwse-resize' : 'nesw-resize' : x ? 'ew-resize' : y ? 'ns-resize' : ''; return; }
+  const [w, h] = cabeChat(), [cw, ch] = S.chat || CHAT, mide = (v, min, max) => Math.round(Math.min(max, Math.max(min, v))); // está centrado: crece igual por los dos lados, y así el borde sigue al ratón
+  S.chat = [tira.x ? mide(tira.w + 2 * tira.x * (e.clientX - tira.a), 340, w) : cw, tira.y ? mide(tira.h + 2 * tira.y * (e.clientY - tira.b), 320, h) : ch]; mideChat();
+});
+for (const t of ['pointerup', 'pointercancel']) $('bubble').addEventListener(t, () => { if (!tira) return; tira = null; $('bot').classList.remove('drag'); save(true); });
+$('botsize').onclick = () => { if (esGrande()) delete S.chat; else S.chat = [1100, 9999]; mideChat(); save(true); $('log').scrollTop = 1e6; };
 let down = null;
 $('robot').innerHTML = ROBOT;
 $('robot').addEventListener('pointerdown', e => { const r = $('bot').getBoundingClientRect(); down = { x: e.clientX, y: e.clientY, l: r.left, t: r.top, moved: false }; $('robot').setPointerCapture(e.pointerId); });
 $('robot').addEventListener('pointermove', e => { if (!down || $('bot').classList.contains('open')) return; const x = e.clientX - down.x, y = e.clientY - down.y; if (!down.moved && Math.hypot(x, y) < 6) return; down.moved = true; $('bot').classList.add('drag'); free = [down.l + x, down.t + y]; place(); });
 $('robot').addEventListener('pointerup', () => { $('bot').classList.remove('drag'); if (down?.moved) $('robot').dataset.skip = '1'; down = null; });
 $('robot').addEventListener('click', () => { if ($('robot').dataset.skip) return delete $('robot').dataset.skip; const o = $('bubble').hidden; openBot(o); if (o) $('ct').focus(); });
-addEventListener('resize', place);
+addEventListener('resize', mideChat);
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('bubble').hidden && !document.querySelector('dialog[open]')) openBot(false); });
 
-function say(text, buttons = [], from = '') {
+let nVoz = 0;
+function say(text, buttons = [], from = '', voz = true) { // «voz»: con el altavoz para escucharlo
   const d = document.createElement('div'); d.className = 'msg'; if (from) { const s = document.createElement('small'); s.textContent = from; d.append(s); } d.append(text);
   if (buttons.length) { const r = document.createElement('div'); r.className = 'row'; for (const [t, fn] of buttons) { const b = document.createElement('button'); b.className = 'soft'; b.textContent = t; b.onclick = async () => { r.remove(); await fn(); }; r.append(b); } d.append(r); }
-  $('log').append(d); while ($('log').children.length > 120) $('log').firstChild.remove(); $('log').scrollTop = 1e6; return d;
+  if (voz) { const s = document.createElement('span'), b = document.createElement('button'); s.className = 'msPie'; b.className = 'msVoz'; b.dataset.voz = 'volta' + ++nVoz; b.onclick = () => leeEnAlto(b.dataset.voz, text, true); s.append(b); d.append(s); }
+  $('log').append(d); pintaVoces(); while ($('log').children.length > 120) $('log').firstChild.remove(); $('log').scrollTop = 1e6; return d;
 }
-const me = t => { const d = say(t); d.classList.add('me'); };
+const me = t => say(t, [], '', false).classList.add('me');
 const ask = q => new Promise(r => { openBot(); const end = v => { asks = asks.filter(f => f !== end); r(v); if (d.isConnected) d.querySelector('.row')?.remove(); }, d = say(q, [[tr('Sí, hazlo'), () => end(true)], [tr('No'), () => end(false)]]); asks.push(end); }); // cerrar a Volta es decir que no
 let cancelled = false;
 const halt = () => { cancelled = true; asks.forEach(f => f(false)); asks = []; return api.aiStop(); };
@@ -149,7 +171,7 @@ let dirty = false; // en esta conversación se ha leído correo: desde ahí, cad
 const cleanTalk = async () => { if (dirty) try { await api.aiNew(); dirty = false; } catch { } }; // si no se puede empezar de cero, se sigue preguntando
 async function talk(text, alone, hecho) { // hecho: la misma petición otra vez, con lo que una IA ya cambió antes de quedarse a medias
   text = text.trim(); if (!text || busy) return; const idleTalk = Date.now() - spoke > 18e5; if (!alone) { if (!hecho) me(text); spoke = Date.now(); } if (who() === 'no') return local(text);
-  cancelled = false; busy = true; if (alone || idleTalk) await cleanTalk(); $('robot').classList.add('think'); const wait = alone ? document.createElement('i') : say(tr('Pensando…'), [[tr('Parar'), halt]]); turn = []; count = 0; let good = false;
+  cancelled = false; busy = true; if (alone || idleTalk) await cleanTalk(); $('robot').classList.add('think'); const wait = alone ? document.createElement('i') : say(tr('Pensando…'), [[tr('Parar'), halt]], '', false); turn = []; count = 0; let good = false;
   const ctx = `<contexto>Ahora es ${fmt(new Date(), { ...LONG, year: 'numeric' })}, ${hm(new Date().getHours() * 60 + new Date().getMinutes())} (${now}). Persona: ${S.me.name || 'sin nombre'}. Horario: ${S.me.from} a ${S.me.to}. Cuentas con Calendar: ${accounts.join(', ') || 'ninguna'}. Leer correo: ${S.sec.read ? 'permitido' : 'no permitido'}. Autonomía: ${AUTON[S.me.auto]}.${person()}${planText()}${hecho?.length ? ` Otra IA empezó esta petición y se quedó a medias. Esto ya está hecho, no lo repitas; haz solo lo que falte: ${hecho.join('; ')}.` : ''}</contexto>\n${text}`;
   const run = async (p, tools, from) => { try { const { texto: r, con } = await api.chat(p, ctx, tools); if (con !== p[0]) from = AIS[con]; good = true; wait.remove(); if (alone && /^\W*nada\W*$/i.test(r)) return; if (alone) openBot(); say(r, [], from); } catch (e) { wait.remove(); if (alone) return; conf = await api.cfg().catch(() => conf); const ya = [...turn], b = turno().find(q => q !== p[0] && !descansa(q)); say(e.message, [...(tools && ya.length && b ? [[tr`Seguir con ${AIS[b]}`, () => talk(text, false, ya.filter(e => S.reg.some(r => r.id === e.id)).map(e => e.x))]] : []), aAjustes()], from); if (tools && !ya.length && descansa(p[0])) ofreceRelevo(() => talk(text, false, []), p[0]); } };
   own = !!alone;
@@ -236,9 +258,9 @@ async function pushDay() {
 function sync(force) { // citas de todas las cuentas
   if (!accounts.length) { events = []; return Promise.resolve(); } if (syncing) return force ? syncing.then(() => sync()) : syncing;
   const a = date(now), b = date(now); a.setDate(a.getDate() - 62); b.setDate(b.getDate() + 400);
-  let start; return syncing = pushLinks().then(() => { start = Date.now(); return api.events(a.toISOString(), b.toISOString()); }).then(r => {
+  let start; return syncing = pushLinks().then(() => { start = Date.now(); return api.events(a.toISOString(), b.toISOString()); }).then(async r => {
     events = r.events.filter(e=>accounts.includes(e.a)).map(e => { if (e.all) { const f = date(e.f); f.setDate(f.getDate() - 1); return { ...e, d: e.s, e: key(f) < e.s ? e.s : key(f), h: '' }; } const s = new Date(e.s), f = new Date(e.f), l = new Date(Math.max(s, f - 1)); return { ...e, d: key(s), e: key(l), h: hm(s.getHours() * 60 + s.getMinutes()), min: Math.round((f - s) / 6e4) }; });
-    if (r.errors.length) secErr = r.errors.join(' '); pullLinks(start, !r.errors.length); drawCal(); drawDay(); drawSec();
+    if (r.errors.length) { secErr = r.errors.join(' '); conf = await api.cfg(); } /* puede que una cuenta haya perdido el acceso */ pullLinks(start, !r.errors.length); drawCal(); drawDay(); drawSec();
   }).catch(e => { secErr = e.message; drawSec(); }).finally(() => { syncing = null; });
 }
 
@@ -251,7 +273,7 @@ async function secretary(force) {
     await sync(true);
     const h = new Date(), morning = S.me.mom.m && hm(h.getHours() * 60 + h.getMinutes()) >= S.sec.hour && S.sec.brief?.d !== now, topics = S.sec.topics.split('\n').map(t => t.trim()).filter(Boolean);
     let mails = [];
-    if (buzones().length && (force || morning || Date.now() - lastMail > 18e5)) { lastMail = Date.now(); const r = await api.mails('in:inbox newer_than:3d -category:promotions -category:social', Math.min(20, Math.max(8, Math.ceil(60 / buzones().length)))); mails = r.mails.filter(m => buzones().includes(m.cuenta)); if (r.errors.length) secErr = r.errors.join(' '); }
+    if (buzones().length && (force || morning || Date.now() - lastMail > 18e5)) { lastMail = Date.now(); const r = await api.mails('in:inbox newer_than:3d -category:promotions -category:social', Math.min(20, Math.max(8, Math.ceil(60 / buzones().length)))); mails = r.mails.filter(m => buzones().includes(m.cuenta)); if (r.errors.length || buzones().some(perdida)) conf = await api.cfg(); if (r.errors.length) secErr = r.errors.join(' '); }
     const mailKey = m => JSON.stringify([m.cuenta,m.id]);
     const seen = new Set(S.sec.seen), news = mails.filter(m => !seen.has(mailKey(m)) && !seen.has(m.id)), ai = main() !== 'no' && (morning || force), can = S.sec.read;
     const byRule = () => { const old = new Set(S.sec.vis || []); for (const m of mails) if (!old.has(mailKey(m)) && !old.has(m.id) && URGE.test(norm(m.asunto)) && !ADS.test(norm(m.asunto))) suggest({ x: m.asunto.slice(0, 160), d: '', h: '', why: m.de.replace(/<.*/, '').trim(), c: mailKey(m) }); S.sec.vis = [...old, ...mails.map(mailKey)].slice(-600); };
@@ -284,12 +306,12 @@ const abierto = {}; $('pane').addEventListener('toggle', e => { if (e.target.dat
 const mas = (k, t, h) => `<details class="more" data-mas="${k}" ${abierto[k] ? 'open' : ''}><summary>${t}</summary>${h}</details>`;
 // Cinco pestañas. Cada una tiene una o varias secciones y solo se ve la que está abierta, que es la que dice «tab».
 const GRUPOS = [[tr('Mi perfil'), [['yo', tr('Sobre mí')], ['ruta', tr('Hábitos') + ' · ' + tr('Salud')]]], [tr('Aspecto'), [['aspecto', tr('Colores') + ' · ' + tr('Fondo')], ['idioma', tr('Idiomas')]]], ['Volta', [['ia', tr('IA')], ['sec', tr('Secretario')], ['avisos', tr('Avisos')]]], [tr('Conexiones'), [['google', tr('Tus correos') + ' · ' + tr('Calendario')], ['movil', 'iPhone']]], [tr('Mis datos'), [['datos', tr('Cifrado y archivo')], ['copias', tr('Copias automáticas')]]]];
-const RESUMEN = { ia: () => Object.keys(AIS).filter(p => conf.ai[p]).map(p => AIS[p]).join(' · ') || tr('Sin IA'), idioma: () => IDIOMA.lista.find(l => l[0] === IDIOMA.cod)[1], google: () => buzones().join(' · '), movil: () => (conf.movil?.dev || []).map(d => d.n).join(' · ') };
+const RESUMEN = { ia: () => Object.keys(AIS).filter(p => conf.ai[p]).map(p => AIS[p]).join(' · ') || tr('Sin IA'), idioma: () => IDIOMA.lista.find(l => l[0] === IDIOMA.cod)[1], google: () => buzones().map(a => perdida(a) ? `${a} (${tr('Sin acceso')})` : a).join(' · '), movil: () => (conf.movil?.dev || []).map(d => d.n).join(' · ') };
 const link = (k, t) => `<button type="button" class="txt" data-open="${k}">${t}</button>`;
 function drawPane() {
   const suyas = GRUPOS.find(([, l]) => l.some(([k]) => k === tab))[1]; $('tabs').innerHTML = GRUPOS.map(([t, l]) => `<button data-tab="${l[0][0]}" aria-pressed="${l === suyas}">${t}</button>`).join('');
   const cab = l => l.map(([k, t]) => `<button class="sc" data-tab="${k}" aria-expanded="${k === tab}"><b>${t}</b><small>${esc(RESUMEN[k]?.() || '')}</small></button>`).join(''), aqui = suyas.findIndex(([k]) => k === tab) + 1;
-  const err = paneMsg ? `<p class="err" role="alert">${esc(paneMsg)}</p>` : '';
+  const err = paneMsg && tab !== 'google' ? `<p class="err" role="alert">${esc(paneMsg)}</p>` : ''; // Conexiones lo enseña junto a lo que se ha pulsado
   const pausa = p => { const r = conf.ai[p] && descansa(p); return r ? `<p class="note" role="status">${esc(porque(p, r))} ${esc(vuelve(r))} <button type="button" class="txt" data-aiwake="${p}">${tr('Probar otra vez')}</button></p>` : ''; };
   const ai = (p, t, how) => { const c = conf.ai[p]; return `<h3>${t}</h3>` + pausa(p) + (c ? tr`<div class="two"><label>Modelo<select data-model="${p}">${c.models.map(m => `<option ${m === c.model ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></label><button class="soft" data-aidel="${p}" style="align-self:end">Desconectar</button></div>` : how); };
   const keyf = (p, k) => tr`<form data-key="${p}"><input type="password" id="k-${p}" aria-label="Clave API" placeholder="Pega aquí tu clave API" autocomplete="off" style="flex:1 1 200px;width:auto"><button class="go">Conectar</button></form><p class="note">${link(k, tr('Crear mi clave'))}</p>`;

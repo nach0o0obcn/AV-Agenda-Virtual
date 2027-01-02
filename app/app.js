@@ -126,7 +126,7 @@ function drawDay() {
   $('next').innerHTML = n.slice(0, 10).map(([k, h, x, c, i]) => `<li><button data-d="${k}"><span class="dot" style="--c:${c}"></span><span>${esc(x)}<small>${i === 0 ? tr('Hoy') : i === 1 ? tr('Mañana') : fmt(date(k), { weekday: 'long', day: 'numeric' })}</small></span><time>${h}</time></button></li>`).join('') || tr('<li class="no">Nada pendiente esta semana.</li>');
 }
 function drawLook() {
-  document.documentElement.dataset.skin = S.skin; document.documentElement.style.setProperty('--ac', S.ac);
+  document.documentElement.dataset.skin = S.skin; document.documentElement.style.setProperty('--ac', S.ac); Ruta.appearance(); // «Noche» oscurece en cuanto se elige
   const bg = S.bg && pics[S.bg]; document.body.classList.toggle('photo', !!bg); document.body.style.backgroundImage = bg ? `url("${bg}")` : '';
   $('hi').textContent = S.name || 'Agenda Virtual';
 }
@@ -165,8 +165,14 @@ function draw() { drawBoard(); drawGoals(); drawCal(); drawDay(); drawLook(); dr
 function goTo(k) { day = k; const d = date(k); view = new Date(d.getFullYear(), d.getMonth(), 1); if (!editing) $('td').value = k; drawCal(); drawDay(); }
 function resetTask() { $('duration').hidden = $('energy').hidden = false; $('duration').value = '45'; $('energy').value = 'normal'; editing = null; $('tc').hidden = $('tr').hidden = false; $('tt').value = ''; $('th').value = ''; $('tr').value = ''; $('tmeta').value = ''; $('tmeta').dataset.p = ''; $('tmeta').hidden = false; $('td').value = day; $('tgo').textContent = tr('Agendar'); $('tcancel').hidden = true; }
 
+/* Volta y Don Sol se mueven mientras se usa AV. Moverlos siempre gastaba un 14 % del procesador con la ventana quieta, y parados, un 0,2 %: si nadie la toca en medio minuto, se pasa a otro programa o hay una ventana encima, descansan */
+const REPOSO = 3e4; let uso = Date.now();
+const enPie = () => { const f = [...document.querySelectorAll('.walkerSol')].flatMap(e => e.getAnimations())[0]?.effect.getComputedTiming().progress ?? 0; return f < .09 || f > .44 && f < .59 || f > .94; }; // Don Sol se para al llegar, no a medio paso
+function reposa() { const c = document.documentElement.classList, tapada = !!document.querySelector('dialog:modal'), quieta = Date.now() - uso > REPOSO; c.toggle('tapada', tapada); c.toggle('reposo', quieta); c.toggle('solQuieto', tapada || quieta && (c.contains('solQuieto') || enPie())); }
+for (const e of ['pointermove', 'pointerdown', 'keydown', 'wheel']) addEventListener(e, () => { const d = Date.now() - uso > 900; uso = Date.now(); if (d) reposa(); }, { capture: true, passive: true });
+addEventListener('blur', () => { uso = 0; reposa(); }); addEventListener('focus', () => { uso = Date.now(); reposa(); });
 function tick() {
-  const n = new Date(), k = key(n); $('tm').textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}`;
+  reposa(); const n = new Date(), k = key(n); $('tm').textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}`;
   if (k === now && $('dt').textContent) return;
   const was = now; now = k; $('dt').textContent = fmt(n, { ...LONG, year: 'numeric' });
   const y = n.getFullYear() + 1, q = Math.round((new Date(y, 0, 1) - date(k)) / 864e5); $('cd').textContent = q === 1 ? tr`Falta 1 día para ${y}` : tr`Faltan ${q} días para ${y}`;

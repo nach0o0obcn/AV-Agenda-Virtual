@@ -1,14 +1,14 @@
-## Novedades de la 8.0.0
+## Novedades de la 8.0.1
 
-- **Mi día:** cada mañana AV junta tus citas, tareas y metas, y propone una hora para cada cosa. Nada cambia hasta que lo apruebas.
-- **AV siempre atenta:** si quieres, arranca con el ordenador, avisa a la hora de cada cosa y ayuda a recolocar lo atrasado.
-- **Don Sol:** conversa contigo, enseña algo nuevo cada día según tu signo, hace un seguimiento semanal y lee sus mensajes en voz alta.
-- **Vision board como mural:** coloca con libertad tus fotos o las que busques en internet, con una guía paso a paso.
-- **41 idiomas**, en Ajustes → Aspecto.
-- **Más correos:** Outlook, iCloud, Yahoo y dominio propio, además de Gmail. Siempre en modo de solo lectura.
-- **Cambio entre Claude y ChatGPT** cuando una no está disponible, si lo permites.
-- **Cifrado opcional** de la agenda, las fotos y las copias, con clave de recuperación.
-- **Teléfonos de ayuda** del país del ordenador, si alguien cuenta a Don Sol que está en peligro.
+- **El chat de Volta, más grande:** se abre en el centro, se estira por cualquier borde o esquina y recuerda el tamaño.
+- **Volta también habla:** cada mensaje suyo acaba en un altavoz, como los de Don Sol. Si el ordenador tiene más de una voz en tu idioma, cada uno suena con la suya.
+- **Conectar Gmail es más fácil:** son tres pasos, con un archivo de Google para cada cuenta. Junto a cada dirección pone si falta conectar, si está conectada o si se ha quedado sin acceso, y qué botón lo arregla.
+- **Cortes de red:** si la conexión falla un momento, AV vuelve a intentar la lectura y, si no lo consigue, te lo explica en tu idioma.
+- **Poco gasto:** Volta y Don Sol descansan cuando no usas AV, y casi no gasta procesador ni batería con la ventana abierta.
+- **Se lee mejor:** los textos tienen más contraste, sobre todo de noche, y en las ventanas bajas ya caben las tareas del día.
+- **Arreglado:** «Dejar al guía quieto» funciona también en el inicio, y el aspecto de noche se aplica en cuanto lo eliges.
+
+Lo que trajo la 8.0.0 está en [su página](https://github.com/nach0o0obcn/AV-Agenda-Virtual/releases/tag/v8.0.0).
 
 ## Qué archivo descargar
 
