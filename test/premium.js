@@ -31,7 +31,8 @@ run('Inicio, ajustes y cifrado', async () => {
 
   // Volta y Don Sol se mueven mientras se usa AV. Quieta, con una ventana encima o en otro programa no se mueve nada: así no gasta procesador
   const vivas = () => ev(() => document.getAnimations().filter(x => x instanceof CSSAnimation && x.playState === 'running').length), clase = () => ev(() => document.documentElement.className), anda = f => ev(f => { document.querySelector('.hoySol .walkerSol').getAnimations()[0].currentTime = 22000 * f; uso = Date.now() - 31e3; reposa(); return document.documentElement.className; }, f);
-  await p.mouse.move(700, 500); assert.equal(await clase(), ''); assert(await vivas() > 5); assert.equal(await anda(.25), 'reposo', 'Don Sol no se para a medio paso'); assert(await vivas() > 0); assert.equal(await anda(.5), 'reposo solQuieto'); assert.equal(await vivas(), 0);
+  await p.mouse.move(700, 500); assert.equal(await clase(), ''); assert(await vivas() > 5); assert.equal(await anda(.25), 'reposo', 'Don Sol no se para a medio paso'); assert(await vivas() > 0);
+  await ev(() => { openBot(); openBot(false); }); assert.equal(await anda(.5), 'reposo solQuieto'); assert(await vivas() > 0, 'si Volta está saludando, termina el saludo'); await p.waitForFunction(() => !$('robot').classList.contains('hello')); assert.equal(await vivas(), 0);
   await ev(() => $('robot').classList.add('think')); assert(await vivas() > 0, 'si Volta está pensando, se nota'); await ev(() => $('robot').classList.remove('think')); await p.mouse.move(720, 520); assert.equal(await clase(), ''); assert(await vivas() > 5, 'vuelven al mover el ratón');
   await ev(() => { openSettings(); reposa(); }); assert.equal(await vivas(), 0); await ev(() => { $('set').close(); reposa(); }); assert(await vivas() > 5); await ev(() => dispatchEvent(new Event('blur'))); assert.match(await clase(), /reposo/); await p.mouse.move(700, 500); assert.equal(await clase(), '');
 
